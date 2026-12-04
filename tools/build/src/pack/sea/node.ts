@@ -21,6 +21,8 @@ export async function sea(options: BackendOptions) {
 
   const config = {
     main: "bundle.js",
+    // The bundle is ESM; without this the SEA runs it as CommonJS.
+    mainFormat: "module",
     output: output,
   } as const;
 
@@ -32,4 +34,10 @@ export async function sea(options: BackendOptions) {
   await execa(`node --build-sea sea-config.json`, {
     cwd: bundleDir,
   });
+
+  // Injecting the SEA blob invalidates node's signature. macOS on Apple
+  // Silicon SIGKILLs (exit 137) unsigned binaries, so ad-hoc sign it.
+  if (options.platform === Platform.MacOS) {
+    await execa(`codesign --sign - --force ${JSON.stringify(output)}`);
+  }
 }
