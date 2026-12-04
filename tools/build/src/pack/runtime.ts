@@ -1,3 +1,6 @@
+import { exec } from "node:child_process";
+import { promisify } from "node:util";
+
 /** Which runtime we're in — decided once, used by every library loader. */
 export type Runtime = "bun" | "node";
 
@@ -14,3 +17,5 @@ export function lazyload<T extends object>(lib: () => T): T {
     has: (_target, prop) => loaded !== null && prop in loaded,
   });
 }
+
+export const execa = promisify(exec);

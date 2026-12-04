@@ -1,3 +1,5 @@
+import type { Platform } from "./enums.ts";
+
 export interface AppMetadata {
   /**
    * Machine readable app slug (used for filenames and directory names)
@@ -60,4 +62,11 @@ export interface LinuxMetadata extends AppMetadata {
   categories?: string[];
   /** Generic name of the application */
   genericName?: string;
+}
+
+export interface SeaOptions {
+  bundlePath: string;
+  outputDir?: string;
+  executableName: string;
+  platform: Platform;
 }
