@@ -1,0 +1,143 @@
+# Pack smoke test — packs an example with @vulcania/build on every
+# platform × SEA backend, checks the package layout, launches the packed
+# binary, and uploads the package as an artifact to try by hand.
+#
+# Trigger: Actions → "Pack smoke test" → Run workflow
+#   entry — example to pack (needs a --selftest mode to use `run`)
+#   run   — launch the packed binary with --selftest
+#
+# What it checks per platform: see scripts/pack-smoke.ts — layout, every
+# metadata field against the pack() options (Windows version info is read
+# through PowerShell, as Explorer shows it), and with `run` the app's
+# runtime metadata as SDL reports it.
+#
+# Not checkable on CI — try the uploaded artifact on a real desktop:
+#   macOS   — Finder → Get Info (name, version, icon); app menu "About …"
+#   Windows — Properties → Details; taskbar icon; no console window
+#   Linux   — run install.sh: launcher entry + icon; the running window
+#             groups under that icon (X11: `xprop WM_CLASS`; Wayland:
+#             app_id must equal the bundle ID)
+
+name: Pack smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: Example to pack
+        required: true
+        default: "examples/dashboard.ts"
+        type: string
+      run:
+        description: Launch the packed binary (--selftest)
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: ${{ matrix.os }} / ${{ matrix.backend }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # One platform failing shouldn't hide the others' results
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        backend: [bun, node]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # A released Bun: canary builds have no cross-compile targets
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      # tsdown's `exe` (Node SEA backend) needs Node >= 25.7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Linux packages (Xvfb, desktop-file-utils)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb desktop-file-utils
+
+      # The Node backend downloads a Node binary per target (~100-150 MB);
+      # keep tsdown's cache between runs
+      - name: Node version
+        if: matrix.backend == 'node'
+        id: node
+        shell: bash
+        run: echo "version=$(node -p process.versions.node)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache tsdown Node binaries
+        if: matrix.backend == 'node'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/tsdown/node
+            ~/.cache/tsdown/node
+            ~/AppData/Local/tsdown/Caches/node
+          key: tsdown-node-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.version }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Builds tools/build first, then every package. Everything below uses
+      # the built output: download.ts imports @vulcania/devtools, the smoke
+      # script imports @vulcania/build (the published dist, not the source).
+      - name: Build packages
+        run: bun run build
+
+      # Prebuilt SDL libraries for this platform from the repo's releases
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: List native libraries
+        shell: bash
+        run: ls -la examples/ffi
+
+      - name: Pack smoke (${{ matrix.backend }})
+        shell: bash
+        env:
+          ENTRY: ${{ inputs.entry }}
+          RUN_FLAG: ${{ inputs.run && '--run' || '' }}
+        run: |
+          if [ "${{ matrix.backend }}" = "bun" ]; then
+            cmd=(bun run scripts/pack-smoke.ts)
+          else
+            cmd=(node scripts/pack-smoke.ts)
+          fi
+
+          # No display on Linux runners: give the packed app a virtual one
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            cmd=(xvfb-run -a "${cmd[@]}")
+          fi
+
+          "${cmd[@]}" --entry "$ENTRY" $RUN_FLAG
+
+      # Tar keeps executable bits and the .app's symlinks, which
+      # upload-artifact's zip would drop
+      - name: Archive package
+        if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          # The packed example (the metadata fixture is only a test helper)
+          dirs=(out/pack-smoke/app/smoke-*)
+          if [ ${#dirs[@]} -gt 0 ]; then
+            tar -C out/pack-smoke/app -czf pack-smoke.tar.gz "${dirs[@]#out/pack-smoke/app/}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pack-${{ matrix.os }}-${{ matrix.backend }}
+          path: pack-smoke.tar.gz
+          if-no-files-found: ignore
+          retention-days: 7

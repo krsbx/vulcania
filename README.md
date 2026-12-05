@@ -56,6 +56,10 @@ Things to know:
   git add vendor/SDL packages/bindings packages/core
   ```
 
+  Also update that library's file in [`licenses/`](./licenses) if its
+  compiled-in components or their licences changed (see
+  [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md#updating)).
+
 - **`VULCANIA_SDL3_INCLUDE`** overrides the submodules with one base
   include dir exposing `SDL3/`, `SDL3_image/`, … (e.g. a system install).
 - **All five pins are codegen targets** — `SDL_shadercross` included
@@ -77,3 +81,9 @@ TypeScript: batched drawing goes through SDL_Renderer's GPU backend via
 `SDL_RenderGeometryRaw`.
 
 See [docs/](./docs/README.md) for the architecture and the full plan.
+
+## License
+
+vulcania is [MIT](./LICENSE) licensed. The prebuilt SDL libraries it
+publishes and ships inside packed apps carry their own licences, listed in
+[THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md).

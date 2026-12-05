@@ -1,11 +1,16 @@
+import { Architecture, type Library, Platform } from "../../shared/enums.ts";
+import {
+  resolveArchitecture,
+  resolveAssetExtension,
+  resolvePlatform,
+} from "../../shared/utils.ts";
 import type { ReleaseListResponse } from "../release/types.ts";
-import { type Library, Platform } from "./enums.ts";
 
 type LibraryAsset =
   | {
       found: false;
-      timestamp: string | null;
-      url: string | null;
+      timestamp: null;
+      url: null;
     }
   | {
       found: true;
@@ -13,32 +18,47 @@ type LibraryAsset =
       url: string;
     };
 
-export function getPlatform(): Platform {
-  const platform =
-    process.platform === "win32"
-      ? Platform.Windows
-      : process.platform === "darwin"
-        ? Platform.MacOS
-        : Platform.Linux;
-
-  return platform;
+/** The platform and CPU the libraries are downloaded for */
+export interface LibraryTarget {
+  /** @default the host platform */
+  platform?: Platform;
+  /** @default the host architecture */
+  architecture?: Architecture;
 }
 
-export function getAssetExtension(): string {
-  return getPlatform() === Platform.Windows ? ".zip" : ".tar.gz";
+/**
+ * Asset name suffixes to try, best first. The arch-specific asset
+ * (`SDL3_macos-arm64.tar.gz`) wins; the plain one (`SDL3_macos.tar.gz`) is
+ * only a fallback where it covers the architecture: universal2 on macOS,
+ * x64 on Linux and Windows. Older releases and SDL_shadercross only have
+ * the plain asset.
+ */
+export function resolveAssetSuffixes(
+  platform: Platform,
+  architecture: Architecture
+): string[] {
+  const extension = resolveAssetExtension(platform);
+  const suffixes = [`_${platform}-${architecture}${extension}`];
+
+  if (platform === Platform.MacOS || architecture === Architecture.X64) {
+    suffixes.push(`_${platform}${extension}`);
+  }
+
+  return suffixes;
 }
 
 export function getLibraryAssetLink(
   library: Library,
-  releases: ReleaseListResponse
+  releases: ReleaseListResponse,
+  target: LibraryTarget = {}
 ): LibraryAsset {
   // Tags look like `SDL3_ttf-3.2.2`; the trailing `-` keeps `SDL3` from
   // matching `SDL3_image-*` / `SDL3_ttf-*` releases
   const release = releases.find((release) =>
     release.tag_name.startsWith(`${library}-`)
   );
-  const platform = getPlatform();
-  const extension = getAssetExtension();
+  const platform = target.platform ?? resolvePlatform();
+  const architecture = target.architecture ?? resolveArchitecture();
 
   const result = {
     found: false,
@@ -48,9 +68,16 @@ export function getLibraryAssetLink(
 
   if (!release) return result;
 
-  const url = release.assets.find((asset) =>
-    asset.name.endsWith(`${platform}${extension}`)
-  )?.browser_download_url;
+  // Exact names, so `SDL_shadercross_macos_cli.tar.gz` is never picked
+  let url: string | undefined;
+
+  for (const suffix of resolveAssetSuffixes(platform, architecture)) {
+    url = release.assets.find(
+      (asset) => asset.name === `${library}${suffix}`
+    )?.browser_download_url;
+
+    if (url) break;
+  }
 
   if (!url) return result;
 

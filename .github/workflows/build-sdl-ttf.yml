@@ -8,15 +8,20 @@
 #   repo     — source repository (default libsdl-org/SDL_ttf)
 #   sdl3_tag — SDL3 tag to link against (each matrix job builds it into a
 #              local prefix first). Blank = SDL3 pin in version.lock.
+#   linux / macos / windows — platforms to build (all ticked by default);
+#              only the ticked ones are built and published.
 #
-# One run publishes one vulcania release tagged SDL3_ttf-<version> with three
+# One run publishes one vulcania release tagged SDL3_ttf-<version> with five
 # assets:
 #
-#   SDL3_ttf_linux.tar.gz     x86_64 ELF soname + soname symlink
+#   SDL3_ttf_linux.tar.gz     stripped x86_64 ELF soname + soname symlink
 #                             (built on ubuntu-24.04 → glibc ≥ 2.39 at runtime)
 #   SDL3_ttf_macos.tar.gz     universal2 dylib (arm64 + x86_64), keeping the
 #                             default @rpath install name — vulcania pack
 #                             rewrites it into the app bundle
+#   SDL3_ttf_macos-arm64.tar.gz
+#                             arm64 slice of the universal2 dylib
+#   SDL3_ttf_macos-x64.tar.gz x86_64 slice of the universal2 dylib
 #   SDL3_ttf_windows.zip      x64 DLL
 #
 # FreeType, HarfBuzz and plutosvg come from SDL_ttf's external/ submodules
@@ -44,6 +49,21 @@ on:
         required: false
         default: ""
         type: string
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
+        type: boolean
   # Same inputs, so build-sdl-family.yml can call this workflow.
   workflow_call:
     inputs:
@@ -62,6 +82,21 @@ on:
         required: false
         default: ""
         type: string
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -73,6 +108,7 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
       tag: ${{ steps.prep.outputs.tag }}
       version: ${{ steps.prep.outputs.version }}
       release_tag: ${{ steps.prep.outputs.release_tag }}
@@ -142,6 +178,27 @@ jobs:
             echo "sdl3_tag=$sdl3_tag"
           } >> "$GITHUB_OUTPUT"
 
+      # Build matrix from the ticked platforms (workflow_dispatch can't
+      # filter a static matrix, so it's built here and read with fromJSON).
+      - id: matrix
+        env:
+          LINUX: ${{ inputs.linux }}
+          MACOS: ${{ inputs.macos }}
+          WINDOWS: ${{ inputs.windows }}
+          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}]'
+        run: |
+          set -euo pipefail
+          matrix=$(jq -c \
+            --arg linux "$LINUX" --arg macos "$MACOS" --arg windows "$WINDOWS" \
+            '{include: map(select({linux: $linux, macos: $macos, windows: $windows}[.platform] == "true"))}' \
+            <<<"$ENTRIES")
+          if [[ "$(jq '.include | length' <<<"$matrix")" == 0 ]]; then
+            echo "::error::tick at least one platform (linux, macos, windows)"
+            exit 1
+          fi
+          echo "Platforms: $(jq -r '[.include[].platform] | join(", ")' <<<"$matrix")"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.platform }}
     needs: prepare
@@ -149,14 +206,8 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: linux
-            os: ubuntu-24.04
-          - platform: macos
-            os: macos-15
-          - platform: windows
-            os: windows-latest
+      # Ticked platforms only; entries live in prepare's matrix step
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash
@@ -272,6 +323,18 @@ jobs:
             linux)
               # Real soname files only (symlinks are re-created below).
               find dist -name "*.so.*" -type f -exec cp {} staging/ \;
+              # Drop the symbol tables (debug-only). The dynamic symbols
+              # the FFI looks up stay; the export count proves it.
+              for f in staging/lib*.so.*; do
+                before=$(nm -D --defined-only "$f" | wc -l)
+                strip --strip-unneeded "$f"
+                after=$(nm -D --defined-only "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+              done
               for f in staging/lib*.so.*; do
                 base=$(basename "$f")
                 soname=$(printf '%s' "$base" | sed -E 's/(\.so\.[0-9]+)\.[0-9]+\.[0-9]+$/\1/')
@@ -291,6 +354,17 @@ jobs:
               ;;
           esac
           ls -la staging/
+
+      # The library's licence plus those of everything compiled into it,
+      # kept in licenses/ in this repo (update it when bumping a library)
+      - name: Checkout third-party licenses
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: licenses
+          path: vulcania
+
+      - name: Add third-party licenses
+        run: cp "vulcania/licenses/${LIB}-THIRD-PARTY-LICENSES.md" staging/
 
       - name: Audit dependencies (fail loud on leaked build-machine paths)
         env:
@@ -344,23 +418,49 @@ jobs:
               powershell -NoProfile -Command \
                 "Compress-Archive -Path 'staging/*' -DestinationPath '${name}.zip' -Force"
               ;;
+            macos)
+              # Universal2 keeps the plain name (what devtools downloads);
+              # each slice is also published on its own. lipo -thin copies the
+              # slice byte-for-byte (signature included); vulcania pack re-signs.
+              tar -czf "${name}.tar.gz" -C staging .
+              for arch in arm64 x86_64; do
+                suffix=$arch
+                [[ "$arch" == x86_64 ]] && suffix=x64
+                dir="staging-$suffix"
+                mkdir -p "$dir"
+                for f in staging/*.dylib; do
+                  out="$dir/$(basename "$f")"
+                  lipo "$f" -thin "$arch" -output "$out"
+                  if [[ "$(lipo -archs "$out")" != "$arch" ]]; then
+                    echo "::error::$(basename "$f") is not $arch-only after thinning"
+                    exit 1
+                  fi
+                done
+                cp staging/*-THIRD-PARTY-LICENSES.md "$dir"/
+                tar -czf "${name}-${suffix}.tar.gz" -C "$dir" .
+              done
+              ;;
             *)
               tar -czf "${name}.tar.gz" -C staging .
               ;;
           esac
-          ls -la "${name}".*
+          ls -la "${name}"*
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           # Scoped by library: build-sdl-family.yml runs all four in one run.
           name: asset-${{ env.LIB }}-${{ matrix.platform }}
-          path: ${{ env.LIB }}_${{ matrix.platform }}.*
+          # Glob without the dot: macOS also has -arm64 / -x64 archives
+          path: ${{ env.LIB }}_${{ matrix.platform }}*
           if-no-files-found: error
           retention-days: 7
 
   release:
     needs: [prepare, build]
+    # Also after a failed platform, so the others still ship (not when the
+    # run was cancelled or prepare failed)
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -373,6 +473,27 @@ jobs:
           pattern: asset-${{ env.LIB }}-*
           path: dist
           merge-multiple: true
+
+      # Publish whatever built: a failed platform shows red in its own job
+      # and can be re-run alone (untick the others), its assets then added
+      # to this release with --clobber. Fail only when nothing built at all.
+      - name: Check built platforms
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(dist/*)
+          if (( ${#assets[@]} == 0 )); then
+            echo "::error::no platform built — nothing to publish"
+            exit 1
+          fi
+          built=$(printf '%s\n' "${assets[@]##*/}" | paste -sd ' ' -)
+          if [[ "$BUILD_RESULT" != success ]]; then
+            echo "::warning::some platforms failed; publishing only: $built"
+          else
+            echo "Publishing: $built"
+          fi
 
       - name: Publish release ${{ needs.prepare.outputs.release_tag }}
         env:
@@ -393,9 +514,14 @@ jobs:
 
           | Asset | Contents |
           | ----- | -------- |
-          | ${LIB}_linux.tar.gz | x86_64 shared library + soname symlink (ubuntu-24.04 build, glibc >= 2.39) |
+          | ${LIB}_linux.tar.gz | stripped x86_64 shared library + soname symlink (ubuntu-24.04 build, glibc >= 2.39) |
           | ${LIB}_macos.tar.gz | universal2 dylib (arm64 + x86_64), default \`@rpath\` install name |
+          | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
+          | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
           | ${LIB}_windows.zip | x64 DLL |
+
+          Every archive includes \`${LIB}-THIRD-PARTY-LICENSES.md\`: the licence of
+          $LIB and of every component compiled into it. Ship it with the library.
 
           FreeType, HarfBuzz and plutosvg are statically vendored — the
           library is a single self-contained file. The macOS dylib keeps the default \`@rpath\`

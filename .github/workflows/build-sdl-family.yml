@@ -18,6 +18,9 @@
 # Any blank tag/ref = the pin in version.lock (repo root).
 #   skip_shadercross — skip the shadercross build (its macOS job builds DXC
 #               from source and takes 30-40 min cold).
+#   linux / macos / windows — platforms to build (all ticked by default).
+#               Each library only builds and publishes the ticked ones; an
+#               existing release keeps its other assets.
 
 name: Build SDL family
 
@@ -58,6 +61,21 @@ on:
         description: Skip the SDL_shadercross build (slow macOS DXC build)
         required: false
         default: false
+        type: boolean
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
         type: boolean
 
 permissions:
@@ -124,8 +142,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   # image/ttf/mixer wait for SDL3: it caches its install prefix, which they
-  # restore to link against instead of each compiling SDL3 again. They are
-  # skipped if SDL3 fails, so no satellite ships against an unpublished SDL3.
+  # restore to link against instead of each compiling SDL3 again. They still
+  # run when an SDL3 platform failed (the rest of SDL3 is published anyway);
+  # on a cache miss each compiles SDL3 itself.
   # shadercross stays parallel: it bundles its own SDL3 (macOS 11.0 target).
   sdl3:
     name: SDL3
@@ -136,10 +155,14 @@ jobs:
     with:
       tag: ${{ needs.prepare.outputs.sdl3_tag }}
       repo: ${{ inputs.owner }}/SDL
+      linux: ${{ inputs.linux }}
+      macos: ${{ inputs.macos }}
+      windows: ${{ inputs.windows }}
 
   image:
     name: SDL3_image
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-image.yml
@@ -147,10 +170,14 @@ jobs:
       tag: ${{ needs.prepare.outputs.image_tag }}
       repo: ${{ inputs.owner }}/SDL_image
       sdl3_tag: ${{ needs.prepare.outputs.sdl3_tag }}
+      linux: ${{ inputs.linux }}
+      macos: ${{ inputs.macos }}
+      windows: ${{ inputs.windows }}
 
   ttf:
     name: SDL3_ttf
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-ttf.yml
@@ -158,10 +185,14 @@ jobs:
       tag: ${{ needs.prepare.outputs.ttf_tag }}
       repo: ${{ inputs.owner }}/SDL_ttf
       sdl3_tag: ${{ needs.prepare.outputs.sdl3_tag }}
+      linux: ${{ inputs.linux }}
+      macos: ${{ inputs.macos }}
+      windows: ${{ inputs.windows }}
 
   mixer:
     name: SDL3_mixer
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-mixer.yml
@@ -169,6 +200,9 @@ jobs:
       tag: ${{ needs.prepare.outputs.mixer_tag }}
       repo: ${{ inputs.owner }}/SDL_mixer
       sdl3_tag: ${{ needs.prepare.outputs.sdl3_tag }}
+      linux: ${{ inputs.linux }}
+      macos: ${{ inputs.macos }}
+      windows: ${{ inputs.windows }}
 
   shadercross:
     name: SDL_shadercross
@@ -183,3 +217,6 @@ jobs:
       ref: ${{ needs.prepare.outputs.shadercross_ref }}
       repo: ${{ inputs.owner }}/SDL_shadercross
       sdl3_tag: ${{ needs.prepare.outputs.sdl3_tag }}
+      linux: ${{ inputs.linux }}
+      macos: ${{ inputs.macos }}
+      windows: ${{ inputs.windows }}

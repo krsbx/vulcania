@@ -1,0 +1,86 @@
+import { copyFile, rm } from "node:fs/promises";
+import path from "node:path";
+import { Platform } from "../../enums.ts";
+import { resolveOutputPath } from "../../resolver.ts";
+import {
+  copyLibraries,
+  moveBinary,
+  packFactories,
+  resolvePackageDir,
+} from "../shared.ts";
+import type { LinuxPackOptions } from "../types.ts";
+import { writeDesktop } from "./metadata.ts";
+import { writeScripts } from "./scripts.ts";
+
+const ICON_EXTENSIONS = [".png", ".svg"];
+
+// Baked into file names and the install scripts
+const SAFE_ID = /^[A-Za-z0-9._-]+$/;
+
+/**
+ * Packs a portable Linux folder:
+ *
+ *   <name>-linux-<arch>/
+ *   ├── <name>                 SEA binary
+ *   ├── lib/                   native libraries (resolved from the binary)
+ *   ├── <bundleId>.png|svg     icon
+ *   ├── <bundleId>.desktop     launches in place (Exec uses %k)
+ *   ├── install.sh             per-user install: menu entry + icon
+ *   └── uninstall.sh
+ */
+export async function pack(options: LinuxPackOptions): Promise<void> {
+  const iconExt = path.extname(options.icon).toLowerCase();
+
+  if (!ICON_EXTENSIONS.includes(iconExt)) {
+    throw new Error("Linux only supports .png or .svg icon!");
+  }
+
+  for (const [key, value] of [
+    ["name", options.name],
+    ["bundleId", options.bundleId],
+  ] as const) {
+    if (!SAFE_ID.test(value)) {
+      throw new Error(
+        `Linux ${key} may only contain letters, digits, ".", "_" and "-": ${value}`
+      );
+    }
+  }
+
+  await packFactories(options, async (seaOptions, libraries) => {
+    // Binary output path
+    const output = resolveOutputPath(seaOptions);
+    // <outputDir>/<name>-linux-<arch>/
+    const packageDir = resolvePackageDir(options);
+    const binaryPath = path.resolve(packageDir, options.name);
+
+    // Start from a clean folder (`force`: no-op when missing)
+    await rm(packageDir, { recursive: true, force: true });
+    await moveBinary(output, binaryPath);
+
+    // Icon, named after the app ID to match Icon= in the desktop entry
+    await copyFile(
+      options.icon,
+      path.resolve(packageDir, `${options.bundleId}${iconExt}`)
+    );
+
+    await writeDesktop({ ...options, packageDir });
+
+    await writeScripts({
+      packageDir,
+      name: options.name,
+      bundleId: options.bundleId,
+      displayName: options.displayName,
+      iconExt,
+    });
+
+    // Libraries go to <packageDir>/lib (resolved from the binary path)
+    if (options.libraryDir) {
+      await copyLibraries({
+        libraryDir: options.libraryDir,
+        platform: Platform.Linux,
+        outputDir: binaryPath,
+        libraries,
+      });
+    }
+  });
+}

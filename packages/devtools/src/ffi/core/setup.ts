@@ -1,10 +1,11 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { Library } from "../../shared/enums.ts";
+import { resolveAssetExtension, resolvePlatform } from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
-import { Library } from "./enums.ts";
-import { getAssetExtension, getLibraryAssetLink } from "./shared.ts";
+import { getLibraryAssetLink, type LibraryTarget } from "./shared.ts";
 
 /**
  * File stem of the shared library when it differs from the release tag
@@ -27,10 +28,17 @@ function isInstalled(library: string, files: string[]) {
   return files.some((file) => pattern.test(file));
 }
 
+/**
+ * Downloads the native libraries vulcania needs into `dest`, skipping the
+ * ones already there. `target` picks the platform/CPU (host by default):
+ * set it to fetch libraries for packing another target, e.g.
+ * `{ architecture: "x64" }` on an Apple Silicon Mac.
+ */
 export async function setupFfiCopy(
   dest: string,
   owner: string = "krsbx",
-  repo: string = "vulcania"
+  repo: string = "vulcania",
+  target: LibraryTarget = {}
 ) {
   await mkdir(dest, { recursive: true });
 
@@ -49,26 +57,42 @@ export async function setupFfiCopy(
   const releases = await getReleases(owner, repo);
 
   const assets = Object.fromEntries(
-    missing.map((library) => [library, getLibraryAssetLink(library, releases)])
+    missing.map((library) => [
+      library,
+      getLibraryAssetLink(library, releases, target),
+    ])
   );
+
+  const platform = target.platform ?? resolvePlatform();
+  const extension = resolveAssetExtension(platform);
 
   await Promise.all(
     missing.map(async (library) => {
       const asset = assets[library]!;
       if (!asset.found) {
         console.warn(
-          `${library} has no release asset for this platform, skipping`
+          `${library} has no release asset for this platform/architecture, skipping`
         );
         return;
       }
 
-      const archive = join(dest, `${library}${getAssetExtension()}`);
+      const archive = join(dest, `${library}${extension}`);
 
       try {
         await downloadFile(asset.url, archive);
         await unpack(archive, dest);
       } finally {
         await rm(archive, { force: true });
+      }
+
+      // Don't report success unless the library actually landed in `dest`
+      const files = await readdir(dest);
+      const stem = FILE_STEM[library] ?? library;
+
+      if (!isInstalled(stem, files)) {
+        throw new Error(
+          `${library}: unpacked ${asset.url} but no ${stem} library is in ${dest} (found: ${files.join(", ") || "nothing"})`
+        );
       }
     })
   );

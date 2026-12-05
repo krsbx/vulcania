@@ -8,6 +8,7 @@
  */
 import { sdl, SdlDefines } from "@vulcania/bindings";
 import { type FontDescriptor, FontManager } from "@vulcania/fonts";
+import { setTimeout } from "node:timers/promises";
 import { type DecodedEvents, EventDecoder } from "./events.ts";
 import { AppWindow, type AppWindowOptions, type RGBA } from "./window.ts";
 
@@ -33,6 +34,54 @@ export interface AppOptions {
    * consistent for samplers (the inspector reads renderer stats here).
    */
   onFrameEnd?: (app: App) => void;
+  /**
+   * App identity handed to `SDL_SetAppMetadata` before `SDL_Init` (Wayland
+   * app_id / X11 WM_CLASS, macOS menu name, audio mixer names). Packed apps
+   * get these from the packer automatically; set them to override.
+   */
+  metadata?: AppMetadata;
+}
+
+export interface AppMetadata {
+  /** Human readable name. Default: packer display name, then `title`. */
+  name?: string;
+  /** App version, e.g. "1.0.0". */
+  version?: string;
+  /**
+   * Reverse-DNS identifier, e.g. "com.krsbx.vulcania". On Linux it must
+   * match the installed `.desktop` file name for the taskbar icon.
+   */
+  identifier?: string;
+}
+
+// Set by the packer (tools/build/src/plugins/metadata.ts) — keep in sync.
+const METADATA_ENV = {
+  name: "VULCANIA_APP_NAME",
+  version: "VULCANIA_APP_VERSION",
+  identifier: "VULCANIA_APP_ID",
+} as const;
+
+/**
+ * Hands the app's identity to `SDL_SetAppMetadata` (Wayland app_id / X11
+ * WM_CLASS, macOS menu name, audio mixer names). Call before `SDL_Init`;
+ * `App` does this itself. Each value comes from `metadata`, then the packer's
+ * `VULCANIA_APP_*` variables; the name falls back to `fallbackName`.
+ */
+export function setAppMetadata(
+  metadata?: AppMetadata,
+  fallbackName?: string
+): void {
+  const env = process.env;
+
+  const ok = sdl.SDL_SetAppMetadata({
+    appname: metadata?.name ?? env[METADATA_ENV.name] ?? fallbackName ?? null,
+    appversion: metadata?.version ?? env[METADATA_ENV.version] ?? null,
+    appidentifier: metadata?.identifier ?? env[METADATA_ENV.identifier] ?? null,
+  });
+
+  if (!ok) {
+    throw new Error(`SDL_SetAppMetadata failed: ${sdl.SDL_GetError()}`);
+  }
 }
 
 export class App {
@@ -52,6 +101,9 @@ export class App {
     this.quitOnEscape = options.quitOnEscape ?? true;
     this.onFrameEnd = options.onFrameEnd;
     this.fontManager = new FontManager(options.fonts);
+
+    // Must run before SDL_Init: video backends read it during init
+    setAppMetadata(options.metadata, options.title);
 
     if (!sdl.SDL_Init({ flags: SdlDefines.SDL_INIT_VIDEO })) {
       throw new Error(`SDL_Init failed: ${sdl.SDL_GetError()}`);
@@ -141,7 +193,7 @@ export class App {
       this.flushDestroyQueue();
       this.onFrameEnd?.(this);
 
-      await new Promise<void>((resolve) => setTimeout(resolve, FRAME_MS));
+      await setTimeout(FRAME_MS);
     }
 
     this.teardown();
@@ -183,5 +235,5 @@ export class App {
   }
 }
 
+export { type DecodedEvents, EventDecoder } from "./events.ts";
 export { AppWindow, type AppWindowOptions };
-export { EventDecoder, type DecodedEvents } from "./events.ts";

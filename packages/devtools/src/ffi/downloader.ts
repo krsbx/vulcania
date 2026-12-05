@@ -1,7 +1,6 @@
 import { createWriteStream } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
-import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 export async function downloadFile(
@@ -20,10 +19,9 @@ export async function downloadFile(
 
     await mkdir(dirname(dest), { recursive: true });
 
-    // Stream to disk instead of buffering the whole archive in memory
-    await pipeline(Readable.fromWeb(res.body), createWriteStream(dest), {
-      signal: abortSignal,
-    });
+    // Stream to disk instead of buffering the whole archive in memory.
+    // pipeline() takes the web stream directly; no Readable.fromWeb needed.
+    await pipeline(res.body, createWriteStream(dest), { signal: abortSignal });
 
     console.log(`downloaded ${url}`);
   } catch (error) {

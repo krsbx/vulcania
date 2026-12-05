@@ -38,6 +38,10 @@ export function fallbackFontPath(): string {
   if (process.platform === "darwin") {
     return "/System/Library/Fonts/Supplemental/Arial.ttf";
   }
+  if (process.platform === "win32") {
+    // Arial ships with every Windows edition, Server images included
+    return `${process.env.WINDIR ?? "C:\\Windows"}\\Fonts\\arial.ttf`;
+  }
   return "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
 }
 

@@ -16,9 +16,6 @@
  * The selftest drives the window lifecycle: Details opens at frame 30,
  * closes at 120, reopens at 180, exits at 240.
  */
-// Must stay first: points the bindings at ./ffi before any of them load.
-import "./setup.ts";
-// Loaded after the proper setup
 import { App, type AppWindow } from "@vulcania/app";
 import { type ReconcilableWidget } from "@vulcania/core";
 import {
@@ -434,7 +431,9 @@ function buildDetails(win: AppWindow): ReconcilableWidget {
 const displayFontPath =
   process.platform === "darwin"
     ? "/System/Library/Fonts/Helvetica.ttc"
-    : "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+    : process.platform === "win32"
+      ? `${process.env.WINDIR ?? "C:\\Windows"}\\Fonts\\arialbd.ttf`
+      : "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
 const app = new App({
   title: "vulcania — dashboard",

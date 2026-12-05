@@ -15,3 +15,19 @@ export const Platform = {
 } as const;
 
 export type Platform = (typeof Platform)[keyof typeof Platform];
+
+export const AssetExtension = {
+  Windows: ".zip",
+  Linux: ".tar.gz",
+  MacOS: ".tar.gz",
+} as const;
+
+export type AssetExtension =
+  (typeof AssetExtension)[keyof typeof AssetExtension];
+
+export const Architecture = {
+  X64: "x64",
+  ARM64: "arm64",
+} as const;
+
+export type Architecture = (typeof Architecture)[keyof typeof Architecture];

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="102.4" x2="0" y2="921.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect x="102.4" y="102.4" width="819.2" height="819.2" rx="204.8" fill="url(#background)"/>
+  <polyline points="327.68,327.68 512,716.8 696.32,327.68" fill="none" stroke="#FFFFFF" stroke-width="133.12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
