@@ -22,6 +22,7 @@ const PURE_LAYERS = [
   "packages/animation",
   "packages/core",
   "packages/interactions",
+  "packages/tessellation",
   "packages/paint",
   "packages/widgets",
 ];
