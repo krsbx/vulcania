@@ -7,6 +7,8 @@
 #   tag  — source tag to build, e.g. release-3.4.18
 #              (blank = pin in version.lock)
 #   repo — source repository (default libsdl-org/SDL)
+#   linux / macos / windows — platforms to build (all ticked by default);
+#              only the ticked ones are built and published.
 #
 # One run publishes one vulcania release tagged SDL3-<version> with five assets:
 #
@@ -39,6 +41,21 @@ on:
         required: true
         default: "libsdl-org/SDL"
         type: string
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
+        type: boolean
   # Same inputs, so build-sdl-family.yml can call this workflow.
   workflow_call:
     inputs:
@@ -52,6 +69,21 @@ on:
         required: true
         default: "libsdl-org/SDL"
         type: string
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -63,6 +95,7 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
       tag: ${{ steps.prep.outputs.tag }}
       version: ${{ steps.prep.outputs.version }}
       release_tag: ${{ steps.prep.outputs.release_tag }}
@@ -117,6 +150,27 @@ jobs:
             echo "release_tag=$LIB-$version"
           } >> "$GITHUB_OUTPUT"
 
+      # Build matrix from the ticked platforms (workflow_dispatch can't
+      # filter a static matrix, so it's built here and read with fromJSON).
+      - id: matrix
+        env:
+          LINUX: ${{ inputs.linux }}
+          MACOS: ${{ inputs.macos }}
+          WINDOWS: ${{ inputs.windows }}
+          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}]'
+        run: |
+          set -euo pipefail
+          matrix=$(jq -c \
+            --arg linux "$LINUX" --arg macos "$MACOS" --arg windows "$WINDOWS" \
+            '{include: map(select({linux: $linux, macos: $macos, windows: $windows}[.platform] == "true"))}' \
+            <<<"$ENTRIES")
+          if [[ "$(jq '.include | length' <<<"$matrix")" == 0 ]]; then
+            echo "::error::tick at least one platform (linux, macos, windows)"
+            exit 1
+          fi
+          echo "Platforms: $(jq -r '[.include[].platform] | join(", ")' <<<"$matrix")"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.platform }}
     needs: prepare
@@ -124,14 +178,8 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: linux
-            os: ubuntu-24.04
-          - platform: macos
-            os: macos-15
-          - platform: windows
-            os: windows-latest
+      # Ticked platforms only; entries live in prepare's matrix step
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash
