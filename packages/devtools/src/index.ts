@@ -22,12 +22,20 @@ export {
 
 // FFI setup — moved from tools/devtools, code unchanged.
 export { setupFfiCopy } from "./ffi/core/setup.ts";
-export { getLibraryAssetLink } from "./ffi/core/shared.ts";
+export {
+  getLibraryAssetLink,
+  resolveAssetSuffixes,
+  type LibraryTarget,
+} from "./ffi/core/shared.ts";
 export { downloadFile } from "./ffi/downloader.ts";
 export { getReleases } from "./ffi/release/index.ts";
 export { unpack } from "./ffi/unpack.ts";
 
 // Local platform/library vocabulary — the ffi setup's own copies; build
 // keeps its own under tools/build/src/pack.
-export { Library, Platform } from "./shared/enums.ts";
-export { resolveAssetExtension, resolvePlatform } from "./shared/utils.ts";
+export { Architecture, Library, Platform } from "./shared/enums.ts";
+export {
+  resolveArchitecture,
+  resolveAssetExtension,
+  resolvePlatform,
+} from "./shared/utils.ts";
