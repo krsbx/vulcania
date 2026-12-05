@@ -9,14 +9,18 @@
 #   sdl3_tag — SDL3 tag to link against (each matrix job builds it into a
 #              local prefix first). Blank = SDL3 pin in version.lock.
 #
-# One run publishes one vulcania release tagged SDL3_mixer-<version> with three
+# One run publishes one vulcania release tagged SDL3_mixer-<version> with five
 # assets:
 #
-#   SDL3_mixer_linux.tar.gz   x86_64 ELF soname + soname symlink
+#   SDL3_mixer_linux.tar.gz   stripped x86_64 ELF soname + soname symlink
 #                             (built on ubuntu-24.04 → glibc ≥ 2.39 at runtime)
 #   SDL3_mixer_macos.tar.gz   universal2 dylib (arm64 + x86_64), keeping the
 #                             default @rpath install name — vulcania pack
 #                             rewrites it into the app bundle
+#   SDL3_mixer_macos-arm64.tar.gz
+#                             arm64 slice of the universal2 dylib
+#   SDL3_mixer_macos-x64.tar.gz
+#                             x86_64 slice of the universal2 dylib
 #   SDL3_mixer_windows.zip    x64 DLL
 #
 # Codecs come from SDL_mixer's external/ submodules and are statically linked
@@ -278,6 +282,18 @@ jobs:
             linux)
               # Real soname files only (symlinks are re-created below).
               find dist -name "*.so.*" -type f -exec cp {} staging/ \;
+              # Drop the symbol tables (debug-only). The dynamic symbols
+              # the FFI looks up stay; the export count proves it.
+              for f in staging/lib*.so.*; do
+                before=$(nm -D --defined-only "$f" | wc -l)
+                strip --strip-unneeded "$f"
+                after=$(nm -D --defined-only "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+              done
               for f in staging/lib*.so.*; do
                 base=$(basename "$f")
                 soname=$(printf '%s' "$base" | sed -E 's/(\.so\.[0-9]+)\.[0-9]+\.[0-9]+$/\1/')
@@ -350,18 +366,40 @@ jobs:
               powershell -NoProfile -Command \
                 "Compress-Archive -Path 'staging/*' -DestinationPath '${name}.zip' -Force"
               ;;
+            macos)
+              # Universal2 keeps the plain name (what devtools downloads);
+              # each slice is also published on its own. lipo -thin copies the
+              # slice byte-for-byte (signature included); vulcania pack re-signs.
+              tar -czf "${name}.tar.gz" -C staging .
+              for arch in arm64 x86_64; do
+                suffix=$arch
+                [[ "$arch" == x86_64 ]] && suffix=x64
+                dir="staging-$suffix"
+                mkdir -p "$dir"
+                for f in staging/*.dylib; do
+                  out="$dir/$(basename "$f")"
+                  lipo "$f" -thin "$arch" -output "$out"
+                  if [[ "$(lipo -archs "$out")" != "$arch" ]]; then
+                    echo "::error::$(basename "$f") is not $arch-only after thinning"
+                    exit 1
+                  fi
+                done
+                tar -czf "${name}-${suffix}.tar.gz" -C "$dir" .
+              done
+              ;;
             *)
               tar -czf "${name}.tar.gz" -C staging .
               ;;
           esac
-          ls -la "${name}".*
+          ls -la "${name}"*
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           # Scoped by library: build-sdl-family.yml runs all four in one run.
           name: asset-${{ env.LIB }}-${{ matrix.platform }}
-          path: ${{ env.LIB }}_${{ matrix.platform }}.*
+          # Glob without the dot: macOS also has -arm64 / -x64 archives
+          path: ${{ env.LIB }}_${{ matrix.platform }}*
           if-no-files-found: error
           retention-days: 7
 
@@ -399,8 +437,10 @@ jobs:
 
           | Asset | Contents |
           | ----- | -------- |
-          | ${LIB}_linux.tar.gz | x86_64 shared library + soname symlink (ubuntu-24.04 build, glibc >= 2.39) |
+          | ${LIB}_linux.tar.gz | stripped x86_64 shared library + soname symlink (ubuntu-24.04 build, glibc >= 2.39) |
           | ${LIB}_macos.tar.gz | universal2 dylib (arm64 + x86_64), default \`@rpath\` install name |
+          | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
+          | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
           | ${LIB}_windows.zip | x64 DLL |
 
           Audio codecs are statically vendored — the library is a single

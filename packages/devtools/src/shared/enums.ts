@@ -24,3 +24,10 @@ export const AssetExtension = {
 
 export type AssetExtension =
   (typeof AssetExtension)[keyof typeof AssetExtension];
+
+export const Architecture = {
+  X64: "x64",
+  ARM64: "arm64",
+} as const;
+
+export type Architecture = (typeof Architecture)[keyof typeof Architecture];

@@ -2,7 +2,7 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
-import { execa } from "../../runtime.ts";
+import { execFileAsync } from "../../runtime.ts";
 import {
   copyLibraries,
   moveBinary,
@@ -13,7 +13,7 @@ import type { MacPackOptions } from "../types.ts";
 import { writeMetadata } from "./metadata.ts";
 
 export async function pack(options: MacPackOptions): Promise<void> {
-  await packFactories(options, async (seaOptions) => {
+  await packFactories(options, async (seaOptions, libraries) => {
     // Binary output path
     const output = resolveOutputPath(seaOptions);
     // <outputDir>/<name>-darwin-<arch>/<displayName>.app — the folder keeps
@@ -51,6 +51,7 @@ export async function pack(options: MacPackOptions): Promise<void> {
         libraryDir: options.libraryDir,
         platform: Platform.MacOS,
         outputDir: binaryPath,
+        libraries,
       });
     }
 
@@ -58,7 +59,13 @@ export async function pack(options: MacPackOptions): Promise<void> {
     // icon and the libraries. Ad-hoc ("-") is enough to run locally; use a
     // Developer ID identity for distribution.
     if (options.platform === Platform.MacOS && process.platform === "darwin") {
-      await execa(`codesign --force --deep --sign - ${JSON.stringify(appDir)}`);
+      await execFileAsync("codesign", [
+        "--force",
+        "--deep",
+        "--sign",
+        "-",
+        appDir,
+      ]);
     }
   });
 }

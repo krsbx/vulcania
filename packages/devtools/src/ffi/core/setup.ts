@@ -5,7 +5,7 @@ import { resolveAssetExtension, resolvePlatform } from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
-import { getLibraryAssetLink } from "./shared.ts";
+import { getLibraryAssetLink, type LibraryTarget } from "./shared.ts";
 
 /**
  * File stem of the shared library when it differs from the release tag
@@ -28,10 +28,17 @@ function isInstalled(library: string, files: string[]) {
   return files.some((file) => pattern.test(file));
 }
 
+/**
+ * Downloads the native libraries vulcania needs into `dest`, skipping the
+ * ones already there. `target` picks the platform/CPU (host by default):
+ * set it to fetch libraries for packing another target, e.g.
+ * `{ architecture: "x64" }` on an Apple Silicon Mac.
+ */
 export async function setupFfiCopy(
   dest: string,
   owner: string = "krsbx",
-  repo: string = "vulcania"
+  repo: string = "vulcania",
+  target: LibraryTarget = {}
 ) {
   await mkdir(dest, { recursive: true });
 
@@ -50,10 +57,13 @@ export async function setupFfiCopy(
   const releases = await getReleases(owner, repo);
 
   const assets = Object.fromEntries(
-    missing.map((library) => [library, getLibraryAssetLink(library, releases)])
+    missing.map((library) => [
+      library,
+      getLibraryAssetLink(library, releases, target),
+    ])
   );
 
-  const platform = resolvePlatform();
+  const platform = target.platform ?? resolvePlatform();
   const extension = resolveAssetExtension(platform);
 
   await Promise.all(
@@ -61,7 +71,7 @@ export async function setupFfiCopy(
       const asset = assets[library]!;
       if (!asset.found) {
         console.warn(
-          `${library} has no release asset for this platform, skipping`
+          `${library} has no release asset for this platform/architecture, skipping`
         );
         return;
       }
