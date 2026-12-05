@@ -18,7 +18,11 @@ export async function packFactories(
   const bundlePath = path.resolve(options.outputDir, "bundle.js");
 
   // Bundle to SEA compatible files
-  await bundle(options.entryPoint, options.outputDir);
+  await bundle(options.entryPoint, options.outputDir, {
+    name: options.displayName,
+    version: options.version,
+    identifier: options.bundleId,
+  });
 
   const seaOptions = {
     bundlePath: bundlePath,

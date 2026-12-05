@@ -19,9 +19,9 @@ const LIBRARY_ENV: Record<Library, string> = {
   [Library.SDL3Shadercross]: "VULCANIA_SDL3_SHADERCROSS_PATH",
 };
 
-function resolveLoadPath(library: Library): string {
-  const platform = resolvePlatform();
+const platform = resolvePlatform();
 
+function resolveLoadPath(library: Library): string {
   return resolve(
     realpathSync(process.execPath),
     resolveLibraryPath(platform),
