@@ -18,7 +18,7 @@ export type Platform = (typeof Platform)[keyof typeof Platform];
 
 export const Architecture = {
   X64: "x64",
-  ARM: "arm",
+  ARM64: "arm64",
 } as const;
 
 export type Architecture = (typeof Architecture)[keyof typeof Architecture];

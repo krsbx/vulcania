@@ -1,4 +1,4 @@
-import { copyFile, exists, mkdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
@@ -24,10 +24,9 @@ export async function pack(options: MacPackOptions): Promise<void> {
       throw new Error("MacOS only supports .icns icon!");
     }
 
-    // Delete .app directory if exists
-    if (await exists(appDir)) {
-      await rm(appDir, { recursive: true });
-    }
+    // Delete .app directory if exists (`force`: no-op when missing).
+    // Not `exists` from node:fs/promises — that's Bun-only.
+    await rm(appDir, { recursive: true, force: true });
 
     // Create .app structure
     await mkdir(execPath, { recursive: true });
@@ -58,7 +57,7 @@ export async function pack(options: MacPackOptions): Promise<void> {
     // Sign the whole bundle last so the signature covers Info.plist, the
     // icon and the libraries. Ad-hoc ("-") is enough to run locally; use a
     // Developer ID identity for distribution.
-    if (process.platform === "darwin") {
+    if (options.platform === Platform.MacOS && process.platform === "darwin") {
       await execa(`codesign --force --deep --sign - ${JSON.stringify(appDir)}`);
     }
   });

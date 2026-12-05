@@ -1,35 +1,74 @@
-import { rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, readdir, rename, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { Platform } from "../enums.ts";
+import { build as tsdown } from "tsdown";
 import { resolveOutputPath } from "../resolver.ts";
-import { execa } from "../runtime.ts";
 import type { SeaOptions } from "../types.ts";
+import { resolveArch, resolveNodeSeaPlatform } from "./resolver.ts";
 
+/**
+ * Builds a Node.js single executable from the already-bundled file using
+ * tsdown's `exe` option. tsdown downloads (checksum-verified) and caches the
+ * Node binary for the target, so this cross-compiles from any host, and
+ * ad-hoc signs macOS output when running on macOS.
+ */
 export async function sea(options: SeaOptions): Promise<void> {
-  const bundleDir = path.dirname(options.bundlePath);
   const output = resolveOutputPath(options);
 
-  const config = {
-    main: "bundle.js",
-    // The bundle is ESM; without this the SEA runs it as CommonJS.
-    mainFormat: "module",
-    output: output,
-  } as const;
+  // tsdown always deletes `exe.outDir` before building (even with
+  // `clean: false`), so it must never point at the user's output folder.
+  // Build everything in a throwaway temp dir and move the binary out.
+  const tmp = await mkdtemp(path.join(tmpdir(), "vulcania-sea-"));
+  const exeDir = path.join(tmp, "exe");
 
-  await writeFile(
-    path.resolve(bundleDir, "sea-config.json"),
-    JSON.stringify(config)
-  );
+  try {
+    // bundle.js is already bundled, transpiled and minified, so this pass
+    // only wraps it into an executable. tsdown's defaults cover the rest
+    // (esm, node platform, no dts / code splitting / sourcemap with `exe`).
+    await tsdown({
+      // Don't pick up a tsdown config from the user's project
+      config: false,
+      entry: { [options.executableName]: options.bundlePath },
+      // Rebundled js goes here; kept in the temp dir with the exe
+      outDir: path.join(tmp, "js"),
+      report: false,
+      exe: {
+        outDir: exeDir,
+        fileName: options.executableName,
+        seaConfig: {
+          // node:ffi prints an ExperimentalWarning on every launch.
+          // Code cache / snapshot stay off (default): they only load on the
+          // platform that built them, which breaks cross-compiled output.
+          execArgv: ["--disable-warning=ExperimentalWarning"],
+        },
+        targets: [
+          {
+            platform: resolveNodeSeaPlatform(options.platform),
+            arch: resolveArch(options.platform, options.architecture),
+            // Embed the same Node the user builds (and tests) with
+            nodeVersion: process.versions.node,
+          },
+        ],
+      },
+    });
 
-  await execa(`node --build-sea sea-config.json`, {
-    cwd: bundleDir,
-  });
+    // tsdown names it `<name>-<platform>-<arch>[.exe]`; the packers expect
+    // the plain `resolveOutputPath` name.
+    const [binary, ...rest] = await readdir(exeDir);
 
-  // Injecting the SEA blob invalidates node's signature. macOS on Apple
-  // Silicon SIGKILLs (exit 137) unsigned binaries, so ad-hoc sign it.
-  if (options.platform === Platform.MacOS) {
-    await execa(`codesign --sign - --force ${JSON.stringify(output)}`);
+    if (!binary || rest.length) {
+      throw new Error(
+        `Expected one executable from tsdown, found: ${[binary, ...rest].join(", ") || "none"}`
+      );
+    }
+
+    await rename(path.join(exeDir, binary), output).catch(async (error) => {
+      // rename fails across devices (temp dir on another volume)
+      if (error.code !== "EXDEV") throw error;
+
+      await copyFile(path.join(exeDir, binary), output);
+    });
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
   }
-
-  await rm(path.resolve(bundleDir, "sea-config.json"));
 }

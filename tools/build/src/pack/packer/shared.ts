@@ -1,4 +1,5 @@
-import { copyFile, exists, mkdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "../bundler/index.ts";
 import { Library, type Platform } from "../enums.ts";
@@ -94,9 +95,8 @@ export async function copyLibraries(
       : resolveLibraryFileName(lib, options.platform)
   );
 
-  if (await exists(outputDir)) {
-    await rm(outputDir, { recursive: true });
-  }
+  // `force` makes this a no-op when the folder doesn't exist
+  await rm(outputDir, { recursive: true, force: true });
 
   await mkdir(outputDir, { recursive: true });
 
@@ -108,7 +108,7 @@ export async function copyLibraries(
 
       const libPath = path.resolve(libraryDir, lib);
 
-      if (!(await exists(libPath))) {
+      if (!existsSync(libPath)) {
         missings.push(lib);
         return;
       }

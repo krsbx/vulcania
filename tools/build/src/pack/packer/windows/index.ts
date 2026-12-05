@@ -2,7 +2,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
-import { runtime } from "../../runtime.ts";
 import { copyLibraries, packFactories } from "../shared.ts";
 import type { WindowsPackOptions } from "../types.ts";
 import { patchIcon } from "./icons.ts";
@@ -17,15 +16,6 @@ const Subsystem = {
 } as const;
 
 export async function pack(options: WindowsPackOptions): Promise<void> {
-  // `node --build-sea` embeds the app into the *running* node binary, so it
-  // can only produce a Windows .exe when run on Windows. Bun cross-compiles
-  // via `--target` (see sea/bun.ts).
-  if (runtime === "node" && process.platform !== "win32") {
-    throw new Error(
-      "Packing for Windows with Node must run on Windows (node --build-sea cannot cross-compile). Run on a Windows host or use Bun."
-    );
-  }
-
   await packFactories(options, async (seaOptions) => {
     // Exe output path
     const output = resolveOutputPath(seaOptions);
