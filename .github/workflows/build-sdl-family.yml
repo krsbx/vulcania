@@ -142,8 +142,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   # image/ttf/mixer wait for SDL3: it caches its install prefix, which they
-  # restore to link against instead of each compiling SDL3 again. They are
-  # skipped if SDL3 fails, so no satellite ships against an unpublished SDL3.
+  # restore to link against instead of each compiling SDL3 again. They still
+  # run when an SDL3 platform failed (the rest of SDL3 is published anyway);
+  # on a cache miss each compiles SDL3 itself.
   # shadercross stays parallel: it bundles its own SDL3 (macOS 11.0 target).
   sdl3:
     name: SDL3
@@ -161,6 +162,7 @@ jobs:
   image:
     name: SDL3_image
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-image.yml
@@ -175,6 +177,7 @@ jobs:
   ttf:
     name: SDL3_ttf
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-ttf.yml
@@ -189,6 +192,7 @@ jobs:
   mixer:
     name: SDL3_mixer
     needs: [prepare, sdl3]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     permissions:
       contents: write
     uses: ./.github/workflows/build-sdl-mixer.yml

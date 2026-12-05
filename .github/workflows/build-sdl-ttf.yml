@@ -446,6 +446,9 @@ jobs:
 
   release:
     needs: [prepare, build]
+    # Also after a failed platform, so the others still ship (not when the
+    # run was cancelled or prepare failed)
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -458,6 +461,27 @@ jobs:
           pattern: asset-${{ env.LIB }}-*
           path: dist
           merge-multiple: true
+
+      # Publish whatever built: a failed platform shows red in its own job
+      # and can be re-run alone (untick the others), its assets then added
+      # to this release with --clobber. Fail only when nothing built at all.
+      - name: Check built platforms
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(dist/*)
+          if (( ${#assets[@]} == 0 )); then
+            echo "::error::no platform built — nothing to publish"
+            exit 1
+          fi
+          built=$(printf '%s\n' "${assets[@]##*/}" | paste -sd ' ' -)
+          if [[ "$BUILD_RESULT" != success ]]; then
+            echo "::warning::some platforms failed; publishing only: $built"
+          else
+            echo "Publishing: $built"
+          fi
 
       - name: Publish release ${{ needs.prepare.outputs.release_tag }}
         env:
