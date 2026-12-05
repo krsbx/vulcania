@@ -6,7 +6,17 @@
 #   entry — example to pack (needs a --selftest mode to use `run`)
 #   run   — launch the packed binary with --selftest
 #
-# What it checks per platform: see scripts/pack-smoke.ts.
+# What it checks per platform: see scripts/pack-smoke.ts — layout, every
+# metadata field against the pack() options (Windows version info is read
+# through PowerShell, as Explorer shows it), and with `run` the app's
+# runtime metadata as SDL reports it.
+#
+# Not checkable on CI — try the uploaded artifact on a real desktop:
+#   macOS   — Finder → Get Info (name, version, icon); app menu "About …"
+#   Windows — Properties → Details; taskbar icon; no console window
+#   Linux   — run install.sh: launcher entry + icon; the running window
+#             groups under that icon (X11: `xprop WM_CLASS`; Wayland:
+#             app_id must equal the bundle ID)
 
 name: Pack smoke test
 
@@ -16,7 +26,7 @@ on:
       entry:
         description: Example to pack
         required: true
-        default: "examples/hello.ts"
+        default: "examples/dashboard.ts"
         type: string
       run:
         description: Launch the packed binary (--selftest)
