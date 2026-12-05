@@ -5,7 +5,9 @@
  */
 import { WidgetType } from "@vulcania/layout";
 import type { WidgetPainters } from "@vulcania/paint";
+import { paintCanvas } from "./widgets/canvas/paint.ts";
 import { paintCheckbox } from "./widgets/checkbox/paint.ts";
+import { paintCustom } from "./widgets/custom/paint.ts";
 import { paintImage } from "./widgets/image/paint.ts";
 import { paintLabel } from "./widgets/label/paint.ts";
 import { paintMeter } from "./widgets/meter/paint.ts";
@@ -35,4 +37,6 @@ export const widgetPainters: WidgetPainters = new Map([
   [WidgetType.CircularSlider, paintCircularSlider],
   [WidgetType.TextInput, paintTextInput],
   [WidgetType.TextArea, paintTextArea],
+  [WidgetType.Canvas, paintCanvas],
+  [WidgetType.Custom, paintCustom],
 ]);

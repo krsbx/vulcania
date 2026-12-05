@@ -11,6 +11,10 @@ packages/
   gpu/          @vulcania/gpu           Batched renderer: geometry → SDL_Vertex
                                      buffers → SDL_RenderGeometry (see RENDERING.md).
   layout/       @vulcania/layout        Flexbox engine. Pure TS.
+  tessellation/ @vulcania/tessellation  Vector geometry: Path2D, curve
+                                     flattening, ear-clip triangulation
+                                     (hole bridging), SVG path/document
+                                     parsing. Pure TS (see RENDERING.md).
   core/         @vulcania/core          Shared contracts: widget tree + interaction
                                      payloads, StateStore, design tokens,
                                      InteractionStates. Pure TS.
@@ -72,8 +76,9 @@ Concretely:
 | `gpu`                | `bindings` (SDL calls)                                                        | `layout`, `core`, `interactions`, `paint`, `widgets` |
 | `layout`             | nothing (pure TS)                                                             | everything                                           |
 | `core`               | `layout`                                                                      | `interactions`, `paint`, `widgets`, `bindings`       |
+| `tessellation`       | `layout` (Coordinate2D)                                                       | everything above `layout`                            |
 | `interactions`       | `layout`, `core`                                                              | `paint`, `widgets`, `bindings`                       |
-| `paint`              | `layout`, `core`, `gpu` types                                                 | `interactions`, `widgets`, `bindings`                |
+| `paint`              | `layout`, `core`, `tessellation`, `gpu` types                                 | `interactions`, `widgets`, `bindings`                |
 | `fonts`              | `gpu` (TtfFont per renderer)                                                  | `layout`, `core`, and the toolkit above              |
 | `widgets`            | `layout`, `core`, `interactions`, `paint`, injectable seams (clipboard)       | `bindings`                                           |
 | `app`                | everything (the application layer: bindings, gpu, and the toolkit)            | nothing — it is the top                              |

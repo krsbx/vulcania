@@ -170,6 +170,7 @@ describe("pipeline", () => {
         recorded.push({ op: "tex", ...o }),
       fillArc: (o: ArcOptions) => recorded.push({ op: "arc", ...o }),
       fillRing: (o: RingOptions) => recorded.push({ op: "ring", ...o }),
+      fillTriangles: () => 0,
     };
     const font = {
       draw: (_gpu: unknown, o: TextDrawOptions) =>
@@ -306,6 +307,7 @@ describe("transition overlay", () => {
       drawTexture: () => {},
       fillArc: () => {},
       fillRing: () => {},
+      fillTriangles: () => {},
     };
     const font = { draw: () => {} };
 

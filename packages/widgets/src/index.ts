@@ -11,8 +11,14 @@ export { Reconciler } from "./reconciler.ts";
 
 // Per-widget modules — factories + props
 export { Button, type ButtonProps } from "./widgets/button.ts";
+export { Canvas, type CanvasProps } from "./widgets/canvas.ts";
 export { Checkbox, type CheckboxProps } from "./widgets/checkbox.ts";
 export { CircularSlider } from "./widgets/circular-slider.ts";
+export {
+  Custom,
+  type CustomPaintOptions,
+  type CustomProps,
+} from "./widgets/custom.ts";
 export { Flex, type FlexProps } from "./widgets/flex.ts";
 export { Image, type ImageProps } from "./widgets/image.ts";
 export { Label, type LabelProps } from "./widgets/label.ts";

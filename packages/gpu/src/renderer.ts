@@ -11,6 +11,7 @@ import type {
   RoundedRectOptions,
   TextureDrawOptions,
   TextureHandle,
+  TriangleOptions,
   WindowHandle,
 } from "./types.ts";
 
@@ -217,6 +218,35 @@ export class GpuRenderer {
 
     this.vertexCount += 4;
     this.indexCount = ii;
+  }
+
+  /**
+   * Queue a pre-tessellated triangle soup (tessellated paths from
+   * @vulcania/tessellation). `positions.length / 2` must be a multiple of
+   * three — tessellatePath always emits whole triangles.
+   */
+  public fillTriangles({ positions, color }: TriangleOptions): void {
+    // Untextured geometry can't join an open textured batch.
+    if (this.batchTexture !== null) this.flushBatch();
+
+    const vertices = positions.length / 2;
+    const triangles = vertices / 3;
+
+    if (!Number.isInteger(triangles) || triangles === 0) return;
+
+    this.ensureCapacity(vertices, triangles * 3);
+    const S = FLOATS_PER_VERTEX;
+    let vi = this.vertexCount * S;
+    let base = this.vertexCount;
+
+    for (let i = 0; i < positions.length; i += 2) {
+      this.writeVertex(vi, positions[i]!, positions[i + 1]!, color, 0, 0);
+      vi += S;
+
+      this.indexData[this.indexCount++] = base++;
+    }
+
+    this.vertexCount += vertices;
   }
 
   /**
