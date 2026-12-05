@@ -26,10 +26,13 @@ import {
   ProgressType,
   ProgressValueType,
 } from "@vulcania/layout";
+import { parseColor } from "@vulcania/paint";
 import {
   Button,
+  Canvas,
   Checkbox,
   CircularProgress,
+  Custom,
   Label,
   List,
   Meter,
@@ -283,6 +286,88 @@ function buildDashboard(app: App): ReconcilableWidget {
         orientation: ListOrientation.Horizontal,
         renderItem: listItem,
         style: { width: "100%", height: 70 },
+      }),
+
+      // canvas & svg ------------------------------------------------------
+      divider(),
+      sectionTitle("Canvas & SVG"),
+
+      Label({
+        text: "CanvasContext draw · SVG document · Custom painter — all in the vertex batches",
+        style: { color: MUTED, width: "100%" },
+      }),
+
+      View({
+        style: { flexDirection: FlexDirection.Row, gap: 8 },
+        children: [
+          Canvas({
+            font: "display",
+            style: {
+              width: 160,
+              height: 90,
+              backgroundColor: "#0f1420",
+              borderRadius: 8,
+            },
+            draw: (ctx) => {
+              ctx.fillStyle = ACCENT;
+              ctx.beginPath();
+              ctx.arc(40, 45, 28, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "#22d3ee";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(78, 20);
+              ctx.bezierCurveTo(105, 20, 105, 70, 148, 70);
+              ctx.stroke();
+              ctx.fillStyle = TEXT;
+              ctx.fillText("2D", 20, 40);
+            },
+          }),
+
+          Canvas({
+            style: {
+              width: 160,
+              height: 90,
+              backgroundColor: "#0f1420",
+              borderRadius: 8,
+            },
+            svg: `<svg viewBox="0 0 160 90">
+              <g transform="translate(15,12)" fill="${ACCENT}" opacity="0.9">
+                <circle cx="25" cy="30" r="20"/>
+                <circle cx="60" cy="30" r="20" fill="${SURFACE}"/>
+              </g>
+              <path d="M118 12 h34 v34 h-34 z M126 20 h18 v18 h-18 z" fill="#22d3ee"/>
+            </svg>`,
+          }),
+
+          Custom({
+            style: {
+              width: 160,
+              height: 90,
+              backgroundColor: "#0f1420",
+              borderRadius: 8,
+            },
+            paint: ({ gpu, x, y, width, height }) => {
+              gpu.fillArc({
+                cx: x + width / 2,
+                cy: y + height / 2,
+                radius: 30,
+                startAngle: -0.5,
+                endAngle: 2.6,
+                color: parseColor(ACCENT),
+              });
+              gpu.fillRing({
+                cx: x + width / 2,
+                cy: y + height / 2,
+                innerRadius: 18,
+                radius: 24,
+                startAngle: 2.8,
+                endAngle: 5.8,
+                color: parseColor("#22d3ee"),
+              });
+            },
+          }),
+        ],
       }),
 
       // multi-window ------------------------------------------------------
