@@ -32,7 +32,7 @@ const Subsystem = {
 export async function pack(options: WindowsPackOptions): Promise<void> {
   await packFactories(
     options,
-    async (seaOptions) => {
+    async (seaOptions, libraries) => {
       // Exe output path
       const output = resolveOutputPath(seaOptions);
 
@@ -57,6 +57,7 @@ export async function pack(options: WindowsPackOptions): Promise<void> {
           libraryDir: options.libraryDir,
           platform: Platform.Windows,
           outputDir: binaryPath,
+          libraries,
         });
       }
     },

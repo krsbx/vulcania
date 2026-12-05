@@ -46,7 +46,7 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
     }
   }
 
-  await packFactories(options, async (seaOptions) => {
+  await packFactories(options, async (seaOptions, libraries) => {
     // Binary output path
     const output = resolveOutputPath(seaOptions);
     // <outputDir>/<name>-linux-<arch>/
@@ -79,6 +79,7 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
         libraryDir: options.libraryDir,
         platform: Platform.Linux,
         outputDir: binaryPath,
+        libraries,
       });
     }
   });

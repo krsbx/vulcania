@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
-import { chmod, copyFile, mkdir, rm } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "../bundler/index.ts";
+import { detectLibraries } from "../bundler/libraries.ts";
 import { Library, type Platform } from "../enums.ts";
 import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
 import { sea } from "../sea/index.ts";
@@ -15,7 +16,11 @@ type PackFactoriesOptions = PackOptions & {
 
 export async function packFactories(
   options: PackFactoriesOptions,
-  fn: (options: SeaOptions) => void | Promise<void>,
+  fn: (
+    options: SeaOptions,
+    /** Libraries the app needs: `options.libraries`, or detected */
+    libraries: Library[]
+  ) => void | Promise<void>,
   /** Platform-specific SEA options, e.g. Windows metadata for Bun */
   extraSeaOptions: Partial<SeaOptions> = {}
 ): Promise<void> {
@@ -27,6 +32,11 @@ export async function packFactories(
     version: options.version,
     identifier: options.bundleId,
   });
+
+  const libraries = resolveLibraries(
+    options,
+    await readFile(bundlePath, "utf8")
+  );
 
   const seaOptions: SeaOptions = {
     bundlePath: bundlePath,
@@ -41,10 +51,26 @@ export async function packFactories(
   await sea(seaOptions);
 
   // Finishing touch for platform specific
-  await fn(seaOptions);
+  await fn(seaOptions, libraries);
 
   // Remove old bundle.js files
   await rm(bundlePath);
+}
+
+/**
+ * The libraries to ship: `options.libraries` when given (SDL3 always
+ * added), otherwise the ones the bundle calls.
+ */
+function resolveLibraries(options: PackOptions, code: string): Library[] {
+  const libraries = options.libraries
+    ? [...new Set([Library.SDL3, ...options.libraries])]
+    : detectLibraries(code);
+
+  console.log(
+    `Libraries: ${libraries.join(", ")} (${options.libraries ? "from options" : "detected from the bundle"})`
+  );
+
+  return libraries;
 }
 
 /**
@@ -87,6 +113,8 @@ interface CopyLibrariesOptions {
    *   (→ `<App>.app/Contents/Resources/lib`)
    */
   outputDir: string;
+  /** Libraries to copy; anything else in `libraryDir` is left out */
+  libraries: Library[];
 }
 
 /** `true` when `child` is `parent` or lives inside it */
@@ -118,8 +146,8 @@ export async function copyLibraries(
     );
   }
 
-  // Skip copying SDL3 Shadercross
-  const libraries = Object.values(Library).map((lib) =>
+  // SDL3 Shadercross is a dev-time tool, never shipped
+  const libraries = options.libraries.map((lib) =>
     lib === Library.SDL3Shadercross
       ? null
       : resolveLibraryFileName(lib, options.platform)
