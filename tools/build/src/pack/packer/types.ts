@@ -4,6 +4,11 @@ import type { MacOSMetadata, WindowsMetadata } from "../types.ts";
 export interface PackBaseOptions {
   entryPoint: string;
   outputDir: string;
+  /**
+   * Directory containing the native libraries (SDL3 and its dependencies)
+   * to ship with the app, e.g. `./ffi`.
+   */
+  libraryDir?: string;
 }
 
 export type WindowsPackOptions = WindowsMetadata &
