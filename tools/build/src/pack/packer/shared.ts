@@ -24,11 +24,12 @@ export async function packFactories(
     identifier: options.bundleId,
   });
 
-  const seaOptions = {
+  const seaOptions: SeaOptions = {
     bundlePath: bundlePath,
     platform: options.platform,
     outputDir: options.outputDir,
     executableName: options.name,
+    architecture: options.architecture,
   };
 
   // Pack it to SEA

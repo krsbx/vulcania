@@ -1,4 +1,4 @@
-import type { Platform } from "./enums.ts";
+import type { Architecture, Platform } from "./enums.ts";
 
 export interface AppMetadata {
   /**
@@ -31,6 +31,12 @@ export interface AppMetadata {
    * @example "com.krsbx.vulcania"
    */
   bundleId: string;
+
+  /**
+   * Architecture for the build
+   * @default "x64"
+   */
+  architecture?: Architecture | null;
 }
 
 export interface WindowsExtendMetadata {
@@ -90,4 +96,5 @@ export interface SeaOptions {
   outputDir?: string;
   executableName: string;
   platform: Platform;
+  architecture?: Architecture | null;
 }

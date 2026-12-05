@@ -16,6 +16,13 @@ export const Platform = {
 
 export type Platform = (typeof Platform)[keyof typeof Platform];
 
+export const Architecture = {
+  X64: "x64",
+  ARM: "arm",
+} as const;
+
+export type Architecture = (typeof Architecture)[keyof typeof Architecture];
+
 export const LibraryExtension = {
   Windows: ".dll",
   Linux: ".so",

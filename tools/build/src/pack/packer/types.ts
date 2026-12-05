@@ -1,5 +1,9 @@
-import type { Platform } from "../enums.ts";
-import type { MacOSMetadata, WindowsMetadata } from "../types.ts";
+import type { Architecture, Platform } from "../enums.ts";
+import type {
+  LinuxMetadata,
+  MacOSMetadata,
+  WindowsMetadata,
+} from "../types.ts";
 
 export interface PackBaseOptions {
   entryPoint: string;
@@ -9,6 +13,7 @@ export interface PackBaseOptions {
    * to ship with the app, e.g. `./ffi`.
    */
   libraryDir?: string;
+  architecture?: Architecture | null;
 }
 
 export type WindowsPackOptions = WindowsMetadata &
@@ -17,4 +22,8 @@ export type WindowsPackOptions = WindowsMetadata &
 export type MacPackOptions = MacOSMetadata &
   PackBaseOptions & { platform: typeof Platform.MacOS };
 
-export type PackOptions = WindowsPackOptions | MacPackOptions;
+export type LinuxPackOptions = LinuxMetadata &
+  PackBaseOptions & { platform: typeof Platform.Linux };
+
+export type PackOptions =
+  WindowsPackOptions | MacPackOptions | LinuxPackOptions;
