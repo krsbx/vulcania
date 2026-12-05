@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { type InlineConfig, build as tsdown } from "tsdown";
 import { createRequirePlugin, lazyLoadFfiPlugin } from "../plugins/index.ts";
 
@@ -7,10 +6,11 @@ export async function build(
   options: InlineConfig = {}
 ): Promise<void> {
   await tsdown({
-    entry: [
-      resolve(source, "src/**/*.ts"),
-      `!${resolve(source, "src/**/*.d.ts")}`,
-    ],
+    // Globs must use forward slashes; `resolve()` would give backslashes on
+    // Windows, where `\` escapes and the pattern matches nothing. Keep them
+    // relative and resolve against `cwd` instead.
+    cwd: source,
+    entry: ["src/**/*.ts", "!src/**/*.d.ts"],
     deps: { neverBundle: ["bun"] },
     format: ["esm"],
     outDir: "dist/esm",
