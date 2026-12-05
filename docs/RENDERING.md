@@ -163,9 +163,35 @@ Everything needed is already bound.
 
 ## Canvas 2D / SVG (phase 5)
 
-`CanvasContext` and the Path2D → tessellation port land with devtools
-(phase 5). They feed the same vertex batches — geometry in TS, pixels via
-SDL, vertices across the boundary.
+Landed as **`@vulcania/tessellation`** (pure geometry: `Path2D`, curve
+flattening, ear-clipping triangulation with hole bridging, SVG parsing) +
+**`CanvasContext`** in `@vulcania/paint` (web Canvas2D-shaped surface) +
+the `Canvas` widget (draw callback or `svg` prop) and the `Custom` painter
+(raw Painter + rect callback). Everything feeds the same vertex batches:
+the tessellator produces triangle soup, `GpuRenderer.fillTriangles` queues
+it, one color per draw — geometry in TS, pixels via SDL, vertices across
+the boundary.
+
+- **Transforms are baked matrix state** on the CanvasContext (translate /
+  rotate / scale / save / restore) and applied to positions at emit time —
+  no matrix state in the renderer, no flush per transform, batching
+  preserved. SVG items carry their own accumulated transform; the Canvas
+  painter composes it per item before filling.
+- **Fill** = flatten (adaptive tolerance, 0.5px default) → containment
+  grouping → fan for convex hole-free contours, ear clipping otherwise.
+  **Stroke** = flatten → miter-offset quad expansion (butt caps, bevel
+  fallback on 180° foldback; no dash, no lineCap/lineJoin variants yet).
+- **SVG subset** (`parseSvgDocument`): `path/rect/circle/ellipse/polygon/
+polyline/line` inside `svg`/`g`, the transform grammar, viewBox
+  (xMidYMid meet + none), %/px units, fill/stroke inheritance. Circular
+  arcs stay symbolic (`Path2D.arc`); elliptical arcs convert to exact ≤90°
+  cubics. This parser is the VECTOR path; SDL3_image's bundled nanosvg
+  (generic `IMG_Load*` loaders) remains the bitmap path for `Image`.
+
+Known limits: fill-rule is fixed nonzero-ish (contours inside holes are
+dropped from fills — 2-level nesting), no clip()/gradients/patterns/
+drawImage on the context, fillText translates its origin but doesn't
+rotate/scale glyphs, no miter length cap.
 
 ## Perf (measured, Apple M-series)
 
