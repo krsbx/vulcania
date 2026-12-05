@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Platform } from "../enums.ts";
 import { resolveOutputPath } from "../resolver.ts";
@@ -30,4 +30,6 @@ export async function sea(options: SeaOptions): Promise<void> {
   if (options.platform === Platform.MacOS) {
     await execa(`codesign --sign - --force ${JSON.stringify(output)}`);
   }
+
+  await rm(path.resolve(bundleDir, "sea-config.json"));
 }
