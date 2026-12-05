@@ -26,8 +26,8 @@ export type LibraryExtension =
   (typeof LibraryExtension)[keyof typeof LibraryExtension];
 
 export const LibraryPathResolution = {
-  Windows: "lib",
-  Linux: "lib",
+  Windows: "../lib",
+  Linux: "../lib",
   MacOS: "../../Resources/lib",
 } as const;
 

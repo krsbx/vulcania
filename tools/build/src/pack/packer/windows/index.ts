@@ -1,5 +1,4 @@
 import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
@@ -56,7 +55,7 @@ export async function pack(options: WindowsPackOptions): Promise<void> {
       await copyLibraries({
         libraryDir: options.libraryDir,
         platform: Platform.Windows,
-        outputDir: path.dirname(output),
+        outputDir: output,
       });
     }
   });

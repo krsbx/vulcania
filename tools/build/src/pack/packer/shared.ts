@@ -47,9 +47,11 @@ interface CopyLibrariesOptions {
   /** Platform to know the ffi file names and library location */
   platform: Platform;
   /**
-   * Base path the platform's `LibraryPathResolution` is resolved from:
-   * - Windows: the folder containing the .exe (→ `<dir>/lib`)
-   * - macOS: the binary itself, `<App>.app/Contents/MacOS/<name>`
+   * Path of the packed binary itself — `LibraryPathResolution` is resolved
+   * from it, the same way bundler/inject.ts resolves from `process.execPath`:
+   * - Windows: `<dir>/<name>.exe` (→ `<dir>/lib`)
+   * - Linux: `<dir>/<name>` (→ `<dir>/lib`)
+   * - macOS: `<App>.app/Contents/MacOS/<name>`
    *   (→ `<App>.app/Contents/Resources/lib`)
    */
   outputDir: string;
