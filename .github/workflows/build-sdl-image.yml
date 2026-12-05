@@ -228,6 +228,30 @@ jobs:
           path: lib-src
           submodules: recursive
 
+      # SDL_image 3.4.8 pins dav1d a6b395b, whose MSVC stdatomic.h shim uses
+      # clang's __has_include_next. MSVC 19.52 (VS 2026, windows-latest from
+      # late 2026) rejects it: error C7780. dav1d 02bf7bd is the very next
+      # commit and only that fix (SDL_image 3.4.10 pins it), so move exactly
+      # that pin; any other dav1d commit is left as the tag pins it.
+      - name: Patch dav1d for newer MSVC
+        run: |
+          set -euo pipefail
+          dav1d=lib-src/external/dav1d
+          broken=a6b395b472c2b1911a49936840e18535b071c1bd
+          fixed=02bf7bd41c01eb5cfa6887bc55e25ffc5eed0f91
+          if [[ ! -d "$dav1d" ]]; then
+            echo "No vendored dav1d, nothing to patch"
+            exit 0
+          fi
+          current=$(git -C "$dav1d" rev-parse HEAD)
+          if [[ "$current" != "$broken" ]]; then
+            echo "dav1d is at $current, not $broken: leaving it"
+            exit 0
+          fi
+          git -C "$dav1d" fetch --depth 1 origin "$fixed"
+          git -C "$dav1d" -c advice.detachedHead=false checkout -q --detach "$fixed"
+          git -C "$dav1d" log -1 --format='dav1d now at %h: %s'
+
       # Reuse the SDL3 prefix build-sdl.yml cached for this tag (the family
       # run builds SDL3 first); only compile SDL3 here on a cache miss. Key
       # must match build-sdl.yml's "Cache SDL3 prefix" step.
