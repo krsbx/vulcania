@@ -1,5 +1,12 @@
 import { existsSync } from "node:fs";
-import { chmod, copyFile, mkdir, readFile, rm } from "node:fs/promises";
+import {
+  chmod,
+  copyFile,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "../bundler/index.ts";
 import { detectLibraries } from "../bundler/libraries.ts";
@@ -180,4 +187,57 @@ export async function copyLibraries(
       `[WARNING] Missing: ${missings.join(", ")}. Application might not run as expected.`
     );
   }
+
+  await writeThirdPartyLicenses(
+    libraryDir,
+    // Next to the lib folder: Contents/Resources on macOS, the package
+    // folder on Linux / Windows
+    path.dirname(outputDir),
+    options.libraries.filter((lib) => lib !== Library.SDL3Shadercross)
+  );
+}
+
+/**
+ * Merges the `<lib>-THIRD-PARTY-LICENSES.md` shipped next to each library
+ * (in every vulcania release archive) into one THIRD-PARTY-LICENSES.md in
+ * the package. Most of what's compiled into the SDL libraries is BSD / MIT
+ * / FreeType licensed, which requires these notices to travel with the app.
+ */
+async function writeThirdPartyLicenses(
+  libraryDir: string,
+  outputDir: string,
+  libraries: Library[]
+): Promise<void> {
+  const sections: string[] = [];
+  const missings: string[] = [];
+
+  for (const lib of libraries) {
+    const file = path.resolve(libraryDir, `${lib}-THIRD-PARTY-LICENSES.md`);
+
+    if (!existsSync(file)) {
+      missings.push(path.basename(file));
+      continue;
+    }
+
+    sections.push((await readFile(file, "utf8")).trim());
+  }
+
+  if (missings.length > 0) {
+    console.warn(
+      `[WARNING] No licence file for: ${missings.join(", ")}. Re-download the ` +
+        "libraries from a release that includes them, or add the notices yourself."
+    );
+  }
+
+  if (sections.length === 0) return;
+
+  const header =
+    "# Third-party licenses\n\n" +
+    "This app ships these native libraries. Their licences, and those of " +
+    "everything compiled into them, follow.\n";
+
+  await writeFile(
+    path.resolve(outputDir, "THIRD-PARTY-LICENSES.md"),
+    [header, ...sections].join("\n\n---\n\n") + "\n"
+  );
 }
