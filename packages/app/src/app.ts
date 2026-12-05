@@ -61,14 +61,22 @@ const METADATA_ENV = {
   identifier: "VULCANIA_APP_ID",
 } as const;
 
-function setAppMetadata(options: AppOptions): void {
+/**
+ * Hands the app's identity to `SDL_SetAppMetadata` (Wayland app_id / X11
+ * WM_CLASS, macOS menu name, audio mixer names). Call before `SDL_Init`;
+ * `App` does this itself. Each value comes from `metadata`, then the packer's
+ * `VULCANIA_APP_*` variables; the name falls back to `fallbackName`.
+ */
+export function setAppMetadata(
+  metadata?: AppMetadata,
+  fallbackName?: string
+): void {
   const env = process.env;
 
   const ok = sdl.SDL_SetAppMetadata({
-    appname: options.metadata?.name ?? env[METADATA_ENV.name] ?? options.title,
-    appversion: options.metadata?.version ?? env[METADATA_ENV.version] ?? null,
-    appidentifier:
-      options.metadata?.identifier ?? env[METADATA_ENV.identifier] ?? null,
+    appname: metadata?.name ?? env[METADATA_ENV.name] ?? fallbackName ?? null,
+    appversion: metadata?.version ?? env[METADATA_ENV.version] ?? null,
+    appidentifier: metadata?.identifier ?? env[METADATA_ENV.identifier] ?? null,
   });
 
   if (!ok) {
@@ -95,7 +103,7 @@ export class App {
     this.fontManager = new FontManager(options.fonts);
 
     // Must run before SDL_Init: video backends read it during init
-    setAppMetadata(options);
+    setAppMetadata(options.metadata, options.title);
 
     if (!sdl.SDL_Init({ flags: SdlDefines.SDL_INIT_VIDEO })) {
       throw new Error(`SDL_Init failed: ${sdl.SDL_GetError()}`);

@@ -5,7 +5,12 @@
  * dispatchers, animation). The top layer: consumes every other package;
  * examples hand it per-frame tree assignments, not SDL byte offsets.
  */
-export { App, type AppMetadata, type AppOptions } from "./app.ts";
+export {
+  App,
+  type AppMetadata,
+  type AppOptions,
+  setAppMetadata,
+} from "./app.ts";
 export { AppWindow, type AppWindowOptions } from "./window.ts";
 export {
   EventDecoder,
