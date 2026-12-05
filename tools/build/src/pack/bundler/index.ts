@@ -49,6 +49,7 @@ export async function bundle(
     target: ["node26"],
     sourcemap: false,
     minify: true,
+    treeshake: true,
     outputOptions: {
       codeSplitting: false,
     },
