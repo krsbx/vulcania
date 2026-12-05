@@ -204,15 +204,16 @@ Widget parity batches — each batch lands when its capability exists, not
 before (a widget painted without its input path is the hand-wired glue
 the dispatcher exists to replace):
 
-| Batch | Widgets                                     | Needs                                                                                                                                     | Status                                                    |
-| ----- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 1     | `ProgressBar`, `CircularProgress`, `Meter`  | paint only                                                                                                                                | ✅ Phase 3.5 (2026-10-31)                                 |
-| 2     | `Checkbox`, `Toggle`, `Radio`, `RadioGroup` | click dispatch + controlled checked state                                                                                                 | ✅ (2026-10-31)                                           |
-| 3     | `SliderBar`, `CircularSlider`               | pointer drag (press capture, move tracking, value mapping) + ticks/tick labels                                                            | ✅ (2026-10-31)                                           |
-| 4     | `TextInput`                                 | keyboard + focus dispatch, char/pointer handlers, selection range, scroll-x recompute — the hardest widget in flying-pan                  | ✅ (2026-11-01) — clipboard wired via the injectable seam |
-| 4.5   | `TextArea` (net-new — flying-pan has none)  | shared editing core + text wrap + font prop; Enter keydown, visual-line Up/Down with goal column, y-position click mapping, scroll-follow | ✅ (2026-11-02) — dashboard notes demo                    |
-| 5     | `Canvas`, `Custom` painter                  | CanvasContext + Path2D/tessellation port                                                                                                  | phase 5                                                   |
-| 6     | `RangeSlider` (the last flying-pan-parity widget) + keyboard on all three sliders | dual-handle `[low, high]` range: nearest-handle picking (low wins ties), no-cross clamping, activeHandle in the store so drags AND keyboard survive controlled rebuilds; arrows/Shift ×10/Home/End on SliderBar, RangeSlider, CircularSlider (focus-required) | ✅ (2026-11-03) |
+| Batch | Widgets                                                                           | Needs                                                                                                                                                                                                                                                         | Status                                                    |
+| ----- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1     | `ProgressBar`, `CircularProgress`, `Meter`                                        | paint only                                                                                                                                                                                                                                                    | ✅ Phase 3.5 (2026-10-31)                                 |
+| 2     | `Checkbox`, `Toggle`, `Radio`, `RadioGroup`                                       | click dispatch + controlled checked state                                                                                                                                                                                                                     | ✅ (2026-10-31)                                           |
+| 3     | `SliderBar`, `CircularSlider`                                                     | pointer drag (press capture, move tracking, value mapping) + ticks/tick labels                                                                                                                                                                                | ✅ (2026-10-31)                                           |
+| 4     | `TextInput`                                                                       | keyboard + focus dispatch, char/pointer handlers, selection range, scroll-x recompute — the hardest widget in flying-pan                                                                                                                                      | ✅ (2026-11-01) — clipboard wired via the injectable seam |
+| 4.5   | `TextArea` (net-new — flying-pan has none)                                        | shared editing core + text wrap + font prop; Enter keydown, visual-line Up/Down with goal column, y-position click mapping, scroll-follow                                                                                                                     | ✅ (2026-11-02) — dashboard notes demo                    |
+| 5     | `Canvas`, `Custom` painter                                                        | CanvasContext + Path2D/tessellation port                                                                                                                                                                                                                      | phase 5                                                   |
+| 6     | `RangeSlider` (the last flying-pan-parity widget) + keyboard on all three sliders | dual-handle `[low, high]` range: nearest-handle picking (low wins ties), no-cross clamping, activeHandle in the store so drags AND keyboard survive controlled rebuilds; arrows/Shift ×10/Home/End on SliderBar, RangeSlider, CircularSlider (focus-required) | ✅ (2026-11-03)                                           |
+
 - [x] Uncontrolled widgets complete (2026-11-08): checkbox/toggle
       (`defaultChecked`), radio (`defaultValue` + named store state),
       text-input/text-area (`defaultValue` + persisted editing state),
@@ -269,14 +270,16 @@ click a widget, see why.
 
 ## Phase 6 — Audio + packaging
 
-- [ ] SDL3 audio stream behind `vulcania_audio_*`.
+- [ ] SDL3 audio — push model over the already-bound SDL audio functions
+      (`SDL_AudioStream`); no `vulcania_audio_*` shim (zero C).
 - [x] Distribution: app-bundling story — `@vulcania/build` packs a vulcania
       app per platform (macOS `.app` + ad-hoc codesign, Windows exe with
-      version/icon resources via resedit, Linux AppDir + `.desktop`) on
-      **Bun `--compile` and Node SEA** backends, verified by the pack smoke
-      matrix (3 platforms × 2 backends ✅); users run the packed binary —
-      they compile nothing. Optional prebuilt platform packages = the
-      release assets `setupFfiCopy` already fetches.
+      version/icon resources via resedit, Linux portable folder +
+      `install.sh` + `.desktop`) on **Bun `--compile` and Node SEA**
+      backends, verified by the pack smoke matrix (3 platforms × 2 backends
+      ✅); users run the packed binary — they compile nothing. Design
+      record: [PACKING.md](./PACKING.md). Optional prebuilt platform
+      packages = the release assets `setupFfiCopy` already fetches.
 
 ## Deliberately deferred (with reasons)
 
@@ -286,5 +289,5 @@ click a widget, see why.
 | IME / HarfBuzz shaping      | HarfBuzz is a dependency and a half; UTF-8 simple text covers v1 apps.                |
 | Vulkan/Metal/D3D12 backends | Come free via SDL_GPU from phase 1 — nothing deferred.                                |
 | wgpu / Dawn                 | Only if SDL_GPU ever hits a wall (see PLATFORM.md).                                   |
-| ~~Multi-window~~            | ✅ Landed 2026-11-01 (`@vulcania/app`) — struck from this list.                          |
+| ~~Multi-window~~            | ✅ Landed 2026-11-01 (`@vulcania/app`) — struck from this list.                       |
 | GPU-instanced text          | Only if the atlas-quads model misses 60fps targets.                                   |

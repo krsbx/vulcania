@@ -22,6 +22,7 @@ restructured around three goals flying-pan lacked:
 | [PLATFORM.md](./PLATFORM.md)         | SDL3 platform, hardcore binding tiers, batched renderer on SDL_Renderer (zero C)                    |
 | [LAYOUT.md](./LAYOUT.md)             | The flexbox engine: minimal injected LayoutContext, semantics, engine map, headless testing         |
 | [RENDERING.md](./RENDERING.md)       | Batched renderer, vertex format, SDF shapes, fonts, canvas/SVG strategy                             |
+| [PACKING.md](./PACKING.md)           | `@vulcania/build` pack: bundler, Bun/Node SEA backends, per-platform packers, dylib contract        |
 | [ROADMAP.md](./ROADMAP.md)           | Build phases with exit criteria                                                                     |
 
 ## Diagnosis: why flying-pan is hard to scale

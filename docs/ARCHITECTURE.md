@@ -35,20 +35,27 @@ packages/
                                      (SDL init, window registry, event decode
                                      + window routing, the run loop) and the
                                      per-window toolkit stack.
+  devtools/     @vulcania/devtools      Tooling umbrella apps install alongside
+                                     the toolkit: the FFI dylib setup helpers
+                                     (setupFfiCopy — its src/ffi dlopens SDL on
+                                     purpose) and the live inspector (node:http
+                                     + SSE over the App.onFrameEnd /
+                                     AppWindow.paintOverlay seams — dual-runtime,
+                                     no Bun.serve).
 examples/                            Sample apps (hello, showcase, gallery,
                                      dashboard).
 tools/codegen/                       Clang AST → FFI tables (bun:ffi / node:ffi)
                                      + constants, from real C headers
                                      (parser ported from flying-pan).
+tools/build/   @vulcania/build        Builds every publishable package and
+               (private)               packs user apps: tsdown bundler +
+                                     Bun compile / Node SEA backends,
+                                     per-platform packers (see PACKING.md).
 docs/                                These documents.
 ```
 
 Planned packages (see ROADMAP.md): `@vulcania/platform` (window/input/audio
-lifecycle). `@vulcania/devtools` is the tooling umbrella apps install
-alongside the toolkit: the FFI dylib setup helpers (its `src/ffi` dlopens
-SDL on purpose — the only non-pure package besides bindings/app/gpu) and
-the live inspector (node:http + SSE over `App.onFrameEnd` /
-`AppWindow.paintOverlay` seams — dual-runtime, no Bun.serve).
+lifecycle). Everything else in the tree has landed.
 
 ## The layering rule
 
@@ -71,7 +78,8 @@ Concretely:
 | `widgets`            | `layout`, `core`, `interactions`, `paint`, injectable seams (clipboard)       | `bindings`                                           |
 | `app`                | everything (the application layer: bindings, gpu, and the toolkit)            | nothing — it is the top                              |
 | `platform` (planned) | `bindings`                                                                    | `gpu`, `layout`, and the toolkit layers              |
-| `devtools` (planned) | any package (it's tooling)                                                    | — but is optional at runtime                         |
+| `devtools`           | any package (it's tooling)                                                    | — but is optional at runtime                         |
+| `tools/build`        | any package (build-time tooling)                                              | — nothing ships it at runtime                        |
 
 Dependencies point strictly downward (`widgets → paint → core → layout`);
 no cycles. Per-widget painters live **with their widgets**
