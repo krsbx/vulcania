@@ -431,7 +431,9 @@ function buildDetails(win: AppWindow): ReconcilableWidget {
 const displayFontPath =
   process.platform === "darwin"
     ? "/System/Library/Fonts/Helvetica.ttc"
-    : "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+    : process.platform === "win32"
+      ? `${process.env.WINDIR ?? "C:\\Windows"}\\Fonts\\arialbd.ttf`
+      : "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
 const app = new App({
   title: "vulcania — dashboard",
