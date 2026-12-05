@@ -1,4 +1,4 @@
-import { dirname, resolve } from "node:path";
+import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as tsdown } from "tsdown";
 import {
@@ -13,7 +13,9 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const injectPath = resolve(__dirname, "./inject.ts");
+// Same extension as this file: `.ts` from source, `.js` / `.cjs` from the
+// published dist. A hardcoded "./inject.ts" isn't rewritten by the build.
+const injectPath = resolve(__dirname, `./inject${extname(__filename)}`);
 
 const entryId = "vulcania-entry";
 

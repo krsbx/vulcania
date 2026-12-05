@@ -1,11 +1,11 @@
-import { resolveLibraryExtension } from "@vulcania/build";
+import { resolveLibraryExtension, resolvePlatform } from "@vulcania/build";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const extension = resolveLibraryExtension();
+const extension = resolveLibraryExtension(resolvePlatform());
 
 function resolveLoadPath(filename: string): string {
   return resolve(__dirname, `ffi/${filename}${extension}`);
