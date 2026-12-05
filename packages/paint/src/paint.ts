@@ -22,6 +22,7 @@ import type {
   RingOptions,
   TextDrawOptions,
   TextureDrawOptions,
+  TriangleOptions,
 } from "@vulcania/gpu";
 import type { Size, ViewStyle } from "@vulcania/layout";
 import { type LayoutNode, Overflow, WidgetType } from "@vulcania/layout";
@@ -35,6 +36,8 @@ export interface Painter {
   fillRoundedRect(opts: RectOptions & { radius: number }): void;
   fillArc(opts: ArcOptions): void;
   fillRing(opts: RingOptions): void;
+  /** Pre-tessellated triangle soup (tessellated paths, canvas fills). */
+  fillTriangles(opts: TriangleOptions): void;
   drawTexture(opts: TextureDrawOptions): void;
   /** Scissor clip for scrolled content (text fields). Optional for mocks. */
   pushClip?(clip: Rect): void;

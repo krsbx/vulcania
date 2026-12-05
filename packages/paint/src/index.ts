@@ -20,6 +20,8 @@ export {
   type WidgetPainter,
   type WidgetPainters,
 } from "./paint.ts";
+export { CanvasContext } from "./canvas/canvas-context.ts";
+export type { CanvasContextOptions } from "./canvas/types.ts";
 export {
   type ContinuousFillOptions,
   fillRatio,

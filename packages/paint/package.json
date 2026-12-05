@@ -11,7 +11,8 @@
     "@vulcania/animation": "workspace:*",
     "@vulcania/core": "workspace:*",
     "@vulcania/gpu": "workspace:*",
-    "@vulcania/layout": "workspace:*"
+    "@vulcania/layout": "workspace:*",
+    "@vulcania/tessellation": "workspace:*"
   },
   "devDependencies": {
     "@vulcania/build": "workspace:*",
