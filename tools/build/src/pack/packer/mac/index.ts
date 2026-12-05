@@ -2,7 +2,7 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
-import { execa } from "../../runtime.ts";
+import { execFileAsync } from "../../runtime.ts";
 import {
   copyLibraries,
   moveBinary,
@@ -59,7 +59,13 @@ export async function pack(options: MacPackOptions): Promise<void> {
     // icon and the libraries. Ad-hoc ("-") is enough to run locally; use a
     // Developer ID identity for distribution.
     if (options.platform === Platform.MacOS && process.platform === "darwin") {
-      await execa(`codesign --force --deep --sign - ${JSON.stringify(appDir)}`);
+      await execFileAsync("codesign", [
+        "--force",
+        "--deep",
+        "--sign",
+        "-",
+        appDir,
+      ]);
     }
   });
 }
