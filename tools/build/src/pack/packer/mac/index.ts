@@ -3,7 +3,12 @@ import path from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
 import { execa } from "../../runtime.ts";
-import { copyLibraries, packFactories } from "../shared.ts";
+import {
+  copyLibraries,
+  moveBinary,
+  packFactories,
+  resolvePackageDir,
+} from "../shared.ts";
 import type { MacPackOptions } from "../types.ts";
 import { writeMetadata } from "./metadata.ts";
 
@@ -11,10 +16,10 @@ export async function pack(options: MacPackOptions): Promise<void> {
   await packFactories(options, async (seaOptions) => {
     // Binary output path
     const output = resolveOutputPath(seaOptions);
-    const appDir = path.resolve(
-      options.outputDir,
-      `${options.displayName}.app`
-    );
+    // <outputDir>/<name>-darwin-<arch>/<displayName>.app — the folder keeps
+    // builds apart, the .app keeps the name users see in Finder
+    const packageDir = resolvePackageDir(options);
+    const appDir = path.resolve(packageDir, `${options.displayName}.app`);
     const execPath = path.resolve(appDir, "Contents/MacOS");
     const resourcesPath = path.resolve(appDir, "Contents/Resources");
     // Must match CFBundleExecutable in Info.plist
@@ -24,17 +29,12 @@ export async function pack(options: MacPackOptions): Promise<void> {
       throw new Error("MacOS only supports .icns icon!");
     }
 
-    // Delete .app directory if exists (`force`: no-op when missing).
-    // Not `exists` from node:fs/promises — that's Bun-only.
-    await rm(appDir, { recursive: true, force: true });
+    // Start from a clean folder (`force`: no-op when missing)
+    await rm(packageDir, { recursive: true, force: true });
 
-    // Create .app structure
-    await mkdir(execPath, { recursive: true });
+    // Create .app structure and move the sea build into it
     await mkdir(resourcesPath, { recursive: true });
-
-    // Move sea build into the bundle
-    await copyFile(output, binaryPath);
-    await rm(output);
+    await moveBinary(output, binaryPath);
 
     // Icon, named to match CFBundleIconFile in Info.plist
     await copyFile(

@@ -1,8 +1,14 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
-import { copyLibraries, packFactories } from "../shared.ts";
+import {
+  copyLibraries,
+  moveBinary,
+  packFactories,
+  resolvePackageDir,
+} from "../shared.ts";
 import type { WindowsPackOptions } from "../types.ts";
 import { patchIcon } from "./icons.ts";
 import { patchExe } from "./metadata.ts";
@@ -15,6 +21,13 @@ const Subsystem = {
   WindowsCui: 3,
 } as const;
 
+/**
+ * Packs a portable Windows folder:
+ *
+ *   <name>-win-<arch>/
+ *   ├── <name>.exe   patched metadata, icon, GUI subsystem
+ *   └── lib/         native libraries (resolved from the .exe)
+ */
 export async function pack(options: WindowsPackOptions): Promise<void> {
   await packFactories(options, async (seaOptions) => {
     // Exe output path
@@ -40,12 +53,20 @@ export async function pack(options: WindowsPackOptions): Promise<void> {
     // Write new patched .exe file
     await writeFile(output, Buffer.from(exe.generate()));
 
-    // Ship native libraries in the lib folder beside the .exe
+    // <outputDir>/<name>-win-<arch>/<name>.exe
+    const packageDir = resolvePackageDir(options);
+    const binaryPath = path.resolve(packageDir, path.basename(output));
+
+    // Start from a clean folder (`force`: no-op when missing)
+    await rm(packageDir, { recursive: true, force: true });
+    await moveBinary(output, binaryPath);
+
+    // Libraries go to <packageDir>/lib (resolved from the .exe path)
     if (options.libraryDir) {
       await copyLibraries({
         libraryDir: options.libraryDir,
         platform: Platform.Windows,
-        outputDir: output,
+        outputDir: binaryPath,
       });
     }
   });
