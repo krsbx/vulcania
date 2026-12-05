@@ -77,3 +77,9 @@ TypeScript: batched drawing goes through SDL_Renderer's GPU backend via
 `SDL_RenderGeometryRaw`.
 
 See [docs/](./docs/README.md) for the architecture and the full plan.
+
+## License
+
+vulcania is [MIT](./LICENSE) licensed. The prebuilt SDL libraries it
+publishes and ships inside packed apps carry their own licences, listed in
+[THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md).
