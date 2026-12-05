@@ -1,13 +1,18 @@
-import { rm } from "node:fs/promises";
+import { copyFile, exists, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "../bundler/index.ts";
-import type { Platform } from "../enums.ts";
+import { Library, type Platform } from "../enums.ts";
+import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
 import { sea } from "../sea/index.ts";
 import type { SeaOptions } from "../types.ts";
 import type { PackOptions } from "./types.ts";
 
+type PackFactoriesOptions = PackOptions & {
+  platform: Platform;
+};
+
 export async function packFactories(
-  options: PackOptions & { platform: Platform },
+  options: PackFactoriesOptions,
   fn: (options: SeaOptions) => void | Promise<void>
 ): Promise<void> {
   const bundlePath = path.resolve(options.outputDir, "bundle.js");
@@ -30,4 +35,84 @@ export async function packFactories(
 
   // Remove old bundle.js files
   await rm(bundlePath);
+}
+
+interface CopyLibrariesOptions {
+  /** FFI path to copy */
+  libraryDir: string;
+  /** Platform to know the ffi file names and library location */
+  platform: Platform;
+  /**
+   * Base path the platform's `LibraryPathResolution` is resolved from:
+   * - Windows: the folder containing the .exe (→ `<dir>/lib`)
+   * - macOS: the binary itself, `<App>.app/Contents/MacOS/<name>`
+   *   (→ `<App>.app/Contents/Resources/lib`)
+   */
+  outputDir: string;
+}
+
+/** `true` when `child` is `parent` or lives inside it */
+function isWithin(parent: string, child: string): boolean {
+  const relative = path.relative(parent, child);
+
+  return !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
+export async function copyLibraries(
+  options: CopyLibrariesOptions
+): Promise<void> {
+  const libraryDir = path.resolve(options.libraryDir);
+  const outputDir = path.resolve(
+    options.outputDir,
+    resolveLibraryPath(options.platform)
+  );
+
+  // The destination is wiped before copying. Refuse when that would delete the source libraries or the build output itself.
+  if (isWithin(outputDir, libraryDir)) {
+    throw new Error(
+      `Library output (${outputDir}) would overwrite the library source (${libraryDir}).`
+    );
+  }
+
+  if (isWithin(outputDir, path.resolve(options.outputDir))) {
+    throw new Error(
+      `Library output (${outputDir}) resolves to a parent of ${options.outputDir}; refusing to delete it.`
+    );
+  }
+
+  // Skip copying SDL3 Shadercross
+  const libraries = Object.values(Library).map((lib) =>
+    lib === Library.SDL3Shadercross
+      ? null
+      : resolveLibraryFileName(lib, options.platform)
+  );
+
+  if (await exists(outputDir)) {
+    await rm(outputDir, { recursive: true });
+  }
+
+  await mkdir(outputDir, { recursive: true });
+
+  const missings: string[] = [];
+
+  await Promise.all(
+    libraries.map(async (lib) => {
+      if (!lib) return;
+
+      const libPath = path.resolve(libraryDir, lib);
+
+      if (!(await exists(libPath))) {
+        missings.push(lib);
+        return;
+      }
+
+      await copyFile(libPath, path.resolve(outputDir, lib));
+    })
+  );
+
+  if (missings.length > 0) {
+    console.warn(
+      `[WARNING] Missing: ${missings.join(", ")}. Application might not run as expected.`
+    );
+  }
 }

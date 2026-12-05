@@ -23,9 +23,7 @@ export function resolvePlatform(): Platform {
   }
 }
 
-export function resolveLibraryPath(
-  platform: Platform = resolvePlatform()
-): LibraryPathResolution {
+export function resolveLibraryPath(platform: Platform): LibraryPathResolution {
   switch (platform) {
     case Platform.Windows:
       return LibraryPathResolution.Windows;
@@ -41,9 +39,7 @@ export function resolveLibraryPath(
   }
 }
 
-export function resolveLibraryExtension(
-  platform: Platform = resolvePlatform()
-): LibraryExtension {
+export function resolveLibraryExtension(platform: Platform): LibraryExtension {
   switch (platform) {
     case Platform.Windows:
       return LibraryExtension.Windows;
@@ -94,7 +90,7 @@ const LIBRARY_FILE_NAMES: Record<Platform, Record<Library, string>> = {
 
 export function resolveLibraryFileName(
   library: Library,
-  platform: Platform = resolvePlatform()
+  platform: Platform
 ): string {
   const resolved = LIBRARY_FILE_NAMES[platform][library];
 
