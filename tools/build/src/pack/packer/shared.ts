@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, rm } from "node:fs/promises";
+import { chmod, copyFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "../bundler/index.ts";
 import { Library, type Platform } from "../enums.ts";
 import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
 import { sea } from "../sea/index.ts";
+import { resolveArch, resolveNodeSeaPlatform } from "../sea/resolver.ts";
 import type { SeaOptions } from "../types.ts";
 import type { PackOptions } from "./types.ts";
 
@@ -41,6 +42,32 @@ export async function packFactories(
 
   // Remove old bundle.js files
   await rm(bundlePath);
+}
+
+/**
+ * One folder per build: `<outputDir>/<name>-<platform>-<arch>`, using
+ * nodejs.org naming (darwin / linux / win). Everything a packer writes goes
+ * inside it, so wiping it never touches other files in `outputDir`.
+ */
+export function resolvePackageDir(options: PackFactoriesOptions): string {
+  const platform = resolveNodeSeaPlatform(options.platform);
+  const arch = resolveArch(options.platform, options.architecture);
+
+  return path.resolve(options.outputDir, `${options.name}-${platform}-${arch}`);
+}
+
+/**
+ * Moves the SEA binary from `output` to `binaryPath`, creating its folder.
+ * `output` (<outputDir>/<name>) is removed so only the package remains.
+ */
+export async function moveBinary(
+  output: string,
+  binaryPath: string
+): Promise<void> {
+  await mkdir(path.dirname(binaryPath), { recursive: true });
+  await copyFile(output, binaryPath);
+  await rm(output);
+  await chmod(binaryPath, 0o755);
 }
 
 interface CopyLibrariesOptions {
