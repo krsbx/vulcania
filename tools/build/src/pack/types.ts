@@ -33,7 +33,7 @@ export interface AppMetadata {
   bundleId: string;
 }
 
-export interface WindowsMetadata extends AppMetadata {
+export interface WindowsExtendMetadata {
   /**
    * Icon of the app
    * @example "./icon.ico"
@@ -52,7 +52,9 @@ export interface WindowsMetadata extends AppMetadata {
   console?: boolean;
 }
 
-export interface MacOSMetadata extends AppMetadata {
+export interface WindowsMetadata extends AppMetadata, WindowsExtendMetadata {}
+
+export interface MacOSExtendMetadata {
   /**
    * Icon of the app
    * @example "./icon.icns"
@@ -64,7 +66,14 @@ export interface MacOSMetadata extends AppMetadata {
   minimumSystemVersion?: string;
 }
 
-export interface LinuxMetadata extends AppMetadata {
+export interface MacOSMetadata extends AppMetadata, MacOSExtendMetadata {}
+
+export interface LinuxExtendMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.png"
+   */
+  icon: string;
   /**
    * Desktop file categories
    * @example ['Utility', 'Development']
@@ -73,6 +82,8 @@ export interface LinuxMetadata extends AppMetadata {
   /** Generic name of the application */
   genericName?: string;
 }
+
+export interface LinuxMetadata extends AppMetadata, LinuxExtendMetadata {}
 
 export interface SeaOptions {
   bundlePath: string;

@@ -1,5 +1,5 @@
 import type { LinuxMetadata } from "../../types.ts";
-import { Toml } from "./toml/index.ts";
+import { Ini } from "./ini/index.ts";
 
 export function toDesktopEntry(metadata: LinuxMetadata): string {
   let desktop = "[Desktop Entry]\n";
@@ -10,7 +10,7 @@ export function toDesktopEntry(metadata: LinuxMetadata): string {
     categories += ";";
   }
 
-  const toml = new Toml({
+  const ini = new Ini({
     Type: "Application",
     Name: metadata.displayName,
     Comment: metadata.description ?? "",
@@ -24,7 +24,7 @@ export function toDesktopEntry(metadata: LinuxMetadata): string {
     "X-AppImage-Id": metadata.bundleId,
   });
 
-  desktop += toml;
+  desktop += ini;
 
   return desktop;
 }
