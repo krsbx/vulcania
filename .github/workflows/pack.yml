@@ -98,6 +98,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      - name: List native libraries
+        shell: bash
+        run: ls -la examples/ffi
+
       - name: Pack smoke (${{ matrix.backend }})
         shell: bash
         env:

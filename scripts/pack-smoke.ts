@@ -313,8 +313,11 @@ async function checkWindows(
   expectEqual("FileDescription", info.FileDescription, metadata.description);
   // companyName → author
   expectEqual("CompanyName", info.CompanyName, metadata.author);
-  expectEqual("FileVersion", info.FileVersion, metadata.version);
-  expectEqual("ProductVersion", info.ProductVersion, metadata.version);
+  // Bun writes the version string padded to four parts ("0.1.0.0")
+  const versionString =
+    backend === "bun" ? `${metadata.version}.0` : metadata.version;
+  expectEqual("FileVersion", info.FileVersion, versionString);
+  expectEqual("ProductVersion", info.ProductVersion, versionString);
   // Bun's compile.windows has no option for these two
   if (backend === "node") {
     expectEqual("InternalName", info.InternalName, name);
