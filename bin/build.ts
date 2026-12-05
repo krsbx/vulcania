@@ -4,6 +4,7 @@ type PackagePath = `packages/${string & {}}` | (string & {});
 
 const series: PackagePath[] = [
   "packages/layout",
+  "packages/tessellation",
   "packages/bindings",
   "packages/gpu",
   "packages/fonts",
