@@ -270,9 +270,13 @@ click a widget, see why.
 ## Phase 6 — Audio + packaging
 
 - [ ] SDL3 audio stream behind `vulcania_audio_*`.
-- [ ] Distribution: app-bundling story (app authors ship the compiled binary
-      — their users compile nothing); optional prebuilt platform packages as
-      opt-in convenience; codesigning + icons for macOS/Windows.
+- [x] Distribution: app-bundling story — `@vulcania/build` packs a vulcania
+      app per platform (macOS `.app` + ad-hoc codesign, Windows exe with
+      version/icon resources via resedit, Linux AppDir + `.desktop`) on
+      **Bun `--compile` and Node SEA** backends, verified by the pack smoke
+      matrix (3 platforms × 2 backends ✅); users run the packed binary —
+      they compile nothing. Optional prebuilt platform packages = the
+      release assets `setupFfiCopy` already fetches.
 
 ## Deliberately deferred (with reasons)
 
