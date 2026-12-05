@@ -5,7 +5,11 @@
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { Library } from "../enums.ts";
-import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
+import {
+  resolveLibraryFileName,
+  resolveLibraryPath,
+  resolvePlatform,
+} from "../resolver.ts";
 
 const LIBRARY_ENV: Record<Library, string> = {
   [Library.SDL3]: "VULCANIA_SDL3_PATH",
@@ -16,10 +20,12 @@ const LIBRARY_ENV: Record<Library, string> = {
 };
 
 function resolveLoadPath(library: Library): string {
+  const platform = resolvePlatform();
+
   return resolve(
     realpathSync(process.execPath),
-    resolveLibraryPath(),
-    resolveLibraryFileName(library)
+    resolveLibraryPath(platform),
+    resolveLibraryFileName(library, platform)
   );
 }
 
