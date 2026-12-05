@@ -276,6 +276,17 @@ jobs:
           esac
           ls -la staging/
 
+      # The library's licence plus those of everything compiled into it,
+      # kept in licenses/ in this repo (update it when bumping a library)
+      - name: Checkout third-party licenses
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: licenses
+          path: vulcania
+
+      - name: Add third-party licenses
+        run: cp "vulcania/licenses/${LIB}-THIRD-PARTY-LICENSES.md" staging/
+
       - name: Audit dependencies (fail loud on leaked build-machine paths)
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -331,6 +342,7 @@ jobs:
                     exit 1
                   fi
                 done
+                cp staging/*-THIRD-PARTY-LICENSES.md "$dir"/
                 tar -czf "${name}-${suffix}.tar.gz" -C "$dir" .
               done
               ;;
@@ -411,6 +423,9 @@ jobs:
           | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
           | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
           | ${LIB}_windows.zip | x64 DLL |
+
+          Every archive includes \`${LIB}-THIRD-PARTY-LICENSES.md\`: the licence of
+          $LIB and of every component compiled into it. Ship it with the library.
 
           The macOS dylib keeps SDL's default \`@rpath\` install name; vulcania pack
           rewrites it into the app bundle.
