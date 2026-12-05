@@ -29,6 +29,8 @@
 # (SDLMIXER_VENDORED=ON, SDLMIXER_DEPS_SHARED=OFF) so the library is
 # self-contained. FluidSynth has no vendored copy, so MIDI via FluidSynth is
 # off (SDLMIXER_MIDI_FLUIDSYNTH=OFF); the built-in Timidity path remains.
+# mpg123 and libgme are LGPL-2.1, so they're off too (SDLMIXER_MP3_MPG123,
+# SDLMIXER_GME): no LGPL code ships. MP3 still plays through dr_mp3.
 # Recheck the target tag's CMakeLists for option names when jumping majors.
 
 name: Build SDL Mixer
@@ -292,6 +294,8 @@ jobs:
               -DSDLMIXER_VENDORED=ON \
               -DSDLMIXER_DEPS_SHARED=OFF \
               -DSDLMIXER_MIDI_FLUIDSYNTH=OFF \
+              -DSDLMIXER_MP3_MPG123=OFF \
+              -DSDLMIXER_GME=OFF \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
               $arch_flags $rpath_flags
           done
@@ -367,6 +371,13 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
+          # licenses/ promises no LGPL code: catch a renamed/ignored option
+          for lgpl in build-*/external/libmpg123-build build-*/external/libgme-build; do
+            if [[ -d "$lgpl" ]]; then
+              echo "::error::LGPL dependency was built: $lgpl (check SDLMIXER_MP3_MPG123 / SDLMIXER_GME)"
+              exit 1
+            fi
+          done
           # CMake silently ignores unknown -D options, so a stale vendored
           # flag would quietly link the runner's own codecs. Verify instead.
           case "$PLATFORM" in
