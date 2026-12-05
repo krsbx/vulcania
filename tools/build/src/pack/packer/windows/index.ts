@@ -3,6 +3,7 @@ import path from "node:path";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
+import { runtime } from "../../runtime.ts";
 import {
   copyLibraries,
   moveBinary,
@@ -11,7 +12,7 @@ import {
 } from "../shared.ts";
 import type { WindowsPackOptions } from "../types.ts";
 import { patchIcon } from "./icons.ts";
-import { patchExe } from "./metadata.ts";
+import { patchExe, resolveWindowsMetadata } from "./metadata.ts";
 
 /** PE optional header subsystem values */
 const Subsystem = {
@@ -29,45 +30,63 @@ const Subsystem = {
  *   └── lib/         native libraries (resolved from the .exe)
  */
 export async function pack(options: WindowsPackOptions): Promise<void> {
-  await packFactories(options, async (seaOptions) => {
-    // Exe output path
-    const output = resolveOutputPath(seaOptions);
+  await packFactories(
+    options,
+    async (seaOptions) => {
+      // Exe output path
+      const output = resolveOutputPath(seaOptions);
 
-    const data = await readFile(output);
-    const exe = NtExecutable.from(data, { ignoreCert: true });
-    const res = NtExecutableResource.from(exe);
+      // Bun already wrote the icon, version info and subsystem while
+      // compiling (and its .exe layout can't be rewritten by resedit), so
+      // only Node's output is patched here
+      if (runtime === "node") {
+        await patchNodeExe(options, output);
+      }
 
-    // Hide the console window unless explicitly requested
-    exe.newHeader.optionalHeader.subsystem = options.console
-      ? Subsystem.WindowsCui
-      : Subsystem.WindowsGui;
+      // <outputDir>/<name>-win-<arch>/<name>.exe
+      const packageDir = resolvePackageDir(options);
+      const binaryPath = path.resolve(packageDir, path.basename(output));
 
-    // Patch metadata
-    await patchExe({ ...options, resource: res });
+      // Start from a clean folder (`force`: no-op when missing)
+      await rm(packageDir, { recursive: true, force: true });
+      await moveBinary(output, binaryPath);
 
-    // Replace icons
-    await patchIcon({ icon: options.icon, resource: res });
+      // Libraries go to <packageDir>/lib (resolved from the .exe path)
+      if (options.libraryDir) {
+        await copyLibraries({
+          libraryDir: options.libraryDir,
+          platform: Platform.Windows,
+          outputDir: binaryPath,
+        });
+      }
+    },
+    // Applied at compile time by the Bun backend
+    { windows: resolveWindowsMetadata(options) }
+  );
+}
 
-    res.outputResource(exe);
+/** Icon, version info and subsystem for a Node SEA .exe (via resedit) */
+async function patchNodeExe(
+  options: WindowsPackOptions,
+  output: string
+): Promise<void> {
+  const data = await readFile(output);
+  const exe = NtExecutable.from(data, { ignoreCert: true });
+  const res = NtExecutableResource.from(exe);
 
-    // Write new patched .exe file
-    await writeFile(output, Buffer.from(exe.generate()));
+  // Hide the console window unless explicitly requested
+  exe.newHeader.optionalHeader.subsystem = options.console
+    ? Subsystem.WindowsCui
+    : Subsystem.WindowsGui;
 
-    // <outputDir>/<name>-win-<arch>/<name>.exe
-    const packageDir = resolvePackageDir(options);
-    const binaryPath = path.resolve(packageDir, path.basename(output));
+  // Patch metadata
+  await patchExe({ ...options, resource: res });
 
-    // Start from a clean folder (`force`: no-op when missing)
-    await rm(packageDir, { recursive: true, force: true });
-    await moveBinary(output, binaryPath);
+  // Replace icons
+  await patchIcon({ icon: options.icon, resource: res });
 
-    // Libraries go to <packageDir>/lib (resolved from the .exe path)
-    if (options.libraryDir) {
-      await copyLibraries({
-        libraryDir: options.libraryDir,
-        platform: Platform.Windows,
-        outputDir: binaryPath,
-      });
-    }
-  });
+  res.outputResource(exe);
+
+  // Write new patched .exe file
+  await writeFile(output, Buffer.from(exe.generate()));
 }

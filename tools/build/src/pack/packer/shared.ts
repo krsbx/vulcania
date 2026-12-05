@@ -15,7 +15,9 @@ type PackFactoriesOptions = PackOptions & {
 
 export async function packFactories(
   options: PackFactoriesOptions,
-  fn: (options: SeaOptions) => void | Promise<void>
+  fn: (options: SeaOptions) => void | Promise<void>,
+  /** Platform-specific SEA options, e.g. Windows metadata for Bun */
+  extraSeaOptions: Partial<SeaOptions> = {}
 ): Promise<void> {
   const bundlePath = path.resolve(options.outputDir, "bundle.js");
 
@@ -32,6 +34,7 @@ export async function packFactories(
     outputDir: options.outputDir,
     executableName: options.name,
     architecture: options.architecture,
+    ...extraSeaOptions,
   };
 
   // Pack it to SEA

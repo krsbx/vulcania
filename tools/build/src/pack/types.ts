@@ -91,10 +91,27 @@ export interface LinuxExtendMetadata {
 
 export interface LinuxMetadata extends AppMetadata, LinuxExtendMetadata {}
 
+/**
+ * Windows executable metadata for SEA backends that set it while compiling
+ * (Bun's `compile.windows`). The Node backend ignores it; the Windows packer
+ * patches its output with resedit instead.
+ */
+export interface WindowsSeaMetadata {
+  /** GUI subsystem: no console window */
+  hideConsole: boolean;
+  icon?: string;
+  title: string;
+  publisher?: string;
+  version: string;
+  description: string;
+  copyright?: string;
+}
+
 export interface SeaOptions {
   bundlePath: string;
   outputDir?: string;
   executableName: string;
   platform: Platform;
   architecture?: Architecture | null;
+  windows?: WindowsSeaMetadata;
 }
