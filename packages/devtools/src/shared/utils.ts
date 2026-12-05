@@ -16,9 +16,7 @@ export function resolvePlatform(): Platform {
   }
 }
 
-export function resolveAssetExtension(
-  platform: Platform = resolvePlatform()
-): AssetExtension {
+export function resolveAssetExtension(platform: Platform): AssetExtension {
   switch (platform) {
     case Platform.Windows:
       return AssetExtension.Windows;

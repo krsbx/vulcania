@@ -1,7 +1,7 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Library } from "../../shared/enums.ts";
-import { resolveAssetExtension } from "../../shared/utils.ts";
+import { resolveAssetExtension, resolvePlatform } from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
@@ -53,7 +53,8 @@ export async function setupFfiCopy(
     missing.map((library) => [library, getLibraryAssetLink(library, releases)])
   );
 
-  const extension = resolveAssetExtension();
+  const platform = resolvePlatform();
+  const extension = resolveAssetExtension(platform);
 
   await Promise.all(
     missing.map(async (library) => {

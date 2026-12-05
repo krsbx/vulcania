@@ -24,7 +24,7 @@ export function getLibraryAssetLink(
     release.tag_name.startsWith(`${library}-`)
   );
   const platform = resolvePlatform();
-  const extension = resolveAssetExtension();
+  const extension = resolveAssetExtension(platform);
 
   const result = {
     found: false,
