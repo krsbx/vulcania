@@ -250,7 +250,6 @@ async function checkWindows(
   const exe = NtExecutable.from(await readFile(binaryPath), {
     ignoreCert: true,
   });
-  const resource = NtExecutableResource.from(exe);
 
   section("PE header / resources");
   expectEqual(
@@ -258,10 +257,20 @@ async function checkWindows(
     exe.newHeader.optionalHeader.subsystem,
     2
   );
-  check(
-    "Icon group present",
-    Resource.IconGroupEntry.fromEntries(resource.entries).length > 0
-  );
+
+  // Bun keeps the app in a section after the resources, which resedit can't
+  // parse; Bun sets the icon itself at compile time
+  if (backend === "node") {
+    const resource = NtExecutableResource.from(exe);
+    check(
+      "Icon group present",
+      Resource.IconGroupEntry.fromEntries(resource.entries).length > 0
+    );
+  } else {
+    console.log(
+      "- Icon group: set by Bun at compile time (not readable with resedit)"
+    );
+  }
 
   // Read the version info the way Windows does (what Explorer shows in
   // Properties → Details), not with the library that wrote it
@@ -306,8 +315,16 @@ async function checkWindows(
   expectEqual("CompanyName", info.CompanyName, metadata.author);
   expectEqual("FileVersion", info.FileVersion, metadata.version);
   expectEqual("ProductVersion", info.ProductVersion, metadata.version);
-  expectEqual("InternalName", info.InternalName, name);
-  expectEqual("OriginalFilename", info.OriginalFilename, `${name}.exe`);
+  // Bun's compile.windows has no option for these two
+  if (backend === "node") {
+    expectEqual("InternalName", info.InternalName, name);
+    expectEqual("OriginalFilename", info.OriginalFilename, `${name}.exe`);
+  } else {
+    console.log(
+      `- InternalName / OriginalFilename: not settable with Bun ` +
+        `(${JSON.stringify(info.InternalName)} / ${JSON.stringify(info.OriginalFilename)})`
+    );
+  }
   expectEqual("FileMajorPart", info.FileMajorPart, major);
   expectEqual("FileMinorPart", info.FileMinorPart, minor);
   expectEqual("FileBuildPart", info.FileBuildPart, build);
