@@ -74,6 +74,16 @@ export async function setupFfiCopy(
       } finally {
         await rm(archive, { force: true });
       }
+
+      // Don't report success unless the library actually landed in `dest`
+      const files = await readdir(dest);
+      const stem = FILE_STEM[library] ?? library;
+
+      if (!isInstalled(stem, files)) {
+        throw new Error(
+          `${library}: unpacked ${asset.url} but no ${stem} library is in ${dest} (found: ${files.join(", ") || "nothing"})`
+        );
+      }
     })
   );
 

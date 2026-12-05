@@ -9,14 +9,16 @@ export async function unpack(src: string, dest: string): Promise<void> {
   // execFile rejects on a non-zero exit code, so a failed extraction surfaces
   if (lower.endsWith(".zip")) {
     if (process.platform === "win32") {
+      // A failing cmdlet still exits 0 by default, so execFile wouldn't
+      // reject; `Stop` turns cmdlet errors into a non-zero exit. Paths go in
+      // single-quoted literals ('' escapes a quote).
+      const literal = (value: string) => `'${value.replace(/'/g, "''")}'`;
+
       await run("powershell", [
+        "-NoProfile",
+        "-NonInteractive",
         "-Command",
-        "Expand-Archive",
-        "-Path",
-        src,
-        "-DestinationPath",
-        dest,
-        "-Force",
+        `$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath ${literal(src)} -DestinationPath ${literal(dest)} -Force`,
       ]);
     } else {
       await run("unzip", ["-o", src, "-d", dest]);
