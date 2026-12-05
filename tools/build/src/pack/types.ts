@@ -1,3 +1,5 @@
+import type { Architecture, Platform } from "./enums.ts";
+
 export interface AppMetadata {
   /**
    * Machine readable app slug (used for filenames and directory names)
@@ -29,30 +31,55 @@ export interface AppMetadata {
    * @example "com.krsbx.vulcania"
    */
   bundleId: string;
+
   /**
-   * Icon of the app
-   * @example "./icon.png"
+   * Architecture for the build
+   * @default "x64"
    */
-  icon: string;
+  architecture?: Architecture | null;
 }
 
-export interface WindowsMetadata extends AppMetadata {
+export interface WindowsExtendMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.ico"
+   */
+  icon: string;
   /** Company name embedding */
   companyName?: string;
   /** Legal copyright notice */
   copyright?: string;
   /** Internal file description */
   fileDescription?: string;
+  /**
+   * Keep the console window attached to the app. Defaults to `false`
+   * (GUI subsystem, no console). Enable for debug builds that need stdout.
+   */
+  console?: boolean;
 }
 
-export interface MacOSMetadata extends AppMetadata {
+export interface WindowsMetadata extends AppMetadata, WindowsExtendMetadata {}
+
+export interface MacOSExtendMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.icns"
+   */
+  icon: string;
   /** App category for the Mac App Store / Finder (e.g., 'public.app-category.developer-tools') */
   category?: string;
   /** Minimum macOS version target */
   minimumSystemVersion?: string;
 }
 
-export interface LinuxMetadata extends AppMetadata {
+export interface MacOSMetadata extends AppMetadata, MacOSExtendMetadata {}
+
+export interface LinuxExtendMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.png"
+   */
+  icon: string;
   /**
    * Desktop file categories
    * @example ['Utility', 'Development']
@@ -60,4 +87,14 @@ export interface LinuxMetadata extends AppMetadata {
   categories?: string[];
   /** Generic name of the application */
   genericName?: string;
+}
+
+export interface LinuxMetadata extends AppMetadata, LinuxExtendMetadata {}
+
+export interface SeaOptions {
+  bundlePath: string;
+  outputDir?: string;
+  executableName: string;
+  platform: Platform;
+  architecture?: Architecture | null;
 }

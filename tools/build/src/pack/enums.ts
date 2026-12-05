@@ -16,6 +16,13 @@ export const Platform = {
 
 export type Platform = (typeof Platform)[keyof typeof Platform];
 
+export const Architecture = {
+  X64: "x64",
+  ARM64: "arm64",
+} as const;
+
+export type Architecture = (typeof Architecture)[keyof typeof Architecture];
+
 export const LibraryExtension = {
   Windows: ".dll",
   Linux: ".so",
@@ -26,8 +33,8 @@ export type LibraryExtension =
   (typeof LibraryExtension)[keyof typeof LibraryExtension];
 
 export const LibraryPathResolution = {
-  Windows: "lib",
-  Linux: "lib",
+  Windows: "../lib",
+  Linux: "../lib",
   MacOS: "../../Resources/lib",
 } as const;
 

@@ -2,6 +2,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as tsdown } from "tsdown";
 import {
+  appMetadataId,
+  appMetadataPlugin,
+  type BundleAppMetadata,
   createRequirePlugin,
   lazyLoadFfiPlugin,
   virtualEntryPlugin,
@@ -16,13 +19,21 @@ const entryId = "vulcania-entry";
 
 export async function bundle(
   entryPoint: string,
-  outputDir: string
+  outputDir: string,
+  metadata?: BundleAppMetadata
 ): Promise<void> {
+  // Import order is execution order: metadata env first, then library
+  // paths, then the app itself.
+  const imports = [injectPath, resolve(entryPoint)];
+
+  if (metadata) imports.unshift(appMetadataId);
+
   await tsdown({
     deps: { neverBundle: ["bun"] },
     entry: { bundle: entryId },
     plugins: [
-      virtualEntryPlugin(entryId, [injectPath, resolve(entryPoint)]),
+      virtualEntryPlugin(entryId, imports),
+      ...(metadata ? [appMetadataPlugin(metadata)] : []),
       lazyLoadFfiPlugin,
       createRequirePlugin,
     ],

@@ -1,9 +1,11 @@
+import path from "node:path";
 import {
   Library,
   LibraryExtension,
   LibraryPathResolution,
   Platform,
 } from "./enums.ts";
+import type { SeaOptions } from "./types.ts";
 
 export function resolvePlatform(): Platform {
   switch (process.platform) {
@@ -21,9 +23,7 @@ export function resolvePlatform(): Platform {
   }
 }
 
-export function resolveLibraryPath(
-  platform: Platform = resolvePlatform()
-): LibraryPathResolution {
+export function resolveLibraryPath(platform: Platform): LibraryPathResolution {
   switch (platform) {
     case Platform.Windows:
       return LibraryPathResolution.Windows;
@@ -39,9 +39,7 @@ export function resolveLibraryPath(
   }
 }
 
-export function resolveLibraryExtension(
-  platform: Platform = resolvePlatform()
-): LibraryExtension {
+export function resolveLibraryExtension(platform: Platform): LibraryExtension {
   switch (platform) {
     case Platform.Windows:
       return LibraryExtension.Windows;
@@ -92,7 +90,7 @@ const LIBRARY_FILE_NAMES: Record<Platform, Record<Library, string>> = {
 
 export function resolveLibraryFileName(
   library: Library,
-  platform: Platform = resolvePlatform()
+  platform: Platform
 ): string {
   const resolved = LIBRARY_FILE_NAMES[platform][library];
 
@@ -101,4 +99,20 @@ export function resolveLibraryFileName(
   }
 
   return resolved;
+}
+
+export function resolveOutputPath(options: SeaOptions): string {
+  let output = options.executableName;
+
+  if (options.platform === Platform.Windows) {
+    if (path.extname(output) !== ".exe") {
+      output += ".exe";
+    }
+  }
+
+  if (options.outputDir) {
+    output = path.resolve(options.outputDir, output);
+  }
+
+  return output;
 }

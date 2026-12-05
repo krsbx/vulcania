@@ -34,6 +34,46 @@ export interface AppOptions {
    * consistent for samplers (the inspector reads renderer stats here).
    */
   onFrameEnd?: (app: App) => void;
+  /**
+   * App identity handed to `SDL_SetAppMetadata` before `SDL_Init` (Wayland
+   * app_id / X11 WM_CLASS, macOS menu name, audio mixer names). Packed apps
+   * get these from the packer automatically; set them to override.
+   */
+  metadata?: AppMetadata;
+}
+
+export interface AppMetadata {
+  /** Human readable name. Default: packer display name, then `title`. */
+  name?: string;
+  /** App version, e.g. "1.0.0". */
+  version?: string;
+  /**
+   * Reverse-DNS identifier, e.g. "com.krsbx.vulcania". On Linux it must
+   * match the installed `.desktop` file name for the taskbar icon.
+   */
+  identifier?: string;
+}
+
+// Set by the packer (tools/build/src/plugins/metadata.ts) — keep in sync.
+const METADATA_ENV = {
+  name: "VULCANIA_APP_NAME",
+  version: "VULCANIA_APP_VERSION",
+  identifier: "VULCANIA_APP_ID",
+} as const;
+
+function setAppMetadata(options: AppOptions): void {
+  const env = process.env;
+
+  const ok = sdl.SDL_SetAppMetadata({
+    appname: options.metadata?.name ?? env[METADATA_ENV.name] ?? options.title,
+    appversion: options.metadata?.version ?? env[METADATA_ENV.version] ?? null,
+    appidentifier:
+      options.metadata?.identifier ?? env[METADATA_ENV.identifier] ?? null,
+  });
+
+  if (!ok) {
+    throw new Error(`SDL_SetAppMetadata failed: ${sdl.SDL_GetError()}`);
+  }
 }
 
 export class App {
@@ -53,6 +93,9 @@ export class App {
     this.quitOnEscape = options.quitOnEscape ?? true;
     this.onFrameEnd = options.onFrameEnd;
     this.fontManager = new FontManager(options.fonts);
+
+    // Must run before SDL_Init: video backends read it during init
+    setAppMetadata(options);
 
     if (!sdl.SDL_Init({ flags: SdlDefines.SDL_INIT_VIDEO })) {
       throw new Error(`SDL_Init failed: ${sdl.SDL_GetError()}`);

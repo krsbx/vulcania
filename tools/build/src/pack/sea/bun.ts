@@ -1,24 +1,22 @@
-import { exec } from "node:child_process";
-import path from "node:path";
-import { promisify } from "node:util";
-import { Platform } from "../enums.ts";
-import type { BackendOptions } from "./types.ts";
+import { resolveOutputPath } from "../resolver.ts";
+import type { SeaOptions } from "../types.ts";
+import { resolveBunSeaTarget } from "./resolver.ts";
 
-const execa = promisify(exec);
+/**
+ * Compiles the already-bundled file into a standalone Bun executable.
+ * `compile.target` is always set: Bun accepts the host target too, and it
+ * keeps the requested architecture even when building on the same platform.
+ */
+export async function sea(options: SeaOptions): Promise<void> {
+  const target = resolveBunSeaTarget(options);
 
-export async function sea(options: BackendOptions) {
-  const bundleDir = path.dirname(options.bundlePath);
-  let output = options.executableName;
-
-  if (options.platform === Platform.Windows) {
-    output += ".exe";
-  }
-
-  if (options.outputDir) {
-    output = path.resolve(options.outputDir, output);
-  }
-
-  await execa(`bun build ${options.bundlePath} --compile --outfile ${output}`, {
-    cwd: bundleDir,
+  // Throws an AggregateError with the build logs on failure (`throw: true`
+  // is the default)
+  await Bun.build({
+    entrypoints: [options.bundlePath],
+    compile: {
+      target,
+      outfile: resolveOutputPath(options),
+    },
   });
 }
