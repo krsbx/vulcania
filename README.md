@@ -56,6 +56,10 @@ Things to know:
   git add vendor/SDL packages/bindings packages/core
   ```
 
+  Also update that library's file in [`licenses/`](./licenses) if its
+  compiled-in components or their licences changed (see
+  [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md#updating)).
+
 - **`VULCANIA_SDL3_INCLUDE`** overrides the submodules with one base
   include dir exposing `SDL3/`, `SDL3_image/`, … (e.g. a system install).
 - **All five pins are codegen targets** — `SDL_shadercross` included
