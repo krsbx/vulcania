@@ -31,23 +31,33 @@ export interface AppMetadata {
    * @example "com.krsbx.vulcania"
    */
   bundleId: string;
-  /**
-   * Icon of the app
-   * @example "./icon.png"
-   */
-  icon: string;
 }
 
 export interface WindowsMetadata extends AppMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.ico"
+   */
+  icon: string;
   /** Company name embedding */
   companyName?: string;
   /** Legal copyright notice */
   copyright?: string;
   /** Internal file description */
   fileDescription?: string;
+  /**
+   * Keep the console window attached to the app. Defaults to `false`
+   * (GUI subsystem, no console). Enable for debug builds that need stdout.
+   */
+  console?: boolean;
 }
 
 export interface MacOSMetadata extends AppMetadata {
+  /**
+   * Icon of the app
+   * @example "./icon.icns"
+   */
+  icon: string;
   /** App category for the Mac App Store / Finder (e.g., 'public.app-category.developer-tools') */
   category?: string;
   /** Minimum macOS version target */
