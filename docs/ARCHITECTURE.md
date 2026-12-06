@@ -39,26 +39,25 @@ packages/
                                      (SDL init, window registry, event decode
                                      + window routing, the run loop) and the
                                      per-window toolkit stack.
-  devtools/     @vulcania/devtools      Tooling umbrella apps install alongside
-                                     the toolkit: the FFI dylib setup helpers
-                                     (setupFfiCopy — its src/ffi dlopens SDL on
-                                     purpose) and the live inspector (node:http
-                                     + SSE over the App.onFrameEnd /
-                                     AppWindow.paintOverlay seams — dual-runtime,
-                                     no Bun.serve).
+  audio/        @vulcania/audio         Push-model audio: AudioPlayer over
+                                     SDL_AudioStream (JS pushes PCM, SDL's
+                                     device thread drains in C), WAV
+                                     parser, tone generator (see AUDIO.md).
 examples/                            Sample apps (hello, showcase, gallery,
                                      dashboard).
 tools/codegen/                       Clang AST → FFI tables (bun:ffi / node:ffi)
                                      + constants, from real C headers
                                      (parser ported from flying-pan).
 tools/build/   @vulcania/build        Builds every publishable package and
-               (private)               packs user apps: tsdown bundler +
+                                     packs user apps: tsdown bundler +
                                      Bun compile / Node SEA backends,
                                      per-platform packers (see PACKING.md).
-  audio/        @vulcania/audio         Push-model audio: AudioPlayer over
-                                     SDL_AudioStream (JS pushes PCM, SDL's
-                                     device thread drains in C), WAV
-                                     parser, tone generator (see AUDIO.md).
+tools/devtools/ @vulcania/devtools   Developer tooling: the FFI dylib setup
+                                     helpers (setupFfiCopy — its src/ffi
+                                     dlopens SDL on purpose) and the live
+                                     inspector (node:http + SSE over the
+                                     App.onFrameEnd / AppWindow.paintOverlay
+                                     seams — dual-runtime, no Bun.serve).
 docs/                                These documents.
 ```
 

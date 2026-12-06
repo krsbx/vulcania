@@ -41,7 +41,7 @@
     },
     "packages/animation": {
       "name": "@vulcania/animation",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
       },
@@ -53,7 +53,7 @@
     },
     "packages/app": {
       "name": "@vulcania/app",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/bindings": "workspace:*",
@@ -73,7 +73,7 @@
     },
     "packages/audio": {
       "name": "@vulcania/audio",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
       },
@@ -85,7 +85,7 @@
     },
     "packages/bindings": {
       "name": "@vulcania/bindings",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
@@ -94,24 +94,9 @@
     },
     "packages/core": {
       "name": "@vulcania/core",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "latest",
-        "@types/node": "^26.6.6",
-        "@vulcania/build": "workspace:*",
-      },
-    },
-    "packages/devtools": {
-      "name": "@vulcania/devtools",
-      "version": "0.0.1",
-      "dependencies": {
-        "@vulcania/app": "workspace:*",
-        "@vulcania/core": "workspace:*",
-        "@vulcania/layout": "workspace:*",
-        "@vulcania/paint": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -121,7 +106,7 @@
     },
     "packages/fonts": {
       "name": "@vulcania/fonts",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/gpu": "workspace:*",
       },
@@ -133,7 +118,7 @@
     },
     "packages/gpu": {
       "name": "@vulcania/gpu",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
       },
@@ -145,7 +130,7 @@
     },
     "packages/interactions": {
       "name": "@vulcania/interactions",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/core": "workspace:*",
         "@vulcania/layout": "workspace:*",
@@ -158,7 +143,7 @@
     },
     "packages/layout": {
       "name": "@vulcania/layout",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
@@ -167,7 +152,7 @@
     },
     "packages/paint": {
       "name": "@vulcania/paint",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/core": "workspace:*",
@@ -183,7 +168,7 @@
     },
     "packages/tessellation": {
       "name": "@vulcania/tessellation",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
       },
@@ -195,7 +180,7 @@
     },
     "packages/widgets": {
       "name": "@vulcania/widgets",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@vulcania/core": "workspace:*",
         "@vulcania/gpu": "workspace:*",
@@ -231,6 +216,21 @@
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
+      },
+    },
+    "tools/devtools": {
+      "name": "@vulcania/devtools",
+      "version": "0.1.0",
+      "dependencies": {
+        "@vulcania/app": "workspace:*",
+        "@vulcania/core": "workspace:*",
+        "@vulcania/layout": "workspace:*",
+        "@vulcania/paint": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/node": "^26.6.6",
+        "@vulcania/build": "workspace:*",
       },
     },
   },
@@ -495,7 +495,7 @@
 
     "@vulcania/core": ["@vulcania/core@workspace:packages/core"],
 
-    "@vulcania/devtools": ["@vulcania/devtools@workspace:packages/devtools"],
+    "@vulcania/devtools": ["@vulcania/devtools@workspace:tools/devtools"],
 
     "@vulcania/fonts": ["@vulcania/fonts@workspace:packages/fonts"],
 
@@ -1087,6 +1087,8 @@
 
     "@vulcania/audio/@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
+    "@vulcania/devtools/@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
+
     "@vulcania/tessellation/@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "cliui/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
@@ -1110,6 +1112,8 @@
     "@typescript-eslint/typescript-estree/minimatch/brace-expansion": ["brace-expansion@5.0.12", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ=="],
 
     "@vulcania/audio/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
+
+    "@vulcania/devtools/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "@vulcania/tessellation/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 

@@ -1,9 +1,21 @@
 {
   "name": "@vulcania/devtools",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
-  "private": true,
   "license": "MIT",
+  "description": "Developer tools: FFI dylib setup helpers and the live widget inspector",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "tools/devtools"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bun run build.ts"
   },

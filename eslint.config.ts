@@ -92,8 +92,8 @@ export default [
     // The devtools umbrella is tooling: src/ffi dlopens SDL on purpose,
     // but the inspector server and its tests stay pure TS.
     files: [
-      "packages/devtools/src/inspect/**/*.ts",
-      "packages/devtools/test/**/*.ts",
+      "tools/devtools/src/inspect/**/*.ts",
+      "tools/devtools/test/**/*.ts",
     ],
     rules: { ...PURE_TS_IMPORTS },
   },
