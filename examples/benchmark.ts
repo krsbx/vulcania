@@ -76,7 +76,7 @@ const texture = createTextureFromPixels({
 
 // Deterministic pseudo-random rects (stable across runs and runtimes).
 let seed = 0x2f6e2b1;
-const rand = () => {
+const rand = (): number => {
   seed ^= seed << 13;
   seed ^= seed >>> 17;
   seed ^= seed << 5;

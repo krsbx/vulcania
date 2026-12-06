@@ -5,7 +5,11 @@ import { resolveAssetExtension, resolvePlatform } from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
-import { getLibraryAssetLink, type LibraryTarget } from "./shared.ts";
+import {
+  getLibraryAssetLink,
+  type LibraryAsset,
+  type LibraryTarget,
+} from "./shared.ts";
 
 /**
  * File stem of the shared library when it differs from the release tag
@@ -20,7 +24,7 @@ const FILE_STEM: Partial<Record<Library, string>> = {
  * `libSDL3.so.0` or `SDL3.dll` — but not `libSDL3_image...` nor a leftover
  * archive from an interrupted run.
  */
-function isInstalled(library: string, files: string[]) {
+function isInstalled(library: string, files: string[]): boolean {
   const pattern = new RegExp(
     `^(lib)?${library}\\.(.*\\.)?(dylib|so|dll)(\\.|$)`
   );
@@ -39,7 +43,7 @@ export async function setupFfiCopy(
   owner: string = "krsbx",
   repo: string = "vulcania",
   target: LibraryTarget = {}
-) {
+): Promise<Partial<Record<Library, LibraryAsset>>> {
   await mkdir(dest, { recursive: true });
 
   const files = await readdir(dest);

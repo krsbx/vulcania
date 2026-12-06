@@ -69,6 +69,13 @@ export default [
       globals: { ...globals.node },
     },
     rules: {
+      "@typescript-eslint/explicit-function-return-type": [
+        "error",
+        // Only declarations need a return type: `function f()`,
+        // `const f = () => ...`, class methods. Functions assigned to a
+        // property, passed as callbacks, or returned are left alone.
+        { allowExpressions: true },
+      ],
       "@typescript-eslint/no-unused-vars": [
         "error",
         {

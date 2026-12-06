@@ -6,7 +6,7 @@ import {
 } from "../../shared/utils.ts";
 import type { ReleaseListResponse } from "../release/types.ts";
 
-type LibraryAsset =
+export type LibraryAsset =
   | {
       found: false;
       timestamp: null;

@@ -51,7 +51,7 @@ export class ClangNodeParser {
     };
   }
 
-  private static parseNode(node: ClangNode) {
+  private static parseNode(node: ClangNode): CASTNode | null {
     switch (node.kind) {
       case CDeclarationKind.FUNCTION_DECL:
         return parseFunctionDecl(node);

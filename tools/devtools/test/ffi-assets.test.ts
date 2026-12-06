@@ -20,7 +20,7 @@ const asset = (
   list: ReleaseListResponse,
   platform: Platform,
   architecture: Architecture
-) => getLibraryAssetLink(library, list, { platform, architecture }).url;
+): string | null => getLibraryAssetLink(library, list, { platform, architecture }).url;
 
 const sliced = releases({
   "SDL3-3.4.18": [

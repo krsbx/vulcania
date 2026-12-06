@@ -25,6 +25,7 @@ import { parseColor } from "@vulcania/paint";
 import { describe, expect, test } from "bun:test";
 import {
   editingStateOf,
+  type HeadlessFrame,
   type PaintOp,
   PaintOpKind,
   Reconciler,
@@ -494,7 +495,7 @@ describe("caret blink", () => {
     checked: false,
     disabled: false,
   };
-  const focusedAt = (time: number | undefined) => {
+  const focusedAt = (time: number | undefined): HeadlessFrame => {
     const animations = time === undefined ? undefined : new AnimationManager();
     if (animations) animations.tick(time);
     return renderHeadless(
@@ -507,7 +508,7 @@ describe("caret blink", () => {
       }
     );
   };
-  const caretOp = (frame: ReturnType<typeof renderHeadless>) =>
+  const caretOp = (frame: HeadlessFrame): PaintOp | undefined =>
     frame.ops.find((op) => op.op === "rect" && (op as { w: number }).w === 1);
 
   test("without a manager the caret stays visible (deterministic tests)", () => {

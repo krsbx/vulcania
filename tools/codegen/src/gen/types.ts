@@ -16,7 +16,7 @@ export function generateTypes(
   // them from the sdl target's types instead of re-declaring. A handle the
   // target's own prefixes cover is local even when it starts with SDL_
   // (shadercross's SDL_ShaderCross_* structs).
-  const isOwn = (h: string) => namePrefixes.some((p) => h.startsWith(p));
+  const isOwn = (h: string): boolean => namePrefixes.some((p) => h.startsWith(p));
 
   const imported = tables.handleTypes.filter(
     (h) => h.startsWith("SDL_") && !isOwn(h)

@@ -41,7 +41,7 @@ interface Resedit {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const flag = (name: string) => {
+const flag = (name: string): string | undefined => {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
 };
@@ -99,7 +99,17 @@ function expectEqual(label: string, actual: unknown, expected: unknown): void {
   );
 }
 
-function run(cmd: string, cmdArgs: string[], env?: NodeJS.ProcessEnv) {
+interface RunResult {
+  ok: boolean;
+  stdout: string;
+  output: string;
+}
+
+function run(
+  cmd: string,
+  cmdArgs: string[],
+  env?: NodeJS.ProcessEnv
+): RunResult {
   const result = spawnSync(cmd, cmdArgs, {
     encoding: "utf8",
     env: { ...process.env, ...env },
@@ -197,7 +207,7 @@ function checkMac({ packageDir, binaryPath }: Packed, name: string): void {
   const lint = run("plutil", ["-lint", plist]);
   check("Valid (plutil -lint)", lint.ok, lint.output);
 
-  const value = (key: string) =>
+  const value = (key: string): string =>
     run("plutil", ["-extract", key, "raw", plist]).stdout;
 
   const expected: Record<string, string> = {
@@ -463,7 +473,14 @@ async function checkLinux(
  * spawnSync waits even for a GUI-subsystem .exe and captures its output,
  * unlike running it from PowerShell directly
  */
-function launch(binaryPath: string, launchArgs: string[] = []) {
+interface LaunchResult {
+  status: number | null;
+  stdout: string;
+  output: string;
+  detail: string;
+}
+
+function launch(binaryPath: string, launchArgs: string[] = []): LaunchResult {
   const result = spawnSync(binaryPath, launchArgs, {
     encoding: "utf8",
     timeout: 120_000,

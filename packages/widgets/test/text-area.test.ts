@@ -279,7 +279,7 @@ describe("TextArea scroll-follow", () => {
 describe("TextArea controlled resync", () => {
   test("app re-render with a new value adopts it wholesale", () => {
     let value = "one";
-    const widget = () =>
+    const widget = (): ReconcilableWidget =>
       TextArea({
         value,
         onChange: (next) => {
