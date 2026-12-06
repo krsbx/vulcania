@@ -5,8 +5,20 @@
   "types": "dist/index.d.ts",
   "version": "0.1.0",
   "type": "module",
-  "private": true,
   "license": "MIT",
+  "description": "Builds every @vulcania/* package and packs vulcania apps: tsdown bundler, Bun compile / Node SEA, per-platform packers",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "tools/build"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
