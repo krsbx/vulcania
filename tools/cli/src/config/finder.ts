@@ -1,46 +1,99 @@
-import { exists } from "node:fs/promises";
+import { access } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { CONFIG_FILES } from "./constant";
+import { CONFIG_FILES } from "./constant.ts";
+
+async function fileExists(filePath: string): Promise<boolean> {
+  try {
+    await access(filePath);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function findConfigInDir(
+  dir: string,
+  candidates: readonly string[]
+): Promise<string | null> {
+  const checks = await Promise.all(
+    candidates.map(async (name) => {
+      const fullPath = join(dir, name);
+      return (await fileExists(fullPath)) ? fullPath : null;
+    })
+  );
+
+  // `Promise.all` keeps input order, so `checks` is already in priority order
+  const matches = checks.filter((p): p is string => p !== null);
+
+  if (matches.length > 1) {
+    console.warn(
+      `[Vulcania CLI] Multiple config files in ${dir}: ${matches.join(", ")}. Using ${matches[0]}.`
+    );
+  }
+
+  return matches[0] ?? null;
+}
+
+export interface FindConfigOptions {
+  /**
+   * Stop walking up after checking the first directory that contains a
+   * `package.json` (the package root).
+   *
+   * Keep this on: walking past the package root lets a workspace package
+   * pick up the monorepo root's config, and would import (i.e. execute) any
+   * `vulcania.config.*` found above the project, such as in `$HOME`.
+   *
+   * @default true
+   */
+  stopAtPackageJson?: boolean;
+  /** Optional custom list of config filenames. */
+  configFiles?: readonly string[];
+}
 
 export async function getConfigPath(
-  cwd: string = process.cwd()
+  cwd: string = process.cwd(),
+  options: FindConfigOptions = {}
 ): Promise<string | null> {
-  let dir = resolve(cwd);
+  const { stopAtPackageJson = true, configFiles = CONFIG_FILES } = options;
+  let currentDir = resolve(cwd);
 
   while (true) {
-    for (const name of CONFIG_FILES) {
-      const candidate = join(dir, name);
+    const found = await findConfigInDir(currentDir, configFiles);
+    if (found) return found;
 
-      if (await exists(candidate)) return candidate;
-    }
-
-    const parent = dirname(dir);
-    const isOnParent = parent === dir;
-    const packageFound = await exists(join(dir, "package.json"));
-
-    if (packageFound || isOnParent) {
+    if (
+      stopAtPackageJson &&
+      (await fileExists(join(currentDir, "package.json")))
+    ) {
       return null;
     }
 
-    dir = parent;
+    const parentDir = dirname(currentDir);
+    if (parentDir === currentDir) {
+      return null;
+    }
+
+    currentDir = parentDir;
   }
 }
 
 export async function resolveConfigPath(
-  cwd: string,
-  source: string | null | undefined
+  cwd: string = process.cwd(),
+  source?: string | null,
+  options?: FindConfigOptions
 ): Promise<string | null> {
-  let path: string | null;
-
   if (source) {
-    path = isAbsolute(source) ? source : resolve(cwd, source);
+    const explicitPath = isAbsolute(source) ? source : resolve(cwd, source);
 
-    if (!(await exists(path))) {
-      throw new Error(`[Vulcania CLI] config file not found: ${path}`);
+    if (!(await fileExists(explicitPath))) {
+      throw new Error(
+        `[Vulcania CLI] Config file not found at: ${explicitPath}`
+      );
     }
-  } else {
-    path = await getConfigPath(cwd);
+
+    return explicitPath;
   }
 
-  return path;
+  return getConfigPath(cwd, options);
 }

@@ -1,8 +1,8 @@
 import { pathToFileURL } from "node:url";
 import type { VulcaniaConfig, VulcaniaConfigExport } from "../types.ts";
-import { resolveConfigPath } from "./finder.ts";
+import { type FindConfigOptions, resolveConfigPath } from "./finder.ts";
 
-export interface LoadConfigOptions {
+export interface LoadConfigOptions extends FindConfigOptions {
   /** Directory to search in. Defaults to `process.cwd()`. */
   cwd?: string;
   /** Explicit config path; when set, a missing file is an error. */
@@ -20,7 +20,7 @@ export async function loadConfig(
 ): Promise<LoadedConfig | null> {
   const cwd = options.cwd ?? process.cwd();
 
-  const path = await resolveConfigPath(cwd, options.configFile);
+  const path = await resolveConfigPath(cwd, options.configFile, options);
 
   if (!path) return null;
 
@@ -29,7 +29,11 @@ export async function loadConfig(
   try {
     mod = await import(pathToFileURL(path).href);
   } catch (err) {
-    throw new Error(`[Vulcania CLI] failed to load ${path}`, { cause: err });
+    // Put the reason in the message too: most terminals never print `cause`
+    const reason = err instanceof Error ? err.message : String(err);
+    throw new Error(`[Vulcania CLI] failed to load ${path}: ${reason}`, {
+      cause: err,
+    });
   }
 
   const exported = mod.default;
@@ -38,7 +42,10 @@ export async function loadConfig(
     throw new Error(`[Vulcania CLI] ${path} has no default export`);
   }
 
-  const config = typeof exported === "function" ? exported() : exported;
+  // Await either way: an async function (or a promise) is still an object,
+  // so without this a JS config's Promise would pass the check below.
+  const config: unknown =
+    typeof exported === "function" ? await exported() : await exported;
 
   if (typeof config !== "object" || config === null) {
     throw new Error(
@@ -46,5 +53,5 @@ export async function loadConfig(
     );
   }
 
-  return { config, path };
+  return { config: config as VulcaniaConfig, path };
 }

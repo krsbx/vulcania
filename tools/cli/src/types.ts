@@ -23,4 +23,7 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
 }
 
 /** What a `vulcania.config.*` file may `export default`. */
-export type VulcaniaConfigExport = VulcaniaConfig | (() => VulcaniaConfig);
+export type VulcaniaConfigExport =
+  | VulcaniaConfig
+  | Promise<VulcaniaConfig>
+  | (() => VulcaniaConfig | Promise<VulcaniaConfig>);
