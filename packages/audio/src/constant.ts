@@ -29,3 +29,27 @@ export const DEFAULT_FORMAT: AudioFormat = AudioFormat.F32;
  * verbatim.
  */
 export const DEFAULT_PLAYBACK_DEVICE = 0xffffffff;
+
+/** Walk phases of the RIFF chunk reader (see wav.ts's WavChunkReader). */
+export const WavPhase = {
+  /** The 12-byte RIFF/WAVE file header. */
+  Riff: "riff",
+  /** An 8-byte chunk header (id + size). */
+  Header: "header",
+  /** A chunk payload. */
+  Body: "body",
+  /** The pad byte after an odd-size chunk payload. */
+  Pad: "pad",
+} as const;
+
+export type WavPhase = (typeof WavPhase)[keyof typeof WavPhase];
+
+/** The RIFF chunk ids the walker routes on — values are the literal ids. */
+export const WavChunkKind = {
+  Fmt: "fmt ",
+  Data: "data",
+  /** Anything else (LIST, fact, JUNK, …) — payload skipped. */
+  Skip: "skip",
+} as const;
+
+export type WavChunkKind = (typeof WavChunkKind)[keyof typeof WavChunkKind];

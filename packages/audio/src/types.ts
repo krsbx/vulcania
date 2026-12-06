@@ -1,3 +1,4 @@
+import type { SdlSymbols } from "@vulcania/bindings";
 import type { AudioFormat } from "./constant.ts";
 
 /**
@@ -42,3 +43,8 @@ export interface StreamStats {
   /** `bytesPushed / bytesPerFrame / spec.freq` — content seconds. */
   durationSeconds: number;
 }
+
+/** The opaque SDL_AudioStream handle, derived from the generated surface. */
+export type AudioStreamHandle = NonNullable<
+  ReturnType<SdlSymbols["SDL_CreateAudioStream"]>
+>;

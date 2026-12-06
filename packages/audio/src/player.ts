@@ -1,4 +1,4 @@
-import { sdl, type SdlSymbols } from "@vulcania/bindings";
+import { sdl } from "@vulcania/bindings";
 import {
   AudioFormat,
   DEFAULT_CHANNELS,
@@ -8,12 +8,11 @@ import {
 } from "./constant.ts";
 import { bytesPerFrame, readAudioSpec, writeAudioSpec } from "./spec.ts";
 import { ensureAudioSubsystem } from "./subsystem.ts";
-import type { AudioPlayerOptions, AudioSpec } from "./types.ts";
-
-/** The opaque SDL_AudioStream handle, derived from the generated surface. */
-type AudioStreamHandle = NonNullable<
-  ReturnType<SdlSymbols["SDL_CreateAudioStream"]>
->;
+import type {
+  AudioPlayerOptions,
+  AudioSpec,
+  AudioStreamHandle,
+} from "./types.ts";
 
 /**
  * Push-model playback over one SDL audio device + stream: JS pushes PCM
