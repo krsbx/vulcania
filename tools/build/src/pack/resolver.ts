@@ -1,10 +1,5 @@
 import path from "node:path";
-import {
-  Library,
-  LibraryExtension,
-  LibraryPathResolution,
-  Platform,
-} from "./enums.ts";
+import { Library, LibraryPathResolution, Platform } from "./enums.ts";
 import type { SeaOptions } from "./types.ts";
 
 export function resolvePlatform(): Platform {
@@ -33,22 +28,6 @@ export function resolveLibraryPath(platform: Platform): LibraryPathResolution {
 
     case Platform.MacOS:
       return LibraryPathResolution.MacOS;
-
-    default:
-      throw new Error(`Unsupported platform: ${platform}!`);
-  }
-}
-
-export function resolveLibraryExtension(platform: Platform): LibraryExtension {
-  switch (platform) {
-    case Platform.Windows:
-      return LibraryExtension.Windows;
-
-    case Platform.Linux:
-      return LibraryExtension.Linux;
-
-    case Platform.MacOS:
-      return LibraryExtension.MacOS;
 
     default:
       throw new Error(`Unsupported platform: ${platform}!`);
