@@ -115,7 +115,7 @@ export class AudioPlayer {
 }
 
 export function parseWav(bytes: Uint8Array): WavData;
-export function streamWavInto(
+export function streamWav(
   player: AudioPlayer,
   source: string | ReadableStream<Uint8Array>
 ): Promise<StreamStats>;
@@ -206,7 +206,7 @@ export interface WavData {
   spec: AudioSpec;
 }
 
-/** What one `streamWavInto` run moved — for logs and progress UIs. */
+/** What one `streamWav` run moved — for logs and progress UIs. */
 export interface StreamStats {
   /** Payload bytes read from the source (headers included). */
   bytesStreamed: number;
@@ -272,7 +272,7 @@ file → 64 KB chunked reads (node:fs open/read loop, or any
 - `highWater = max(64 KB, deviceSampleFrames · bytesPerFrame · 3)` —
   keep ~3 device buffers queued; below that, read + parse + push the
   next chunk.
-- `streamWavInto(player, source)` is the packaged form: `source` is a
+- `streamWav(player, source)` is the packaged form: `source` is a
   path (opened with `node:fs/promises` — both runtimes implement it) or
   any `ReadableStream<Uint8Array>` (Bun file streams, fetch bodies,
   decoders). Returns `StreamStats {bytesStreamed, framesPushed,
@@ -289,7 +289,7 @@ durationSeconds}`.
 Two API notes fall out of this: `push()` is synchronous by contract
 (it copies into the queue and returns) — pushing whole files through it
 re-creates the unbounded SDL queue, so file playback always goes through
-`streamWavInto`; and multiple sources can pump into one player
+`streamWav`; and multiple sources can pump into one player
 sequentially (a queue of tracks) since the stream converts between
 formats.
 
@@ -303,7 +303,7 @@ formats.
 | `subsystem.ts`  | `ensureAudioSubsystem()` — idempotent `SDL_InitSubSystem(SDL_INIT_AUDIO)`                                                                                                                         |
 | `player.ts`     | the `AudioPlayer` class                                                                                                                                                                           |
 | `wav.ts`        | `parseWav` — pure-TS RIFF parser (whole-buffer, small clips)                                                                                                                                      |
-| `wav-stream.ts` | `streamWavInto` — chunked incremental RIFF parse + paced push pump (carry-buffer chunk walker shared with `wav.ts`)                                                                               |
+| `wav-stream.ts` | `streamWav` — chunked incremental RIFF parse + paced push pump (carry-buffer chunk walker shared with `wav.ts`)                                                                                   |
 | `tone.ts`       | `generateTone` — pure-TS sine interleaver                                                                                                                                                         |
 | `index.ts`      | barrel                                                                                                                                                                                            |
 
@@ -320,7 +320,7 @@ u32 LE size, odd-chunk padding); `fmt ` (tags 1 = PCM int, 3 = IEEE
 float, 0xFFFE extensible → sub-format GUID's first two bytes); `data`
 (copied into a JS `Uint8Array`); LIST/fact skipped; errors fail loud
 naming the cause (bad magic, truncated chunk, unsupported codec tag).
-`streamWavInto` reuses the same walk incrementally — the chunk walker is
+`streamWav` reuses the same walk incrementally — the chunk walker is
 one module with two drivers (whole-buffer and carry-buffer streaming), so
 header edge cases are tested once.
 
@@ -350,13 +350,13 @@ test, and useful to apps as a primitive.
   assert the collected PCM chunks concatenate to `parseWav`'s output, plus
   a multi-KB-chunk run and a truncation error mid-stream. All parser
   edge cases are exercised headless because the walker is shared between
-  `parseWav` and `streamWavInto`.
+  `parseWav` and `streamWav`.
 - **Device-gated tests** (gpu renderer.test.ts precedent: module-top
   probe + `test.skipIf`) — `player.test.ts`: probe = `ensureAudioSubsystem()`
   - a throwaway `new AudioPlayer()` in try/catch; skip when it fails
     (headless CI has no audio device). Cases: ctor succeeds; push →
     `queued > 0`; `clear()` → 0; gain setter; `pause`/`paused`/`resume`;
-    `destroy()` twice no-throw; two players coexist; `streamWavInto` on a
+    `destroy()` twice no-throw; two players coexist; `streamWav` on a
     generated ~10 MB WAV completes with `framesPushed` matching the
     source length (and returns only after the queue drains below
     highWater at EOF). `afterAll` →
@@ -377,7 +377,7 @@ tonePlayer.push(generateTone({ frequency: 440, durationMs: 250 }));
 File playback in an app is the streaming one-liner:
 
 ```ts
-await streamWavInto(player, "./assets/theme.wav"); // paced, bounded memory
+await streamWav(player, "./assets/theme.wav"); // paced, bounded memory
 ```
 
 Lazy construction keeps headless CI selftests safe — nothing touches
@@ -406,7 +406,7 @@ audio unless clicked (CI has no audio device).
 4. `player.ts` (ctor sequence, push/pacing, gain, pause, destroy).
 5. The RIFF chunk walker (`wav.ts` — shared whole-buffer + carry-buffer
    drivers) + parser tests including the byte-by-byte straddle run.
-6. `wav-stream.ts` (`streamWavInto` + backpressure pump).
+6. `wav-stream.ts` (`streamWav` + backpressure pump).
 7. `tone.ts`.
 8. Barrel; plumbing (`bin/build.ts`, root devDep, `bun install`).
 9. Dashboard Play-tone button.

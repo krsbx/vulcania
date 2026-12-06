@@ -1,6 +1,6 @@
 import { sdl } from "@vulcania/bindings";
 import { afterAll, describe, expect, test } from "bun:test";
-import { AudioPlayer, generateTone, streamWavInto } from "../src/index.ts";
+import { AudioPlayer, generateTone, streamWav } from "../src/index.ts";
 import { ensureAudioSubsystem } from "../src/subsystem.ts";
 import { buildWav, WavEncoding } from "./helpers.ts";
 
@@ -90,7 +90,7 @@ describe("AudioPlayer", () => {
   });
 
   test.skipIf(!probe)(
-    "streamWavInto streams a multi-MB WAV with bounded pushes",
+    "streamWav streams a multi-MB WAV with bounded pushes",
     async () => {
       const player = new AudioPlayer();
       // s16 stereo 48k WAV (≠ the player's f32 format — the conversion
@@ -110,7 +110,7 @@ describe("AudioPlayer", () => {
         },
       });
 
-      const stats = await streamWavInto(player, source);
+      const stats = await streamWav(player, source);
 
       // bytesPushed counts the CONVERTED bytes (player format f32 stereo
       // = 4 B/sample): s16 bytes × 2.
@@ -126,34 +126,31 @@ describe("AudioPlayer", () => {
     }
   );
 
-  test.skipIf(!probe)(
-    "streamWavInto accepts a ReadableStream source",
-    async () => {
-      const player = new AudioPlayer();
-      // Match the player's format exactly (f32 stereo 48k) → 1:1 bytes.
-      const bytes = buildWav({
-        encoding: WavEncoding.F32,
-        channels: 2,
-        sampleRate: 48000,
-        frames: 1000,
-      });
+  test.skipIf(!probe)("streamWav accepts a ReadableStream source", async () => {
+    const player = new AudioPlayer();
+    // Match the player's format exactly (f32 stereo 48k) → 1:1 bytes.
+    const bytes = buildWav({
+      encoding: WavEncoding.F32,
+      channels: 2,
+      sampleRate: 48000,
+      frames: 1000,
+    });
 
-      // Feed byte-by-byte — the ultimate chunk-boundary straddle — through
-      // the real SDL path.
-      const stream = new ReadableStream<Uint8Array>({
-        start(controller) {
-          for (let i = 0; i < bytes.length; i++)
-            controller.enqueue(bytes.subarray(i, i + 1));
-          controller.close();
-        },
-      });
+    // Feed byte-by-byte — the ultimate chunk-boundary straddle — through
+    // the real SDL path.
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < bytes.length; i++)
+          controller.enqueue(bytes.subarray(i, i + 1));
+        controller.close();
+      },
+    });
 
-      const stats = await streamWavInto(player, stream);
+    const stats = await streamWav(player, stream);
 
-      expect(stats.bytesPushed).toBe(bytes.byteLength - 44);
-      expect(stats.durationSeconds).toBeCloseTo(1000 / 48000, 4);
+    expect(stats.bytesPushed).toBe(bytes.byteLength - 44);
+    expect(stats.durationSeconds).toBeCloseTo(1000 / 48000, 4);
 
-      player.destroy();
-    }
-  );
+    player.destroy();
+  });
 });
