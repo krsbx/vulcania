@@ -3,7 +3,7 @@ import type { AudioSpec } from "../types.ts";
 
 /**
  * The incremental RIFF walker — ONE parser, two drivers: `parseWav` feeds
- * a whole buffer, `streamWavInto` feeds read chunks through the same
+ * a whole buffer, `streamWav` feeds read chunks through the same
  * state machine, so header edge cases (chunk headers straddling read
  * boundaries, odd-size padding) are tested once and hold for both.
  *

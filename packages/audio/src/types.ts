@@ -34,7 +34,7 @@ export interface WavData {
   spec: AudioSpec;
 }
 
-/** What one `streamWavInto` run moved — for logs and progress UIs. */
+/** What one `streamWav` run moved — for logs and progress UIs. */
 export interface StreamStats {
   /** Payload bytes read from the source (headers included). */
   bytesStreamed: number;
