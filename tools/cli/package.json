@@ -1,0 +1,37 @@
+{
+  "name": "@vulcania/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Spin up dev server and ship vulcania project easily",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "tools/cli"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "scripts": {
+    "build": "bun run build.ts"
+  },
+  "dependencies": {
+    "@vulcania/build": "workspace:*",
+    "@vulcania/devtools": "workspace:*"
+  }
+}
