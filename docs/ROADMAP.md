@@ -279,8 +279,15 @@ click a widget, see why.
 
 ## Phase 6 — Audio + packaging
 
-- [ ] SDL3 audio — push model over the already-bound SDL audio functions
-      (`SDL_AudioStream`); no `vulcania_audio_*` shim (zero C).
+- [x] SDL3 audio — push model over the already-bound SDL audio functions
+      (2026-12-06): `@vulcania/audio` — `AudioPlayer` opens the default
+      (or specific) device, an `SDL_AudioStream` converts into the
+      device's format, and JS `push()`es PCM while SDL's device thread
+      drains it in C (zero callbacks across the FFI); gain/pause/clear;
+      pure-TS WAV parser (whole-buffer + streamed with backpressure);
+      `generateTone` primitive. SDL_mixer's `MIX_*` API stays the future
+      decoded-format path. Design record:
+      [AUDIO.md](./AUDIO.md).
 - [x] Distribution: app-bundling story — `@vulcania/build` packs a vulcania
       app per platform (macOS `.app` + ad-hoc codesign, Windows exe with
       version/icon resources via resedit, Linux portable folder +

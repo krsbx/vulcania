@@ -55,10 +55,14 @@ tools/build/   @vulcania/build        Builds every publishable package and
                (private)               packs user apps: tsdown bundler +
                                      Bun compile / Node SEA backends,
                                      per-platform packers (see PACKING.md).
+  audio/        @vulcania/audio         Push-model audio: AudioPlayer over
+                                     SDL_AudioStream (JS pushes PCM, SDL's
+                                     device thread drains in C), WAV
+                                     parser, tone generator (see AUDIO.md).
 docs/                                These documents.
 ```
 
-Planned packages (see ROADMAP.md): `@vulcania/platform` (window/input/audio
+Planned packages (see ROADMAP.md): `@vulcania/platform` (window/input
 lifecycle). Everything else in the tree has landed.
 
 ## The layering rule
