@@ -24,8 +24,12 @@ import {
   ScrollDispatcher,
   type WheelInputEvent,
 } from "@vulcania/interactions";
-import { type LayoutContext, layoutFlex, type LayoutNode } from "@vulcania/layout";
-import { paintTree, type Painter } from "@vulcania/paint";
+import {
+  type LayoutContext,
+  layoutFlex,
+  type LayoutNode,
+} from "@vulcania/layout";
+import { type Painter, paintTree } from "@vulcania/paint";
 import { Reconciler, widgetPainters } from "@vulcania/widgets";
 
 export interface RGBA {
@@ -78,10 +82,12 @@ export class AppWindow {
    * nothing extra paints. `win` is the laid-out node index — everything
    * an overlay needs to place itself.
    */
-  public paintOverlay: ((
-    gpu: Painter,
-    win: { readonly layoutIndex: Map<number, LayoutNode> }
-  ) => void) | null = null;
+  public paintOverlay:
+    | ((
+        gpu: Painter,
+        win: { readonly layoutIndex: Map<number, LayoutNode> }
+      ) => void)
+    | null = null;
 
   private readonly sizeW = new Int32Array(1);
   private readonly sizeH = new Int32Array(1);
@@ -101,7 +107,10 @@ export class AppWindow {
 
     if (options.backgroundColor)
       this.renderer.clearColor = options.backgroundColor;
-    this.fonts = fontManager.materialize(this.renderer.renderer);
+    this.fonts = fontManager.materialize(
+      this.renderer.renderer,
+      this.renderer.pixelDensity
+    );
     this.font = this.fonts.default;
 
     this.layoutCtx = {

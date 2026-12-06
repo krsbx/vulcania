@@ -61,17 +61,20 @@ export class FontManager {
    * TtfFont on the window's renderer, and "default" resolves to the
    * registered entry or the built-in fallback.
    */
-  public materialize(renderer: RendererHandle): WindowFonts {
+  public materialize(renderer: RendererHandle, density = 1): WindowFonts {
     const fonts = new Map<string, TtfFont>();
 
     for (const [name, descriptor] of Object.entries(this.descriptors)) {
-      fonts.set(name, new TtfFont(renderer, descriptor.path, descriptor.size));
+      fonts.set(
+        name,
+        new TtfFont(renderer, descriptor.path, descriptor.size, density)
+      );
     }
 
     if (!fonts.has("default")) {
       fonts.set(
         "default",
-        new TtfFont(renderer, fallbackFontPath(), FALLBACK_FONT_SIZE)
+        new TtfFont(renderer, fallbackFontPath(), FALLBACK_FONT_SIZE, density)
       );
     }
 
