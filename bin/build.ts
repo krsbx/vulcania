@@ -15,7 +15,7 @@ const series: PackagePath[] = [
   "packages/paint",
   "packages/widgets",
   "packages/app",
-  "packages/devtools",
+  "tools/devtools",
 ];
 
 function logBuild(dir: string | string[]) {

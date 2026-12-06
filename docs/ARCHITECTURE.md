@@ -39,13 +39,6 @@ packages/
                                      (SDL init, window registry, event decode
                                      + window routing, the run loop) and the
                                      per-window toolkit stack.
-  devtools/     @vulcania/devtools      Tooling umbrella apps install alongside
-                                     the toolkit: the FFI dylib setup helpers
-                                     (setupFfiCopy — its src/ffi dlopens SDL on
-                                     purpose) and the live inspector (node:http
-                                     + SSE over the App.onFrameEnd /
-                                     AppWindow.paintOverlay seams — dual-runtime,
-                                     no Bun.serve).
 examples/                            Sample apps (hello, showcase, gallery,
                                      dashboard).
 tools/codegen/                       Clang AST → FFI tables (bun:ffi / node:ffi)
