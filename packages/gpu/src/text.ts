@@ -26,19 +26,31 @@ interface CachedRun {
 
 export class TtfFont {
   public readonly font: FontHandle;
+  /** Logical-per-device ratio the glyphs were rasterized with. */
+  public readonly density: number;
   private readonly renderer: RendererHandle;
   private readonly cache = new Map<string, CachedRun>();
 
   public constructor(
     renderer: RendererHandle,
     fontPath: string,
-    /** Point size. */
-    pt: number
+    /** Point size, in logical pixels. */
+    pt: number,
+    /**
+     * Window pixel density — glyphs rasterize at pt × density so text is
+     * native-resolution sharp on HiDPI displays; measure/draw stay in
+     * logical pixels.
+     */
+    density = 1
   ) {
+    this.density = density;
     if (!ttf.TTF_Init()) {
       throw new Error(`TTF_Init: ${sdl.SDL_GetError()}`);
     }
-    const font = ttf.TTF_OpenFont({ file: fontPath, ptsize: pt });
+    const font = ttf.TTF_OpenFont({
+      file: fontPath,
+      ptsize: Math.round(pt * density),
+    });
     if (!font) {
       throw new Error(`TTF_OpenFont(${fontPath}): ${sdl.SDL_GetError()}`);
     }
@@ -46,14 +58,17 @@ export class TtfFont {
     this.renderer = renderer;
   }
 
-  /** Rendered size of a string at this font's size. */
+  /** Logical size of a string (device raster ÷ density). */
   public measure(text: string): { width: number; height: number } {
     const w = new Int32Array(1);
     const h = new Int32Array(1);
     if (!ttf.TTF_GetStringSize({ font: this.font, text, length: 0, w, h })) {
       throw new Error(`TTF_GetStringSize: ${sdl.SDL_GetError()}`);
     }
-    return { width: w[0]!, height: h[0]! };
+    return {
+      width: w[0]! / this.density,
+      height: h[0]! / this.density,
+    };
   }
 
   /** Cached text-run textures — the devtools inspector surfaces it. */
