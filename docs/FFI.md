@@ -42,7 +42,7 @@ JSON (`clang -Xclang -ast-dump=json`) and generates:
 | `defs-bun.ts` / `defs-node.ts` — declarative dlopen tables                                                                                                                                         | the loaders                            |
 | `types.ts` — `<Lib>Symbols`: typed positional surface                                                                                                                                              | loaders, hot paths                     |
 | `functions.ts` — `<Lib>Functions`: **single-object-param wrappers** with real param names from the headers (`SDL_CreateWindow({ title, w, h, flags })`), plus the `create<Lib>Functions()` factory | the primary export (`sdl`, `image`, …) |
-| `core/generated/keycodes.ts` — the SDL target also emits `@vulcania/core`'s `KeyCode` from the scanned `SDLK_*` defines (core is a pure layer and cannot read `SdlDefines` itself)                    | `@vulcania/core`                          |
+| `core/generated/keycodes.ts` — the SDL target also emits `@vulcania/core`'s `KeyCode` from the scanned `SDLK_*` defines (core is a pure layer and cannot read `SdlDefines` itself)                 | `@vulcania/core`                       |
 
 Two surfaces per library, both convention-compliant:
 
@@ -111,8 +111,9 @@ shim, not redesigning.
   ArrayBuffers, borrowed for the call; GPU resources are opaque handles
   that flow function → function and never cross backends.
 - **No callbacks.** SDL3 is polled (`SDL_PollEvent` takes a pointer — JS
-  decodes the event struct with a DataView). Audio later: the callback
-  thread lives inside SDL3_mixer, never reaches JS.
+  decodes the event struct with a DataView). Audio is the push stream
+  (`@vulcania/audio`): SDL's device thread drains `SDL_AudioStream` in C
+  and never reaches JS; mixer's decoder is the later decoded-format path.
 - **Errors fail loud.** `SDL_GetError()` is surfaced in thrown JS errors.
 
 ## Build & distribution

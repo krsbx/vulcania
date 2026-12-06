@@ -6,8 +6,9 @@ SDL3 (stable since Jan 2025, zlib license) covers, in one C library:
 
 - **Windowing + input** — multi-window, text input / IME hooks, high-DPI,
   clipboard, file dialogs, display queries.
-- **Audio** — `SDL_OpenAudioDeviceStream` with a callback/queue model that
-  replaces miniaudio outright.
+- **Audio** — `SDL_AudioStream` + `SDL_OpenAudioDevice`: JS pushes PCM,
+  SDL's device thread drains it in C — the push model that replaces
+  miniaudio outright (landed as `@vulcania/audio`, see AUDIO.md).
 - **SDL_GPU** — one modern GPU API over **Vulkan (Linux), D3D12 (Windows),
   Metal (macOS)**. Command buffers, transfer buffers, render passes,
   pipelines: the same concepts as Vulkan/Metal/wgpu, so the renderer is
@@ -133,8 +134,10 @@ The stack, all through FFI from TypeScript:
 - **`SDL_SetGPURenderState`** (new in SDL 3.4) — custom pipelines/shaders
   attach to the 2D renderer: SDF rounded-rects/borders/shadows without
   leaving SDL_Renderer. Shaders authored offline, blobs loaded at init.
-- **Audio** — SDL3_mixer (already bound) runs its own callback thread
-  internally; JS only queues. No C audio code either.
+- **Audio** — landed as `@vulcania/audio` (push over `SDL_AudioStream`,
+  see AUDIO.md). SDL3_mixer's `MIX_*` API — already bound — remains the
+  later decoded-format path (ogg/mp3/flac); its callback thread stays
+  inside C either way.
 
 If a future GPU API (wgpu/Dawn-class) ever becomes necessary, the swap is:
 regenerate tables against the new library + rewrite one TS module

@@ -6,6 +6,7 @@ const series: PackagePath[] = [
   "packages/layout",
   "packages/tessellation",
   "packages/bindings",
+  "packages/audio",
   "packages/gpu",
   "packages/fonts",
   "packages/core",

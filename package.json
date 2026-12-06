@@ -7,6 +7,7 @@
   "packageManager": "bun@1.4.4",
   "devDependencies": {
     "@vulcania/animation": "workspace:*",
+    "@vulcania/audio": "workspace:*",
     "@vulcania/app": "workspace:*",
     "@vulcania/bindings": "workspace:*",
     "@vulcania/build": "workspace:*",
