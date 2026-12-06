@@ -24,6 +24,7 @@
     }
   },
   "devDependencies": {
+    "@rushstack/ts-command-line": "^5.3.19",
     "@types/bun": "latest",
     "@types/node": "^26.6.6"
   },
