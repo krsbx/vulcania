@@ -21,6 +21,11 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
+    },
+    "./pack": {
+      "types": "./dist/types/pack/index.d.ts",
+      "import": "./dist/esm/pack/index.js",
+      "require": "./dist/cjs/pack/index.cjs"
     }
   },
   "devDependencies": {
