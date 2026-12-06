@@ -17,6 +17,7 @@
  * closes at 120, reopens at 180, exits at 240.
  */
 import { App, type AppWindow } from "@vulcania/app";
+import { AudioPlayer, generateTone } from "@vulcania/audio";
 import { type ReconcilableWidget } from "@vulcania/core";
 import {
   FlexAlign,
@@ -69,6 +70,8 @@ const state = {
 };
 
 let details: AppWindow | null = null;
+/** Lazy — constructed on the first Play-tone click (CI has no device). */
+let tonePlayer: AudioPlayer | null = null;
 
 function divider(): ReconcilableWidget {
   return View({
@@ -189,6 +192,30 @@ function buildDashboard(app: App): ReconcilableWidget {
           placeholderColor: "#555555",
           _focus: { borderColor: "#ffffff" },
           transition: { property: "borderColor", duration: 200 },
+        },
+      }),
+
+      Button({
+        children: [
+          Label({
+            text: "Play tone",
+            style: { color: TEXT },
+          }),
+        ],
+        onClick: () => {
+          // Lazy: the audio subsystem + device only open on first click,
+          // so headless CI selftests (no audio device) never touch it.
+          tonePlayer ??= new AudioPlayer();
+          tonePlayer.clear();
+          tonePlayer.push(generateTone({ frequency: 440, durationMs: 250 }));
+        },
+        style: {
+          backgroundColor: SURFACE,
+          borderRadius: 4,
+          padding: 8,
+          _hover: { backgroundColor: SURFACE_HOVER },
+          transition: { property: "backgroundColor", duration: 150 },
+          width: 120,
         },
       }),
 

@@ -15,6 +15,7 @@
         "@typescript/native": "npm:typescript@^7.0.2",
         "@vulcania/animation": "workspace:*",
         "@vulcania/app": "workspace:*",
+        "@vulcania/audio": "workspace:*",
         "@vulcania/bindings": "workspace:*",
         "@vulcania/build": "workspace:*",
         "@vulcania/core": "workspace:*",
