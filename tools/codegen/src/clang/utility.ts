@@ -93,7 +93,7 @@ export function splitTopLevelCommas(s: string): string[] {
   return parts;
 }
 
-function collectText(node: ClangNode, out: string[]) {
+function collectText(node: ClangNode, out: string[]): void {
   if (node.kind === CDeclarationKind.TEXT_COMMENT && node.text) {
     const text = node.text.trim();
     if (text) out.push(text);
@@ -121,7 +121,10 @@ export function extractDoc(inner: ClangNode[] | null): string | null {
   return null;
 }
 
-export function extractNodeLocation(node: ClangNode) {
+export function extractNodeLocation(node: ClangNode): {
+  line: number;
+  column: number;
+} {
   return {
     line: node.loc?.line ?? 0,
     column: node.loc?.col ?? 0,
@@ -132,7 +135,9 @@ export function isFunctionPointerType(qualType: string): boolean {
   return /\(\*\)/.test(qualType) || /\(\*\s*\w*\s*\)\s*\(/.test(qualType);
 }
 
-export function parseFunctionPointerParams(qualType: string) {
+export function parseFunctionPointerParams(
+  qualType: string
+): CFunctionParam[] {
   const paramsMatch = qualType.match(/\*\)\s*\((.+)\)/);
   const params: CFunctionParam[] = [];
   if (!paramsMatch) return params;

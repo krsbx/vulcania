@@ -216,7 +216,7 @@ describe("layoutFlex (headless)", () => {
 
   test("list virtualization generates visible window + spacers", () => {
     const ctx = makeContext();
-    const renderItem = (i: number) => label(`item ${i}`, { height: 20 });
+    const renderItem = (i: number): WidgetDescriptor => label(`item ${i}`, { height: 20 });
 
     const tree = view({ width: 200, height: 100 }, [
       {

@@ -19,7 +19,7 @@ const series: PackagePath[] = [
   "tools/cli",
 ];
 
-function logBuild(dir: string | string[]) {
+function logBuild(dir: string | string[]): void {
   const dirs = (Array.isArray(dir) ? dir : [dir]).map((dir) =>
     dir.replace("packages/", "").replace("tools/", "")
   );
@@ -38,7 +38,7 @@ async function build(
   path: string,
   retryCount: number = 0,
   maxRetryCount: number = 3
-) {
+): Promise<$.ShellPromise> {
   try {
     return $`cd ${path} && bun run build`.quiet();
   } catch (err) {
@@ -56,7 +56,7 @@ async function buildAll(
   dirs: string[],
   mode: "series" | "parallel",
   context: string
-) {
+): Promise<void> {
   console.log(`\x1b[34mBuilding ${context}...\x1b[0m\n`);
 
   logBuild(dirs);

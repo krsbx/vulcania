@@ -11,7 +11,9 @@ import { describe, expect, test } from "bun:test";
 import {
   CircularProgress,
   formatValueLabel,
+  type HeadlessFrame,
   Meter,
+  type PaintOp,
   ProgressBar,
   renderHeadless,
   resolveMeterColor,
@@ -21,7 +23,7 @@ import { Palette } from "../src/index.ts";
 const ACCENT = parseColor(Palette.accent);
 const TRACK = parseColor(Palette.surfaceActive);
 
-const rectOps = (ops: ReturnType<typeof renderHeadless>["ops"]) =>
+const rectOps = (ops: PaintOp[]): PaintOp[] =>
   ops.filter((op) => op.op === "rect");
 
 describe("value + color helpers", () => {
@@ -254,7 +256,7 @@ describe("Meter ops", () => {
 });
 
 describe("indeterminate motion", () => {
-  const barAt = (time: number) => {
+  const barAt = (time: number): HeadlessFrame => {
     const animations = new AnimationManager();
     animations.tick(time);
     return renderHeadless(
@@ -266,7 +268,9 @@ describe("indeterminate motion", () => {
     );
   };
 
-  const segmentOf = (frame: ReturnType<typeof renderHeadless>) =>
+  const segmentOf = (
+    frame: HeadlessFrame
+  ): { x: number; w: number } | undefined =>
     frame.ops.find(
       (op) =>
         (op.op === "rect" || op.op === "rrect") && (op as { w: number }).w < 200

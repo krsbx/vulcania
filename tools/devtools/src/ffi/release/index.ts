@@ -1,6 +1,9 @@
 import type { ReleaseListResponse } from "./types.ts";
 
-export async function getReleases(owner: string, repo: string) {
+export async function getReleases(
+  owner: string,
+  repo: string
+): Promise<ReleaseListResponse> {
   // Unauthenticated API calls are limited to 60/hour per IP, which shared CI
   // runners hit quickly. Use a token when one is provided (e.g. Actions'
   // GITHUB_TOKEN); local runs without it behave as before.
