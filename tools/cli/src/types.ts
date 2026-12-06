@@ -12,11 +12,7 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
     [Platform.Linux]?: LinuxExtendMetadata | null;
     [Platform.MacOS]?: MacOSExtendMetadata | null;
   };
-  library: {
-    [Platform.Windows]?: string | null;
-    [Platform.Linux]?: string | null;
-    [Platform.MacOS]?: string | null;
-  };
+  library: string;
   architecture?: {
     [Platform.MacOS]?: Architecture | null;
   };

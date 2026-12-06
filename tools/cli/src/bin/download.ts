@@ -3,7 +3,11 @@ import {
   CommandLineChoiceParameter,
   CommandLineStringParameter,
 } from "@rushstack/ts-command-line";
-import { Architecture, Platform } from "@vulcania/build";
+import { Architecture, Platform, resolvePlatform } from "@vulcania/build";
+import { setupFfiCopy } from "@vulcania/devtools";
+import path from "node:path";
+import { loadConfig } from "../config/index.ts";
+import { resolveConfigPlatforms } from "../config/resolver.ts";
 
 export class DownloadVulcaniaAction extends CommandLineAction {
   private _out: CommandLineStringParameter;
@@ -58,6 +62,69 @@ export class DownloadVulcaniaAction extends CommandLineAction {
     const platform = this._platform.value;
     const architecture = this._architecture.value;
     const configFile = this._config.value;
-    const useConfig = !output && !platform && !architecture;
+
+    if (!output || !platform || configFile) {
+      console.log(`[Vulcania CLI] Downloading FFI using vulcania config files`);
+
+      const loaded = await loadConfig({ configFile });
+
+      if (!loaded) {
+        throw new Error(`[Vulcania CLI] Missing configs files!`);
+      }
+
+      const config = loaded.config;
+
+      const platforms = resolveConfigPlatforms(config);
+
+      if (!platforms.length) {
+        console.warn(
+          `[Vulcania CLI] Missing platform, downloading FFI based on host platform instead!`
+        );
+
+        platforms.push(resolvePlatform());
+      }
+
+      if (!config.library) {
+        throw new Error(`[Vulcania CLI] Missing library dump locations`);
+      }
+
+      if (typeof config.library !== "string") {
+        throw new Error(`[Vulcania CLI] config.library is not strings!`);
+      }
+
+      await Promise.all(
+        platforms.map((platform) => {
+          const arch =
+            platform === Platform.MacOS
+              ? (config.architecture?.macos ?? undefined)
+              : undefined;
+          const foldername = `${platform}${arch ? `-${arch}` : ""}`;
+
+          const dest = path.resolve(
+            path.dirname(loaded.path),
+            config.library,
+            foldername
+          );
+
+          return setupFfiCopy({
+            dest: dest,
+            target: {
+              architecture: arch,
+              platform: platform,
+            },
+          });
+        })
+      );
+
+      return;
+    }
+
+    await setupFfiCopy({
+      dest: output,
+      target: {
+        architecture: architecture,
+        platform: platform,
+      },
+    });
   }
 }
