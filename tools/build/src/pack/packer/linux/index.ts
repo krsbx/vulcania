@@ -1,5 +1,5 @@
 import { copyFile, rm } from "node:fs/promises";
-import path from "node:path";
+import { extname, resolve } from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
 import {
@@ -29,7 +29,7 @@ const SAFE_ID = /^[A-Za-z0-9._-]+$/;
  *   └── uninstall.sh
  */
 export async function pack(options: LinuxPackOptions): Promise<void> {
-  const iconExt = path.extname(options.icon).toLowerCase();
+  const iconExt = extname(options.icon).toLowerCase();
 
   if (!ICON_EXTENSIONS.includes(iconExt)) {
     throw new Error("Linux only supports .png or .svg icon!");
@@ -51,7 +51,7 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
     const output = resolveOutputPath(seaOptions);
     // <outputDir>/<name>-linux-<arch>/
     const packageDir = resolvePackageDir(options);
-    const binaryPath = path.resolve(packageDir, options.name);
+    const binaryPath = resolve(packageDir, options.name);
 
     // Start from a clean folder (`force`: no-op when missing)
     await rm(packageDir, { recursive: true, force: true });
@@ -60,7 +60,7 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
     // Icon, named after the app ID to match Icon= in the desktop entry
     await copyFile(
       options.icon,
-      path.resolve(packageDir, `${options.bundleId}${iconExt}`)
+      resolve(packageDir, `${options.bundleId}${iconExt}`)
     );
 
     await writeDesktop({ ...options, packageDir });

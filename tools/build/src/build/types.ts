@@ -1,13 +1,7 @@
 import { spawn } from "node:child_process";
 import { rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
-
-const require = createRequire(import.meta.url);
-
-// TS 7 native compiler (aliased as `@typescript/native` at the repo root).
-const tscPkg = require.resolve("@typescript/native/package.json");
-const tsc = resolve(dirname(tscPkg), require(tscPkg).bin.tsc);
+import { resolve } from "node:path";
+import { tscBinary as tsc } from "./typescript.ts";
 
 function run(command: string, args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {

@@ -1,5 +1,5 @@
 import { chmod, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { resolve } from "node:path";
 
 export interface WriteScriptsOptions {
   /** Directory of the packaged app, where the scripts are written */
@@ -106,7 +106,7 @@ export async function writeScripts(
   };
 
   for (const [file, content] of Object.entries(scripts)) {
-    const target = path.resolve(options.packageDir, file);
+    const target = resolve(options.packageDir, file);
 
     await writeFile(target, content);
     await chmod(target, 0o755);

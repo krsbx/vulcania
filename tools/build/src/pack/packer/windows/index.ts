@@ -1,5 +1,5 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { basename, resolve } from "node:path";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
@@ -45,7 +45,7 @@ export async function pack(options: WindowsPackOptions): Promise<void> {
 
       // <outputDir>/<name>-win-<arch>/<name>.exe
       const packageDir = resolvePackageDir(options);
-      const binaryPath = path.resolve(packageDir, path.basename(output));
+      const binaryPath = resolve(packageDir, basename(output));
 
       // Start from a clean folder (`force`: no-op when missing)
       await rm(packageDir, { recursive: true, force: true });

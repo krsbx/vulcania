@@ -1,8 +1,5 @@
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
 import { build as tsdown } from "tsdown";
-
-const require = createRequire(import.meta.url);
+import { tsNativeModuleUrl } from "./typescript.ts";
 
 /**
  * Emits declarations into `dist/types` like `./types.ts`, but bundled
@@ -32,7 +29,7 @@ export async function build(
     dts: {
       dtsOnly: true,
       tsgo: {
-        moduleUrl: pathToFileURL(require.resolve("@typescript/native")).href,
+        moduleUrl: tsNativeModuleUrl,
       },
     },
   });
