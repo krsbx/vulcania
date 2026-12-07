@@ -37,6 +37,30 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
   architecture?: {
     [Platform.MacOS]?: Architecture | null;
   };
+  /**
+   * Devtools inspect
+   *
+   * If set to `true` inspect server will run with all the default values.
+   */
+  inspect?:
+    | {
+        /**
+         * Port for running the devtools inspect server
+         * @default 6060
+         */
+        port?: number | null;
+        /**
+         * Test seam — tighten the sampler periods.
+         * @default 100
+         */
+        frameIntervalMs?: number;
+        /**
+         * Test seam.
+         * @default 250
+         */
+        treeIntervalMs?: number;
+      }
+    | boolean;
 }
 
 /** What a `vulcania.config.*` file may `export default`. */
