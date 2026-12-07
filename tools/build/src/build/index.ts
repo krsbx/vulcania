@@ -50,7 +50,9 @@ export async function build(source: string, options: BuildOptions = {}) {
 
   if (types) {
     builds.push(
-      bundleTypes ? buildBundledTypes(source) : buildTypes(source)
+      bundleTypes
+        ? buildBundledTypes(source, undefined, { hash: tsupOptions.hash })
+        : buildTypes(source)
     );
   }
 

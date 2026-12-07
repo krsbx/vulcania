@@ -1,4 +1,4 @@
-import { build as tsdown } from "tsdown";
+import { type InlineConfig, build as tsdown } from "tsdown";
 import { tsNativeModuleUrl } from "./typescript.ts";
 
 /**
@@ -15,7 +15,8 @@ import { tsNativeModuleUrl } from "./typescript.ts";
  */
 export async function build(
   source: string,
-  outDir: string = "dist/types"
+  outDir: string = "dist/types",
+  options: Pick<InlineConfig, "hash"> = {}
 ): Promise<void> {
   await tsdown({
     cwd: source,
@@ -26,6 +27,8 @@ export async function build(
     fixedExtension: false,
     deps: { neverBundle: ["bun"] },
     clean: true,
+    // Same chunk naming as the JS build, so `enums.js` pairs with `enums.d.ts`
+    hash: options.hash,
     dts: {
       dtsOnly: true,
       tsgo: {
