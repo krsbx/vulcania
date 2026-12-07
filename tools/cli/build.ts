@@ -9,4 +9,5 @@ await build(__dirname, {
   buildEsm: true,
   buildCjs: true,
   bundleTypes: true,
+  hash: false,
 });

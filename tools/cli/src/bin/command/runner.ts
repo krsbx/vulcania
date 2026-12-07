@@ -16,7 +16,8 @@ export async function runCommand(
           option.type === OptionType.Number
             ? "string"
             : (option.type ?? OptionType.String),
-        short: option.short,
+        // parseArgs rejects `short: undefined`, so only set it when given
+        ...(option.short !== undefined && { short: option.short }),
       },
     ])
   );
@@ -57,7 +58,7 @@ export async function runCommand(
       );
     }
 
-    if (option.type === OptionType.Number && value != null) {
+    if (option.type === OptionType.Number && value) {
       if (!Number.isFinite(Number(value))) {
         throw new UsageError(
           `Invalid --${name} "${value}". Expected number`,
