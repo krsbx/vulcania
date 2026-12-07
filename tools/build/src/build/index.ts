@@ -1,6 +1,7 @@
 import type { InlineConfig } from "tsdown";
 import { build as buildCjs } from "./cjs.ts";
 import { build as buildEsm } from "./esm.ts";
+import { build as buildBundledTypes } from "./types-bundled.ts";
 import { build as buildTypes } from "./types.ts";
 
 type BuildOptions = InlineConfig & {
@@ -19,6 +20,13 @@ type BuildOptions = InlineConfig & {
    * @default true
    */
   buildTypes?: boolean;
+  /**
+   * Bundle declarations instead of a plain `tsc` emit, inlining types
+   * imported from outside the package's `src` (e.g. `tools/shared/*`).
+   * Output stays in `dist/types`. Has no effect when `buildTypes` is false.
+   * @default false
+   */
+  bundleTypes?: boolean;
 };
 
 export async function build(source: string, options: BuildOptions = {}) {
@@ -26,6 +34,7 @@ export async function build(source: string, options: BuildOptions = {}) {
     buildCjs: cjs = false,
     buildEsm: esm = true,
     buildTypes: types = true,
+    bundleTypes = false,
     ...tsupOptions
   } = options;
 
@@ -40,7 +49,11 @@ export async function build(source: string, options: BuildOptions = {}) {
   }
 
   if (types) {
-    builds.push(buildTypes(source));
+    builds.push(
+      bundleTypes
+        ? buildBundledTypes(source, undefined, { hash: tsupOptions.hash })
+        : buildTypes(source)
+    );
   }
 
   await Promise.all(builds);
@@ -48,4 +61,4 @@ export async function build(source: string, options: BuildOptions = {}) {
   process.exit();
 }
 
-export { buildCjs, buildEsm, buildTypes };
+export { buildBundledTypes, buildCjs, buildEsm, buildTypes };

@@ -1,10 +1,5 @@
-import path from "node:path";
-import {
-  Library,
-  LibraryExtension,
-  LibraryPathResolution,
-  Platform,
-} from "./enums.ts";
+import { extname, resolve } from "node:path";
+import { Library, LibraryPathResolution, Platform } from "./enums.ts";
 import type { SeaOptions } from "./types.ts";
 
 export function resolvePlatform(): Platform {
@@ -33,22 +28,6 @@ export function resolveLibraryPath(platform: Platform): LibraryPathResolution {
 
     case Platform.MacOS:
       return LibraryPathResolution.MacOS;
-
-    default:
-      throw new Error(`Unsupported platform: ${platform}!`);
-  }
-}
-
-export function resolveLibraryExtension(platform: Platform): LibraryExtension {
-  switch (platform) {
-    case Platform.Windows:
-      return LibraryExtension.Windows;
-
-    case Platform.Linux:
-      return LibraryExtension.Linux;
-
-    case Platform.MacOS:
-      return LibraryExtension.MacOS;
 
     default:
       throw new Error(`Unsupported platform: ${platform}!`);
@@ -105,13 +84,13 @@ export function resolveOutputPath(options: SeaOptions): string {
   let output = options.executableName;
 
   if (options.platform === Platform.Windows) {
-    if (path.extname(output) !== ".exe") {
+    if (extname(output) !== ".exe") {
       output += ".exe";
     }
   }
 
   if (options.outputDir) {
-    output = path.resolve(options.outputDir, output);
+    output = resolve(options.outputDir, output);
   }
 
   return output;

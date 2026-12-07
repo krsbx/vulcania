@@ -1,6 +1,6 @@
 import type { ExePlatform } from "@tsdown/exe";
 import { chmod, copyFile } from "node:fs/promises";
-import path from "node:path";
+import { join } from "node:path";
 import { execFileAsync } from "../../runtime.ts";
 
 /**
@@ -21,7 +21,7 @@ export async function stripNodeBinary(
   if (platform === "win") return source;
 
   // Never strip the cached binary in place: tsdown's cache is shared
-  const copy = path.join(dir, "node");
+  const copy = join(dir, "node");
 
   await copyFile(source, copy);
   await chmod(copy, 0o755);
