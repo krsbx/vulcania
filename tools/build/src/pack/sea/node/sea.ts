@@ -1,6 +1,6 @@
 import type { ExePlatform } from "@tsdown/exe";
 import { writeFile } from "node:fs/promises";
-import path from "node:path";
+import { join } from "node:path";
 import { execFileAsync } from "../../runtime.ts";
 
 interface BuildSeaOptions {
@@ -22,7 +22,7 @@ interface BuildSeaOptions {
  * macOS output is ad-hoc signed when built on macOS.
  */
 export async function buildSea(options: BuildSeaOptions): Promise<void> {
-  const configPath = path.join(options.dir, "sea-config.json");
+  const configPath = join(options.dir, "sea-config.json");
   const config = {
     // bundle.js is already bundled, transpiled and minified (esm)
     main: options.bundlePath,

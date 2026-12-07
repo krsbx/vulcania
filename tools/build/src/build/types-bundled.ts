@@ -1,8 +1,5 @@
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
-import { build as tsdown } from "tsdown";
-
-const require = createRequire(import.meta.url);
+import { type InlineConfig, build as tsdown } from "tsdown";
+import { tsNativeModuleUrl } from "./typescript.ts";
 
 /**
  * Emits declarations into `dist/types` like `./types.ts`, but bundled
@@ -18,7 +15,8 @@ const require = createRequire(import.meta.url);
  */
 export async function build(
   source: string,
-  outDir: string = "dist/types"
+  outDir: string = "dist/types",
+  options: Pick<InlineConfig, "hash"> = {}
 ): Promise<void> {
   await tsdown({
     cwd: source,
@@ -29,10 +27,12 @@ export async function build(
     fixedExtension: false,
     deps: { neverBundle: ["bun"] },
     clean: true,
+    // Same chunk naming as the JS build, so `enums.js` pairs with `enums.d.ts`
+    hash: options.hash,
     dts: {
       dtsOnly: true,
       tsgo: {
-        moduleUrl: pathToFileURL(require.resolve("@typescript/native")).href,
+        moduleUrl: tsNativeModuleUrl,
       },
     },
   });

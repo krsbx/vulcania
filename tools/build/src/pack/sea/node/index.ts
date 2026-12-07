@@ -1,7 +1,7 @@
 import { resolveNodeBinary } from "@tsdown/exe";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import path from "node:path";
+import { join } from "node:path";
 import { resolveOutputPath } from "../../resolver.ts";
 import type { SeaOptions } from "../../types.ts";
 import { resolveArch, resolveNodeSeaPlatform } from "../resolver.ts";
@@ -18,7 +18,7 @@ import { stripNodeBinary } from "./strip.ts";
  */
 export async function sea(options: SeaOptions): Promise<void> {
   const platform = resolveNodeSeaPlatform(options.platform);
-  const tmp = await mkdtemp(path.join(tmpdir(), "vulcania-sea-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vulcania-sea-"));
 
   try {
     const restorePath = preferWindowsTar();

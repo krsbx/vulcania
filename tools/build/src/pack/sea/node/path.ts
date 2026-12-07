@@ -1,4 +1,4 @@
-import path from "node:path";
+import { delimiter, join } from "node:path";
 
 /**
  * On a Windows host @tsdown/exe extracts Node's .zip with `tar`, expecting
@@ -10,12 +10,12 @@ export function preferWindowsTar(): () => void {
   if (process.platform !== "win32") return () => {};
 
   const original = process.env.PATH;
-  const system32 = path.join(
+  const system32 = join(
     process.env.SystemRoot ?? "C:\\Windows",
     "System32"
   );
 
-  process.env.PATH = `${system32}${path.delimiter}${original ?? ""}`;
+  process.env.PATH = `${system32}${delimiter}${original ?? ""}`;
 
   return () => {
     if (original === undefined) delete process.env.PATH;

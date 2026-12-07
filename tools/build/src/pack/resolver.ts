@@ -1,4 +1,4 @@
-import path from "node:path";
+import { extname, resolve } from "node:path";
 import { Library, LibraryPathResolution, Platform } from "./enums.ts";
 import type { SeaOptions } from "./types.ts";
 
@@ -84,13 +84,13 @@ export function resolveOutputPath(options: SeaOptions): string {
   let output = options.executableName;
 
   if (options.platform === Platform.Windows) {
-    if (path.extname(output) !== ".exe") {
+    if (extname(output) !== ".exe") {
       output += ".exe";
     }
   }
 
   if (options.outputDir) {
-    output = path.resolve(options.outputDir, output);
+    output = resolve(options.outputDir, output);
   }
 
   return output;

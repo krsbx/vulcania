@@ -1,14 +1,11 @@
-import { createRequire } from "node:module";
-import { lazyload, runtime } from "../runtime.ts";
+import { runtime } from "../runtime.ts";
+import type { SeaOptions } from "../types.ts";
 
-type Backend = Awaited<typeof import("./node/index.ts")>;
+export async function sea(options: SeaOptions): Promise<void> {
+  const backend =
+    runtime === "bun"
+      ? await import("./bun.ts")
+      : await import("./node/index.ts");
 
-const backend = lazyload<Backend>(() => {
-  const esmRequire = createRequire(import.meta.url);
-
-  return runtime === "bun"
-    ? esmRequire("./bun.ts")
-    : esmRequire("./node/index.ts");
-});
-
-export const sea = backend.sea;
+  return backend.sea(options);
+}

@@ -1,5 +1,5 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
-import path from "node:path";
+import { basename, extname, resolve } from "node:path";
 import { Platform } from "../../enums.ts";
 import { resolveOutputPath } from "../../resolver.ts";
 import { execFileAsync } from "../../runtime.ts";
@@ -19,13 +19,13 @@ export async function pack(options: MacPackOptions): Promise<void> {
     // <outputDir>/<name>-darwin-<arch>/<displayName>.app — the folder keeps
     // builds apart, the .app keeps the name users see in Finder
     const packageDir = resolvePackageDir(options);
-    const appDir = path.resolve(packageDir, `${options.displayName}.app`);
-    const execPath = path.resolve(appDir, "Contents/MacOS");
-    const resourcesPath = path.resolve(appDir, "Contents/Resources");
+    const appDir = resolve(packageDir, `${options.displayName}.app`);
+    const execPath = resolve(appDir, "Contents/MacOS");
+    const resourcesPath = resolve(appDir, "Contents/Resources");
     // Must match CFBundleExecutable in Info.plist
-    const binaryPath = path.resolve(execPath, options.name);
+    const binaryPath = resolve(execPath, options.name);
 
-    if (path.extname(options.icon).toLowerCase() !== ".icns") {
+    if (extname(options.icon).toLowerCase() !== ".icns") {
       throw new Error("MacOS only supports .icns icon!");
     }
 
@@ -39,7 +39,7 @@ export async function pack(options: MacPackOptions): Promise<void> {
     // Icon, named to match CFBundleIconFile in Info.plist
     await copyFile(
       options.icon,
-      path.resolve(resourcesPath, path.basename(options.icon))
+      resolve(resourcesPath, basename(options.icon))
     );
 
     // Write metadata
