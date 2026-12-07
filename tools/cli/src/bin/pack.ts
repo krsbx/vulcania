@@ -1,7 +1,3 @@
-import {
-  CommandLineAction,
-  CommandLineStringParameter,
-} from "@rushstack/ts-command-line";
 import { pack } from "@vulcania/build";
 import type { AppMetadata } from "@vulcania/build/pack";
 import { dirname, resolve } from "node:path";
@@ -11,42 +7,22 @@ import {
   resolveConfigPlatforms,
 } from "../config/resolver.ts";
 import { assertRequiredConfig } from "./asserts.ts";
+import { configOption, defineCommand } from "./command/index.ts";
 import { resolveFolderName } from "./resolver.ts";
 
-export class PackVulcaniaAction extends CommandLineAction {
-  private _out: CommandLineStringParameter;
-  private _config: CommandLineStringParameter;
-
-  public constructor() {
-    super({
-      actionName: "pack",
-      summary: "Build Vulcania package to be shipped",
-      documentation: "Run with `vulcania pack` ",
-    });
-
-    this._out = this.defineStringParameter({
-      parameterLongName: "--out",
-      parameterShortName: "-o",
-      argumentName: "PATH",
+export const packCommand = defineCommand({
+  name: "pack",
+  summary: "Pack the app in the config into a package per platform",
+  options: {
+    out: {
+      short: "o",
+      argument: "PATH",
       description:
         "Directory to write the packages to (default: config.output, or dist next to the config)",
-      required: false,
-    });
-
-    this._config = this.defineStringParameter({
-      parameterLongName: "--config",
-      parameterShortName: "-c",
-      argumentName: "PATH",
-      description:
-        "Path to a vulcania config file (default: the nearest vulcania.config.*, searching up to the package root)",
-      required: false,
-    });
-  }
-
-  protected override async onExecuteAsync(): Promise<void> {
-    const output = this._out.value;
-    const configFile = this._config.value;
-
+    },
+    config: configOption,
+  },
+  async run({ out: output, config: configFile }): Promise<void> {
     const loaded = await loadConfig({ configFile });
 
     if (!loaded) {
@@ -112,5 +88,5 @@ export class PackVulcaniaAction extends CommandLineAction {
         libraryDir,
       });
     }
-  }
-}
+  },
+});

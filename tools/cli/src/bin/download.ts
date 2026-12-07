@@ -1,8 +1,3 @@
-import {
-  CommandLineAction,
-  CommandLineChoiceParameter,
-  CommandLineStringParameter,
-} from "@rushstack/ts-command-line";
 import { Architecture, Platform } from "@vulcania/build";
 import { setupFfiCopy } from "@vulcania/devtools";
 import { dirname, resolve } from "node:path";
@@ -12,65 +7,39 @@ import {
   resolveConfigPlatforms,
 } from "../config/resolver.ts";
 import { assertConfigLibrary } from "./asserts.ts";
+import { configOption, defineCommand } from "./command/index.ts";
 import { resolveFolderName } from "./resolver.ts";
 
-export class DownloadVulcaniaAction extends CommandLineAction {
-  private _out: CommandLineStringParameter;
-  private _platform: CommandLineChoiceParameter<Platform>;
-  private _architecture: CommandLineChoiceParameter<Architecture>;
-  private _config: CommandLineStringParameter;
-
-  public constructor() {
-    super({
-      actionName: "download",
-      summary: "Download Vulcania pre-built FFI library",
-      documentation:
-        "Run with `vulcania download --out PATH --platform PLATFORM --architecture ARCHITECTURE` ",
-    });
-
-    this._out = this.defineStringParameter({
-      parameterLongName: "--out",
-      parameterShortName: "-o",
-      argumentName: "PATH",
+export const downloadCommand = defineCommand({
+  name: "download",
+  summary: "Download Vulcania pre-built FFI library",
+  options: {
+    out: {
+      short: "o",
+      argument: "PATH",
       description:
         "Directory to store the pre-built FFI. With a config, replaces config.library (one PLATFORM-ARCH folder per platform)",
-      required: false,
-    });
-
-    this._platform = this.defineChoiceParameter({
-      parameterLongName: "--platform",
-      parameterShortName: "-p",
-      alternatives: [Platform.Windows, Platform.Linux, Platform.MacOS],
+    },
+    platform: {
+      short: "p",
+      choices: [Platform.Windows, Platform.Linux, Platform.MacOS],
       description:
         "Platform to download for. With a config, downloads only this platform",
-      required: false,
-    });
-
-    this._architecture = this.defineChoiceParameter({
-      parameterLongName: "--architecture",
-      parameterShortName: "-a",
+    },
+    architecture: {
+      short: "a",
+      choices: [Architecture.ARM64, Architecture.X64],
       description:
         "Architecture to download for. Defaults to the config's, or the host's",
-      alternatives: [Architecture.ARM64, Architecture.X64],
-      required: false,
-    });
-
-    this._config = this.defineStringParameter({
-      parameterLongName: "--config",
-      parameterShortName: "-c",
-      argumentName: "PATH",
-      description:
-        "Path to a vulcania config file (default: the nearest vulcania.config.*, searching up to the package root)",
-      required: false,
-    });
-  }
-
-  protected override async onExecuteAsync(): Promise<void> {
-    const output = this._out.value;
-    const platform = this._platform.value;
-    const architecture = this._architecture.value;
-    const configFile = this._config.value;
-
+    },
+    config: configOption,
+  },
+  async run({
+    out: output,
+    platform,
+    architecture,
+    config: configFile,
+  }): Promise<void> {
     // Everything given on the command line: no config needed
     if (output && platform && !configFile) {
       await setupFfiCopy({
@@ -117,5 +86,5 @@ export class DownloadVulcaniaAction extends CommandLineAction {
         });
       })
     );
-  }
-}
+  },
+});

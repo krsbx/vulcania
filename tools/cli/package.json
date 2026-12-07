@@ -4,6 +4,9 @@
   "type": "module",
   "license": "MIT",
   "description": "Spin up dev server and ship vulcania project easily",
+  "bin": {
+    "vulcania": "./dist/esm/bin/index.js"
+  },
   "author": "Muhammad Firdaus Sati",
   "repository": {
     "type": "git",
@@ -24,7 +27,6 @@
     }
   },
   "devDependencies": {
-    "@rushstack/ts-command-line": "^5.3.19",
     "@types/bun": "latest",
     "@types/node": "^26.6.6"
   },
