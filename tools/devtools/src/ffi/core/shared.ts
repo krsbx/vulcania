@@ -1,8 +1,8 @@
 import { Architecture, type Library, Platform } from "../../shared/enums.ts";
 import {
-  resolveArchitecture,
-  resolveAssetExtension,
-  resolvePlatform,
+  getAssetExtension,
+  getHostArchitecture,
+  getHostPlatform,
 } from "../../shared/utils.ts";
 import type { ReleaseListResponse } from "../release/types.ts";
 
@@ -37,7 +37,7 @@ export function resolveAssetSuffixes(
   platform: Platform,
   architecture: Architecture
 ): string[] {
-  const extension = resolveAssetExtension(platform);
+  const extension = getAssetExtension(platform);
   const suffixes = [`_${platform}-${architecture}${extension}`];
 
   if (platform === Platform.MacOS || architecture === Architecture.X64) {
@@ -54,19 +54,15 @@ export function getLibraryAssetLink(
 ): LibraryAsset {
   // Tags look like `SDL3_ttf-3.2.2`; the trailing `-` keeps `SDL3` from
   // matching `SDL3_image-*` / `SDL3_ttf-*` releases
-  const release = releases.find((release) =>
-    release.tag_name.startsWith(`${library}-`)
+  const release = releases.find((item) =>
+    item.tag_name.startsWith(`${library}-`)
   );
-  const platform = target.platform ?? resolvePlatform();
-  const architecture = target.architecture ?? resolveArchitecture();
+  const platform = target.platform ?? getHostPlatform();
+  const architecture = target.architecture ?? getHostArchitecture();
 
-  const result = {
-    found: false,
-    timestamp: null,
-    url: null,
-  } as LibraryAsset;
-
-  if (!release) return result;
+  if (!release) {
+    return { found: false, timestamp: null, url: null };
+  }
 
   // Exact names, so `SDL_shadercross_macos_cli.tar.gz` is never picked
   let url: string | undefined;
@@ -79,11 +75,13 @@ export function getLibraryAssetLink(
     if (url) break;
   }
 
-  if (!url) return result;
+  if (!url) {
+    return { found: false, timestamp: null, url: null };
+  }
 
-  result.found = true;
-  result.timestamp = release.published_at;
-  result.url = url;
-
-  return result;
+  return {
+    found: true,
+    timestamp: release.published_at,
+    url,
+  };
 }

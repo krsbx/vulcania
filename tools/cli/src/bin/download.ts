@@ -8,7 +8,7 @@ import {
 } from "../config/resolver.ts";
 import { assertConfigLibrary } from "./asserts.ts";
 import { configOption, defineCommand } from "./command/index.ts";
-import { resolveFolderName } from "./resolver.ts";
+import { formatTargetDirName } from "./resolver.ts";
 
 export const downloadCommand = defineCommand({
   name: "download",
@@ -26,7 +26,7 @@ export const downloadCommand = defineCommand({
       description:
         "Platform to download for. With a config, downloads only this platform",
     },
-    architecture: {
+    arch: {
       short: "a",
       choices: [Architecture.ARM64, Architecture.X64],
       description:
@@ -35,22 +35,22 @@ export const downloadCommand = defineCommand({
     config: configOption,
   },
   async run({
-    out: output,
-    platform,
-    architecture,
-    config: configFile,
+    out: outFlag,
+    platform: platformFlag,
+    arch: archFlag,
+    config: configFlag,
   }): Promise<void> {
     // Everything given on the command line: no config needed
-    if (output && platform && !configFile) {
+    if (outFlag && platformFlag && !configFlag) {
       await setupFfiCopy({
-        dest: output,
-        target: { architecture, platform },
+        dest: outFlag,
+        target: { architecture: archFlag, platform: platformFlag },
       });
 
       return;
     }
 
-    const loaded = await loadConfig({ configFile });
+    const loaded = await loadConfig({ configFile: configFlag });
 
     if (!loaded) {
       throw new Error(
@@ -58,31 +58,35 @@ export const downloadCommand = defineCommand({
       );
     }
 
-    const { config, path } = loaded;
+    const { config, path: configPath } = loaded;
 
-    console.log(`[Vulcania CLI] Downloading FFI using ${path}`);
+    console.log(`[Vulcania CLI] Downloading FFI using ${configPath}`);
 
     // Flags take precedence over the config
-    let root: string;
+    let libraryRoot: string;
 
-    if (output) {
-      root = resolve(output);
+    if (outFlag) {
+      libraryRoot = resolve(outFlag);
     } else {
       assertConfigLibrary(config);
-      root = resolve(dirname(path), config.library);
+      libraryRoot = resolve(dirname(configPath), config.library);
     }
 
-    const platforms = platform
-      ? [platform]
+    const platforms = platformFlag
+      ? [platformFlag]
       : resolveConfigPlatforms(config, true);
 
     await Promise.all(
-      platforms.map((target) => {
-        const arch = architecture ?? resolveConfigArchitecture(target, config);
+      platforms.map((targetPlatform) => {
+        const targetArch =
+          archFlag ?? resolveConfigArchitecture(targetPlatform, config);
 
         return setupFfiCopy({
-          dest: resolve(root, resolveFolderName(target, arch)),
-          target: { architecture: arch, platform: target },
+          dest: resolve(
+            libraryRoot,
+            formatTargetDirName(targetPlatform, targetArch)
+          ),
+          target: { architecture: targetArch, platform: targetPlatform },
         });
       })
     );

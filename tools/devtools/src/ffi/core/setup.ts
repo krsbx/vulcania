@@ -1,7 +1,7 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Library } from "../../shared/enums.ts";
-import { resolveAssetExtension, resolvePlatform } from "../../shared/utils.ts";
+import { getAssetExtension, getHostPlatform } from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
@@ -60,10 +60,10 @@ export async function setupFfiCopy(
 
   await mkdir(dest, { recursive: true });
 
-  const files = await readdir(dest);
+  const existingFiles = await readdir(dest);
 
   const missing = Object.values(Library).filter((library) => {
-    if (!isInstalled(FILE_STEM[library] ?? library, files)) return true;
+    if (!isInstalled(FILE_STEM[library] ?? library, existingFiles)) return true;
 
     console.log(`${library} already exists in ${dest}, skipping`);
     return false;
@@ -81,8 +81,8 @@ export async function setupFfiCopy(
     ])
   );
 
-  const platform = target.platform ?? resolvePlatform();
-  const extension = resolveAssetExtension(platform);
+  const platform = target.platform ?? getHostPlatform();
+  const extension = getAssetExtension(platform);
 
   await Promise.all(
     missing.map(async (library) => {
@@ -104,12 +104,12 @@ export async function setupFfiCopy(
       }
 
       // Don't report success unless the library actually landed in `dest`
-      const files = await readdir(dest);
+      const unpackedFiles = await readdir(dest);
       const stem = FILE_STEM[library] ?? library;
 
-      if (!isInstalled(stem, files)) {
+      if (!isInstalled(stem, unpackedFiles)) {
         throw new Error(
-          `${library}: unpacked ${asset.url} but no ${stem} library is in ${dest} (found: ${files.join(", ") || "nothing"})`
+          `${library}: unpacked ${asset.url} but no ${stem} library is in ${dest} (found: ${unpackedFiles.join(", ") || "nothing"})`
         );
       }
     })

@@ -35,7 +35,7 @@ export { unpack } from "./ffi/unpack.ts";
 // keeps its own under tools/build/src/pack.
 export { Architecture, Library, Platform } from "./shared/enums.ts";
 export {
-  resolveArchitecture,
-  resolveAssetExtension,
-  resolvePlatform,
+  getAssetExtension,
+  getHostArchitecture,
+  getHostPlatform,
 } from "./shared/utils.ts";

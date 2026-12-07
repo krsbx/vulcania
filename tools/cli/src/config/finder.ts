@@ -51,7 +51,7 @@ export interface FindConfigOptions {
   configFiles?: readonly string[];
 }
 
-export async function getConfigPath(
+export async function findConfigPath(
   cwd: string = process.cwd(),
   options: FindConfigOptions = {}
 ): Promise<string | null> {
@@ -95,5 +95,5 @@ export async function resolveConfigPath(
     return explicitPath;
   }
 
-  return getConfigPath(cwd, options);
+  return findConfigPath(cwd, options);
 }
