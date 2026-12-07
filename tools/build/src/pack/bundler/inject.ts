@@ -6,9 +6,9 @@ import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { Library } from "../enums.ts";
 import {
+  getHostPlatform,
   resolveLibraryFileName,
-  resolveLibraryPath,
-  resolvePlatform,
+  resolveRelativeLibraryDir,
 } from "../resolver.ts";
 
 const LIBRARY_ENV: Record<Library, string> = {
@@ -19,12 +19,12 @@ const LIBRARY_ENV: Record<Library, string> = {
   [Library.SDL3Shadercross]: "VULCANIA_SDL3_SHADERCROSS_PATH",
 };
 
-const platform = resolvePlatform();
+const platform = getHostPlatform();
 
 function resolveLoadPath(library: Library): string {
   return resolve(
     realpathSync(process.execPath),
-    resolveLibraryPath(platform),
+    resolveRelativeLibraryDir(platform),
     resolveLibraryFileName(library, platform)
   );
 }

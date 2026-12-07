@@ -1,4 +1,4 @@
-import { resolveOutputPath } from "../resolver.ts";
+import { resolveSeaOutputPath } from "../resolver.ts";
 import type { SeaOptions, WindowsSeaMetadata } from "../types.ts";
 import { resolveBunSeaTarget } from "./resolver.ts";
 
@@ -55,7 +55,7 @@ export async function sea(options: SeaOptions): Promise<void> {
 
   const compile: CompileOptions = {
     target,
-    outfile: resolveOutputPath(options),
+    outfile: resolveSeaOutputPath(options),
     trim: true,
     ...(options.windows && { windows: resolveBunWindows(options.windows) }),
   };

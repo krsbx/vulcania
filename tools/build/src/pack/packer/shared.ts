@@ -11,18 +11,22 @@ import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
 import { bundle } from "../bundler/index.ts";
 import { detectLibraries } from "../bundler/libraries.ts";
 import { Library, type Platform } from "../enums.ts";
-import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
+import {
+  resolveLibraryFileName,
+  resolveRelativeLibraryDir,
+  resolveTargetArchitecture,
+} from "../resolver.ts";
 import { sea } from "../sea/index.ts";
-import { resolveArch, resolveNodeSeaPlatform } from "../sea/resolver.ts";
+import { resolveNodeSeaPlatform } from "../sea/resolver.ts";
 import type { SeaOptions } from "../types.ts";
 import type { PackOptions } from "./types.ts";
 
-type PackFactoriesOptions = PackOptions & {
+type PlatformPackOptions = PackOptions & {
   platform: Platform;
 };
 
-export async function packFactories(
-  options: PackFactoriesOptions,
+export async function runPackPipeline(
+  options: PlatformPackOptions,
   fn: (
     options: SeaOptions,
     /** Libraries the app needs: `options.libraries`, or detected */
@@ -87,9 +91,9 @@ function resolveLibraries(options: PackOptions, code: string): Library[] {
  * nodejs.org naming (darwin / linux / win). Everything a packer writes goes
  * inside it, so wiping it never touches other files in `outputDir`.
  */
-export function resolvePackageDir(options: PackFactoriesOptions): string {
+export function resolvePackageDir(options: PlatformPackOptions): string {
   const platform = resolveNodeSeaPlatform(options.platform);
-  const arch = resolveArch(options.platform, options.architecture);
+  const arch = resolveTargetArchitecture(options.platform, options.architecture);
 
   return resolve(options.outputDir, `${options.name}-${platform}-${arch}`);
 }
@@ -114,14 +118,14 @@ interface CopyLibrariesOptions {
   /** Platform to know the ffi file names and library location */
   platform: Platform;
   /**
-   * Path of the packed binary itself — `LibraryPathResolution` is resolved
+   * Path of the packed binary itself — `LibraryRelativeDir` is resolved
    * from it, the same way bundler/inject.ts resolves from `process.execPath`:
    * - Windows: `<dir>/<name>.exe` (→ `<dir>/lib`)
    * - Linux: `<dir>/<name>` (→ `<dir>/lib`)
    * - macOS: `<App>.app/Contents/MacOS/<name>`
    *   (→ `<App>.app/Contents/Resources/lib`)
    */
-  outputDir: string;
+  binaryPath: string;
   /** Libraries to copy; anything else in `libraryDir` is left out */
   libraries: Library[];
 }
@@ -137,21 +141,21 @@ export async function copyLibraries(
   options: CopyLibrariesOptions
 ): Promise<void> {
   const libraryDir = resolve(options.libraryDir);
-  const outputDir = resolve(
-    options.outputDir,
-    resolveLibraryPath(options.platform)
+  const libOutputDir = resolve(
+    options.binaryPath,
+    resolveRelativeLibraryDir(options.platform)
   );
 
   // The destination is wiped before copying. Refuse when that would delete the source libraries or the build output itself.
-  if (isWithin(outputDir, libraryDir)) {
+  if (isWithin(libOutputDir, libraryDir)) {
     throw new Error(
-      `Library output (${outputDir}) would overwrite the library source (${libraryDir}).`
+      `Library output (${libOutputDir}) would overwrite the library source (${libraryDir}).`
     );
   }
 
-  if (isWithin(outputDir, resolve(options.outputDir))) {
+  if (isWithin(libOutputDir, resolve(options.binaryPath))) {
     throw new Error(
-      `Library output (${outputDir}) resolves to a parent of ${options.outputDir}; refusing to delete it.`
+      `Library output (${libOutputDir}) resolves to a parent of ${options.binaryPath}; refusing to delete it.`
     );
   }
 
@@ -163,11 +167,11 @@ export async function copyLibraries(
   );
 
   // `force` makes this a no-op when the folder doesn't exist
-  await rm(outputDir, { recursive: true, force: true });
+  await rm(libOutputDir, { recursive: true, force: true });
 
-  await mkdir(outputDir, { recursive: true });
+  await mkdir(libOutputDir, { recursive: true });
 
-  const missings: string[] = [];
+  const missingLibraries: string[] = [];
 
   await Promise.all(
     libraries.map(async (lib) => {
@@ -176,17 +180,17 @@ export async function copyLibraries(
       const libPath = resolve(libraryDir, lib);
 
       if (!existsSync(libPath)) {
-        missings.push(lib);
+        missingLibraries.push(lib);
         return;
       }
 
-      await copyFile(libPath, resolve(outputDir, lib));
+      await copyFile(libPath, resolve(libOutputDir, lib));
     })
   );
 
-  if (missings.length > 0) {
+  if (missingLibraries.length > 0) {
     console.warn(
-      `[WARNING] Missing: ${missings.join(", ")}. Application might not run as expected.`
+      `[WARNING] Missing: ${missingLibraries.join(", ")}. Application might not run as expected.`
     );
   }
 
@@ -194,7 +198,7 @@ export async function copyLibraries(
     libraryDir,
     // Next to the lib folder: Contents/Resources on macOS, the package
     // folder on Linux / Windows
-    dirname(outputDir),
+    dirname(libOutputDir),
     options.libraries.filter((lib) => lib !== Library.SDL3Shadercross)
   );
 }
@@ -211,22 +215,22 @@ async function writeThirdPartyLicenses(
   libraries: Library[]
 ): Promise<void> {
   const sections: string[] = [];
-  const missings: string[] = [];
+  const missingLicenses: string[] = [];
 
   for (const lib of libraries) {
     const file = resolve(libraryDir, `${lib}-THIRD-PARTY-LICENSES.md`);
 
     if (!existsSync(file)) {
-      missings.push(basename(file));
+      missingLicenses.push(basename(file));
       continue;
     }
 
     sections.push((await readFile(file, "utf8")).trim());
   }
 
-  if (missings.length > 0) {
+  if (missingLicenses.length > 0) {
     console.warn(
-      `[WARNING] No licence file for: ${missings.join(", ")}. Re-download the ` +
+      `[WARNING] No licence file for: ${missingLicenses.join(", ")}. Re-download the ` +
         "libraries from a release that includes them, or add the notices yourself."
     );
   }
