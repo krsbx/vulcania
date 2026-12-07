@@ -5,7 +5,9 @@ Status: **landed** (phase 6 Distribution). Package: `tools/build`
 (Node SEA), `resedit` (Windows icon/version patching). This doc covers the
 pack side — `pack()` turns a vulcania app into a double-clickable binary per
 platform. The same package's `build()` compiles every publishable package
-(see `build/`); users compile nothing.
+(see `build/`); users compile nothing. The user-facing CLI
+(`vulcania pack` reading `vulcania.config.{ts,js}`) lands in the future
+`@vulcania/cli` package — `pack(options)` stays the API it wraps.
 
 ## The pipeline
 
