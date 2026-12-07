@@ -1,9 +1,9 @@
 import {
-  AudioFormat,
   DEFAULT_CHANNELS,
   DEFAULT_FORMAT,
   DEFAULT_SAMPLE_RATE,
-} from "./constant.ts";
+} from "./constants.ts";
+import { AudioFormat } from "./enums.ts";
 
 export interface GenerateToneOptions {
   /** Tone frequency in Hz. */

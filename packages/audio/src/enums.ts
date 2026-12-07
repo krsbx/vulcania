@@ -19,17 +19,6 @@ export const AudioFormat = {
 
 export type AudioFormat = (typeof AudioFormat)[keyof typeof AudioFormat];
 
-export const DEFAULT_SAMPLE_RATE = 48000;
-export const DEFAULT_CHANNELS = 2;
-export const DEFAULT_FORMAT: AudioFormat = AudioFormat.F32;
-
-/**
- * SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK (SDL_audio.h:385) — a #define, not a
- * scanned constant, so `SdlDefines` doesn't carry it and it lives here
- * verbatim.
- */
-export const DEFAULT_PLAYBACK_DEVICE = 0xffffffff;
-
 /** Walk phases of the RIFF chunk reader (see wav.ts's WavChunkReader). */
 export const WavPhase = {
   /** The 12-byte RIFF/WAVE file header. */

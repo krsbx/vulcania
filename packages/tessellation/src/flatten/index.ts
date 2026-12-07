@@ -1,5 +1,5 @@
 import type { Coordinate2D } from "@vulcania/layout";
-import { DEFAULT_TOLERANCE } from "./constant.ts";
+import { DEFAULT_TOLERANCE } from "./constants.ts";
 import {
   flattenCubicRecursive,
   flattenQuadraticRecursive,
