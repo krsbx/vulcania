@@ -52,12 +52,17 @@ tools/build/   @vulcania/build        Builds every publishable package and
                                      packs user apps: tsdown bundler +
                                      Bun compile / Node SEA backends,
                                      per-platform packers (see PACKING.md).
+tools/cli/     @vulcania/cli         CLI (`vulcania`) wrapping @vulcania/build
+                                     and @vulcania/devtools: config loader,
+                                     `download` and `pack` commands.
 tools/devtools/ @vulcania/devtools   Developer tooling: the FFI dylib setup
-                                     helpers (setupFfiCopy — its src/ffi
-                                     dlopens SDL on purpose) and the live
+                                     helpers (setupFfiCopy) and the live
                                      inspector (node:http + SSE over the
                                      App.onFrameEnd / AppWindow.paintOverlay
                                      seams — dual-runtime, no Bun.serve).
+tools/shared/                        Shared constants and host helpers
+                                     (`enums.ts`, `host.ts`), inlined into
+                                     `build` and `devtools` at build time.
 docs/                                These documents.
 ```
 
@@ -88,6 +93,7 @@ Concretely:
 | `platform` (planned) | `bindings`                                                                    | `gpu`, `layout`, and the toolkit layers              |
 | `devtools`           | any package (it's tooling)                                                    | — but is optional at runtime                         |
 | `tools/build`        | any package (build-time tooling)                                              | — nothing ships it at runtime                        |
+| `tools/cli`          | `@vulcania/build`, `@vulcania/devtools`                                       | — CLI wrapper, never imported by toolkit packages    |
 
 Dependencies point strictly downward (`widgets → paint → core → layout`);
 no cycles. Per-widget painters live **with their widgets**
