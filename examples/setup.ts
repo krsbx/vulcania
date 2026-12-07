@@ -1,10 +1,10 @@
 import {
+  getHostPlatform,
   Library,
   resolveLibraryFileName,
-  resolvePlatform,
 } from "@vulcania/build";
 
-const platform = resolvePlatform();
+const platform = getHostPlatform();
 
 process.env.VULCANIA_SDL3_IMAGE_PATH = resolveLibraryFileName(
   Library.SDL3Image,
