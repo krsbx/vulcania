@@ -23,6 +23,10 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
    */
   library: string;
   /**
+   * Entrypoint of the vulcania app
+   */
+  entry: string;
+  /**
    * Destinations folder to store the packing output
    * @default "dist"
    */

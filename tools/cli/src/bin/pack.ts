@@ -1,14 +1,20 @@
 import {
   CommandLineAction,
-  CommandLineChoiceParameter,
   CommandLineStringParameter,
 } from "@rushstack/ts-command-line";
-import { Architecture, Platform } from "@vulcania/build";
+import { pack } from "@vulcania/build";
+import type { AppMetadata } from "@vulcania/build/pack";
+import { dirname, resolve } from "node:path";
+import { loadConfig } from "../config/index.ts";
+import {
+  resolveConfigArchitecture,
+  resolveConfigPlatforms,
+} from "../config/resolver.ts";
+import { assertRequiredConfig } from "./asserts.ts";
+import { resolveFolderName } from "./resolver.ts";
 
 export class PackVulcaniaAction extends CommandLineAction {
   private _out: CommandLineStringParameter;
-  private _platform: CommandLineChoiceParameter<Platform>;
-  private _architecture: CommandLineChoiceParameter<Architecture>;
   private _config: CommandLineStringParameter;
 
   public constructor() {
@@ -22,23 +28,8 @@ export class PackVulcaniaAction extends CommandLineAction {
       parameterLongName: "--out",
       parameterShortName: "-o",
       argumentName: "PATH",
-      description: "Path to store the pre-built FFI",
-      required: false,
-    });
-
-    this._platform = this.defineChoiceParameter({
-      parameterLongName: "--platform",
-      parameterShortName: "-p",
-      alternatives: [Platform.Windows, Platform.Linux, Platform.MacOS],
-      description: "",
-      required: false,
-    });
-
-    this._architecture = this.defineChoiceParameter({
-      parameterLongName: "--architecture",
-      parameterShortName: "-a",
-      description: "",
-      alternatives: [Architecture.ARM64, Architecture.X64],
+      description:
+        "Directory to write the packages to (default: config.output, or dist next to the config)",
       required: false,
     });
 
@@ -47,16 +38,79 @@ export class PackVulcaniaAction extends CommandLineAction {
       parameterShortName: "-c",
       argumentName: "PATH",
       description:
-        "Path to a vulcania config file (default: vulcania.config.{ts,js} in the current directory)",
+        "Path to a vulcania config file (default: the nearest vulcania.config.*, searching up to the package root)",
       required: false,
     });
   }
 
   protected override async onExecuteAsync(): Promise<void> {
     const output = this._out.value;
-    const platform = this._platform.value;
-    const architecture = this._architecture.value;
     const configFile = this._config.value;
-    const useConfig = !output && !platform && !architecture;
+
+    const loaded = await loadConfig({ configFile });
+
+    if (!loaded) {
+      throw new Error(`[Vulcania CLI] Missing configs files!`);
+    }
+
+    const { config, path } = loaded;
+
+    assertRequiredConfig(config);
+
+    const platforms = resolveConfigPlatforms(config, true);
+
+    // Paths in the config (entry, output, library, icons) are relative to the
+    // config file, not to wherever the command runs: the finder may have
+    // walked up to the package root. `--out` is a CLI flag, so it stays
+    // relative to the working directory.
+    const configDir = dirname(path);
+    const entryPoint = resolve(configDir, config.entry);
+
+    if (output && config.output) {
+      console.warn(
+        `[Vulcania CLI] --out given, ignoring config.output (${config.output})`
+      );
+    }
+
+    const outputDir = output
+      ? resolve(output)
+      : resolve(configDir, config.output ?? "dist");
+
+    console.log(`[Vulcania CLI] Packing ${path} into ${outputDir}`);
+
+    const appMetadata: AppMetadata = {
+      name: config.name,
+      displayName: config.displayName,
+      author: config.author,
+      description: config.description,
+      version: config.version,
+      bundleId: config.bundleId,
+    };
+
+    // One at a time: every pack() writes <outputDir>/bundle.js and the SEA
+    // binary <outputDir>/<name> before moving it, so parallel runs would
+    // delete or overwrite each other's files.
+    for (const platform of platforms) {
+      const architecture = resolveConfigArchitecture(platform, config);
+      const libraryDir = resolve(
+        configDir,
+        config.library,
+        resolveFolderName(platform, architecture)
+      );
+
+      // Non-null: resolveConfigPlatforms only returns configured platforms
+      const platformMetadata = config.platform[platform]!;
+
+      await pack({
+        ...appMetadata,
+        ...platformMetadata,
+        icon: resolve(configDir, platformMetadata.icon),
+        platform,
+        architecture,
+        entryPoint,
+        outputDir,
+        libraryDir,
+      });
+    }
   }
 }
