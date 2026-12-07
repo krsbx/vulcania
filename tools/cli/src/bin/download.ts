@@ -3,11 +3,16 @@ import {
   CommandLineChoiceParameter,
   CommandLineStringParameter,
 } from "@rushstack/ts-command-line";
-import { Architecture, Platform, resolvePlatform } from "@vulcania/build";
+import { Architecture, Platform } from "@vulcania/build";
 import { setupFfiCopy } from "@vulcania/devtools";
-import path from "node:path";
+import { dirname, resolve } from "node:path";
 import { loadConfig } from "../config/index.ts";
-import { resolveConfigPlatforms } from "../config/resolver.ts";
+import {
+  resolveConfigArchitecture,
+  resolveConfigPlatforms,
+} from "../config/resolver.ts";
+import { assertConfigLibrary } from "./asserts.ts";
+import { resolveFolderName } from "./resolver.ts";
 
 export class DownloadVulcaniaAction extends CommandLineAction {
   private _out: CommandLineStringParameter;
@@ -27,7 +32,8 @@ export class DownloadVulcaniaAction extends CommandLineAction {
       parameterLongName: "--out",
       parameterShortName: "-o",
       argumentName: "PATH",
-      description: "Path to store the pre-built FFI",
+      description:
+        "Directory to store the pre-built FFI. With a config, replaces config.library (one PLATFORM-ARCH folder per platform)",
       required: false,
     });
 
@@ -35,14 +41,16 @@ export class DownloadVulcaniaAction extends CommandLineAction {
       parameterLongName: "--platform",
       parameterShortName: "-p",
       alternatives: [Platform.Windows, Platform.Linux, Platform.MacOS],
-      description: "",
+      description:
+        "Platform to download for. With a config, downloads only this platform",
       required: false,
     });
 
     this._architecture = this.defineChoiceParameter({
       parameterLongName: "--architecture",
       parameterShortName: "-a",
-      description: "",
+      description:
+        "Architecture to download for. Defaults to the config's, or the host's",
       alternatives: [Architecture.ARM64, Architecture.X64],
       required: false,
     });
@@ -52,7 +60,7 @@ export class DownloadVulcaniaAction extends CommandLineAction {
       parameterShortName: "-c",
       argumentName: "PATH",
       description:
-        "Path to a vulcania config file (default: vulcania.config.{ts,js} in the current directory)",
+        "Path to a vulcania config file (default: the nearest vulcania.config.*, searching up to the package root)",
       required: false,
     });
   }
@@ -63,68 +71,51 @@ export class DownloadVulcaniaAction extends CommandLineAction {
     const architecture = this._architecture.value;
     const configFile = this._config.value;
 
-    if (!output || !platform || configFile) {
-      console.log(`[Vulcania CLI] Downloading FFI using vulcania config files`);
-
-      const loaded = await loadConfig({ configFile });
-
-      if (!loaded) {
-        throw new Error(`[Vulcania CLI] Missing configs files!`);
-      }
-
-      const config = loaded.config;
-
-      const platforms = resolveConfigPlatforms(config);
-
-      if (!platforms.length) {
-        console.warn(
-          `[Vulcania CLI] Missing platform, downloading FFI based on host platform instead!`
-        );
-
-        platforms.push(resolvePlatform());
-      }
-
-      if (!config.library) {
-        throw new Error(`[Vulcania CLI] Missing library dump locations`);
-      }
-
-      if (typeof config.library !== "string") {
-        throw new Error(`[Vulcania CLI] config.library is not strings!`);
-      }
-
-      await Promise.all(
-        platforms.map((platform) => {
-          const arch =
-            platform === Platform.MacOS
-              ? (config.architecture?.macos ?? undefined)
-              : undefined;
-          const foldername = `${platform}${arch ? `-${arch}` : ""}`;
-
-          const dest = path.resolve(
-            path.dirname(loaded.path),
-            config.library,
-            foldername
-          );
-
-          return setupFfiCopy({
-            dest: dest,
-            target: {
-              architecture: arch,
-              platform: platform,
-            },
-          });
-        })
-      );
+    // Everything given on the command line: no config needed
+    if (output && platform && !configFile) {
+      await setupFfiCopy({
+        dest: output,
+        target: { architecture, platform },
+      });
 
       return;
     }
 
-    await setupFfiCopy({
-      dest: output,
-      target: {
-        architecture: architecture,
-        platform: platform,
-      },
-    });
+    const loaded = await loadConfig({ configFile });
+
+    if (!loaded) {
+      throw new Error(
+        `[Vulcania CLI] No vulcania.config.* found. Pass --out and --platform, or --config PATH`
+      );
+    }
+
+    const { config, path } = loaded;
+
+    console.log(`[Vulcania CLI] Downloading FFI using ${path}`);
+
+    // Flags take precedence over the config
+    let root: string;
+
+    if (output) {
+      root = resolve(output);
+    } else {
+      assertConfigLibrary(config);
+      root = resolve(dirname(path), config.library);
+    }
+
+    const platforms = platform
+      ? [platform]
+      : resolveConfigPlatforms(config, true);
+
+    await Promise.all(
+      platforms.map((target) => {
+        const arch = architecture ?? resolveConfigArchitecture(target, config);
+
+        return setupFfiCopy({
+          dest: resolve(root, resolveFolderName(target, arch)),
+          target: { architecture: arch, platform: target },
+        });
+      })
+    );
   }
 }
