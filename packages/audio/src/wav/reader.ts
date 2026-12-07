@@ -1,4 +1,4 @@
-import { AudioFormat, WavChunkKind, WavPhase } from "../constant.ts";
+import { AudioFormat, WavChunkKind, WavPhase } from "../enums.ts";
 import type { AudioSpec } from "../types.ts";
 
 /**

@@ -1,5 +1,5 @@
 import type { Coordinate2D } from "@vulcania/layout";
-import { MAX_RECURSION_DEPTH } from "./constant.ts";
+import { MAX_RECURSION_DEPTH } from "./constants.ts";
 import type {
   FlattenCubicRecursiveOptions,
   FlattenQuadraticRecursiveOptions,

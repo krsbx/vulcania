@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { CONFIG_FILES } from "./constant.ts";
+import { CONFIG_FILES } from "./constants.ts";
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {

@@ -1,11 +1,11 @@
 import { sdl } from "@vulcania/bindings";
 import {
-  AudioFormat,
   DEFAULT_CHANNELS,
   DEFAULT_FORMAT,
   DEFAULT_PLAYBACK_DEVICE,
   DEFAULT_SAMPLE_RATE,
-} from "./constant.ts";
+} from "./constants.ts";
+import { AudioFormat } from "./enums.ts";
 import { bytesPerFrame, readAudioSpec, writeAudioSpec } from "./spec.ts";
 import { ensureAudioSubsystem } from "./subsystem.ts";
 import type {

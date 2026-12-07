@@ -1,5 +1,5 @@
 import type { Coordinate2D } from "@vulcania/layout";
-import { PathCommandType } from "../constant.ts";
+import { PathCommandType } from "../enums.ts";
 import {
   flattenArc,
   flattenCubic,
