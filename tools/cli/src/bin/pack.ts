@@ -6,9 +6,9 @@ import {
   resolveConfigArchitecture,
   resolveConfigPlatforms,
 } from "../config/resolver.ts";
+import { formatTargetDirName } from "../resolver.ts";
 import { assertRequiredConfig } from "./asserts.ts";
 import { configOption, defineCommand } from "./command/index.ts";
-import { formatTargetDirName } from "./resolver.ts";
 
 export const packCommand = defineCommand({
   name: "pack",
