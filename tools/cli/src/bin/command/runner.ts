@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { OptionType } from "./constant.ts";
+import { OptionType } from "./enums.ts";
 import { UsageError } from "./error.ts";
 import { formatCommandHelp } from "./formatter.ts";
 import type { Command, CommandOption, OptionValues } from "./types.ts";

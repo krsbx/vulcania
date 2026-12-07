@@ -4,7 +4,7 @@ import {
   resolveLibraryFileName,
 } from "@vulcania/build";
 import { dirname, resolve } from "node:path";
-import { LIBRARY_ENV } from "../../../shared/constant.ts";
+import { LIBRARY_ENV } from "../../../shared/constants.ts";
 import { resolveConfigArchitecture } from "../config/resolver.ts";
 import { formatTargetDirName } from "../resolver.ts";
 import type { VulcaniaConfig } from "../types.ts";

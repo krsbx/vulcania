@@ -1,4 +1,4 @@
-import type { OptionType } from "./constant.ts";
+import type { OptionType } from "./enums.ts";
 
 export interface CommandOption {
   short?: string;

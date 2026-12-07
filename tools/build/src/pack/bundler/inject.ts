@@ -4,7 +4,7 @@
 // resolver (pinned to version.lock — update it on a dylib bump).
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
-import { LIBRARY_ENV } from "../../../../shared/constant.ts";
+import { LIBRARY_ENV } from "../../../../shared/constants.ts";
 import { Library } from "../enums.ts";
 import {
   getHostPlatform,
