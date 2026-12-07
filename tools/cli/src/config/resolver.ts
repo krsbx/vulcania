@@ -1,5 +1,8 @@
-import { Architecture, Platform } from "@vulcania/build";
-import { resolveArchitecture } from "@vulcania/devtools";
+import {
+  Architecture,
+  getHostArchitecture,
+  Platform,
+} from "@vulcania/build";
 import type { VulcaniaConfig } from "../types.ts";
 
 export function resolveConfigPlatforms(
@@ -8,9 +11,9 @@ export function resolveConfigPlatforms(
 ): Platform[] {
   const platforms: Platform[] = [];
 
-  for (const k of Object.values(Platform)) {
+  for (const platform of Object.values(Platform)) {
     // `platform` may be missing entirely in an untyped JS config
-    if (config?.platform?.[k]) platforms.push(k);
+    if (config?.platform?.[platform]) platforms.push(platform);
   }
 
   if (!platforms.length && throwOnEmpty) {
@@ -25,7 +28,7 @@ export function resolveConfigArchitecture(
   config: VulcaniaConfig
 ): Architecture {
   if (platform === Platform.MacOS) {
-    return config.architecture?.macos ?? resolveArchitecture();
+    return config.architecture?.macos ?? getHostArchitecture();
   }
 
   return Architecture.X64;

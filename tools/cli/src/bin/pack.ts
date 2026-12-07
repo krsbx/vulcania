@@ -8,7 +8,7 @@ import {
 } from "../config/resolver.ts";
 import { assertRequiredConfig } from "./asserts.ts";
 import { configOption, defineCommand } from "./command/index.ts";
-import { resolveFolderName } from "./resolver.ts";
+import { formatTargetDirName } from "./resolver.ts";
 
 export const packCommand = defineCommand({
   name: "pack",
@@ -22,14 +22,14 @@ export const packCommand = defineCommand({
     },
     config: configOption,
   },
-  async run({ out: output, config: configFile }): Promise<void> {
-    const loaded = await loadConfig({ configFile });
+  async run({ out: outFlag, config: configFlag }): Promise<void> {
+    const loaded = await loadConfig({ configFile: configFlag });
 
     if (!loaded) {
       throw new Error(`[Vulcania CLI] Missing configs files!`);
     }
 
-    const { config, path } = loaded;
+    const { config, path: configPath } = loaded;
 
     assertRequiredConfig(config);
 
@@ -39,20 +39,20 @@ export const packCommand = defineCommand({
     // config file, not to wherever the command runs: the finder may have
     // walked up to the package root. `--out` is a CLI flag, so it stays
     // relative to the working directory.
-    const configDir = dirname(path);
+    const configDir = dirname(configPath);
     const entryPoint = resolve(configDir, config.entry);
 
-    if (output && config.output) {
+    if (outFlag && config.output) {
       console.warn(
         `[Vulcania CLI] --out given, ignoring config.output (${config.output})`
       );
     }
 
-    const outputDir = output
-      ? resolve(output)
+    const outputDir = outFlag
+      ? resolve(outFlag)
       : resolve(configDir, config.output ?? "dist");
 
-    console.log(`[Vulcania CLI] Packing ${path} into ${outputDir}`);
+    console.log(`[Vulcania CLI] Packing ${configPath} into ${outputDir}`);
 
     const appMetadata: AppMetadata = {
       name: config.name,
@@ -71,7 +71,7 @@ export const packCommand = defineCommand({
       const libraryDir = resolve(
         configDir,
         config.library,
-        resolveFolderName(platform, architecture)
+        formatTargetDirName(platform, architecture)
       );
 
       // Non-null: resolveConfigPlatforms only returns configured platforms
