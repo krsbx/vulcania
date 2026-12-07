@@ -1,5 +1,5 @@
 import type { SdlSymbols } from "@vulcania/bindings";
-import type { AudioFormat } from "./constant.ts";
+import type { AudioFormat } from "./enums.ts";
 
 /**
  * A requested or resolved audio format. `format` is one of the

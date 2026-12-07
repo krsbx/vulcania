@@ -1,5 +1,5 @@
 /** @vulcania/tessellation — vector geometry: Path2D, curves → triangles, SVG subset. Pure TypeScript. */
-export { PathCommandType } from "./constant.ts";
+export { PathCommandType } from "./enums.ts";
 export { earclip } from "./earclip/index.ts";
 export { flattenArc, flattenCubic, flattenQuadratic } from "./flatten/index.ts";
 export { Path2D } from "./path2d/index.ts";
@@ -10,7 +10,7 @@ export type {
   QuadraticCurveToOptions,
   RectOptions,
 } from "./path2d/types.ts";
-export { SvgTransformType } from "./svg/constant.ts";
+export { SvgTransformType } from "./svg/enums.ts";
 export {
   applyMatrix,
   determinant,

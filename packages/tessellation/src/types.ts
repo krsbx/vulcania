@@ -1,5 +1,5 @@
 import type { Coordinate2D } from "@vulcania/layout";
-import type { PathCommandType } from "./constant.ts";
+import type { PathCommandType } from "./enums.ts";
 
 export interface MovePathCommand {
   type: typeof PathCommandType.Move;

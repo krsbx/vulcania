@@ -1,5 +1,5 @@
 import type { Coordinate2D } from "@vulcania/layout";
-import { SvgTransformType } from "./constant.ts";
+import { SvgTransformType } from "./enums.ts";
 
 /**
  * 2×3 affine matrix stored as SVG's six numbers — points map as

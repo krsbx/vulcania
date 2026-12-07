@@ -1,4 +1,4 @@
-import { AudioFormat } from "./constant.ts";
+import { AudioFormat } from "./enums.ts";
 import type { AudioSpec } from "./types.ts";
 
 /** sizeof(SDL_AudioSpec): `{ int32 format; int32 channels; int32 freq; }`. */
