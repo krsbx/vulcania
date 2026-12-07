@@ -9,14 +9,12 @@ export async function getReleases(
   // GITHUB_TOKEN); local runs without it behave as before.
   const token = process.env.GITHUB_TOKEN;
 
-  const res = await fetch(
+  const response = await fetch(
     `https://api.github.com/repos/${owner}/${repo}/releases`,
     token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
   );
 
-  if (!res.ok) throw new Error("Failed to fetch releases");
+  if (!response.ok) throw new Error("Failed to fetch releases");
 
-  const json = (await res.json()) as ReleaseListResponse;
-
-  return json;
+  return (await response.json()) as ReleaseListResponse;
 }
