@@ -18,6 +18,7 @@
         "@vulcania/audio": "workspace:*",
         "@vulcania/bindings": "workspace:*",
         "@vulcania/build": "workspace:*",
+        "@vulcania/cli": "workspace:*",
         "@vulcania/core": "workspace:*",
         "@vulcania/devtools": "workspace:*",
         "@vulcania/fonts": "workspace:*",
@@ -210,6 +211,9 @@
     "tools/cli": {
       "name": "@vulcania/cli",
       "version": "0.1.0",
+      "bin": {
+        "vulcania": "./dist/esm/bin/index.js",
+      },
       "dependencies": {
         "@vulcania/build": "workspace:*",
         "@vulcania/devtools": "workspace:*",

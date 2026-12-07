@@ -32,6 +32,21 @@ function isInstalled(library: string, files: string[]): boolean {
   return files.some((file) => pattern.test(file));
 }
 
+export interface SetupFfiCopyOptions {
+  dest: string;
+  /**
+   * Gihub repository owner that contains the pre-built FFI
+   * @default "krsbx"
+   */
+  owner?: string;
+  /**
+   * Gihub repository that contains the pre-built FFI
+   * @default "vulcania"
+   */
+  repo?: string;
+  target?: LibraryTarget;
+}
+
 /**
  * Downloads the native libraries vulcania needs into `dest`, skipping the
  * ones already there. `target` picks the platform/CPU (host by default):
@@ -39,11 +54,10 @@ function isInstalled(library: string, files: string[]): boolean {
  * `{ architecture: "x64" }` on an Apple Silicon Mac.
  */
 export async function setupFfiCopy(
-  dest: string,
-  owner: string = "krsbx",
-  repo: string = "vulcania",
-  target: LibraryTarget = {}
+  options: SetupFfiCopyOptions
 ): Promise<Partial<Record<Library, LibraryAsset>>> {
+  const { dest, owner = "krsbx", repo = "vulcania", target = {} } = options;
+
   await mkdir(dest, { recursive: true });
 
   const files = await readdir(dest);

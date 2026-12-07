@@ -33,35 +33,37 @@ export async function packFactories(
 ): Promise<void> {
   const bundlePath = resolve(options.outputDir, "bundle.js");
 
-  // Bundle to SEA compatible files
-  await bundle(options.entryPoint, options.outputDir, {
-    name: options.displayName,
-    version: options.version,
-    identifier: options.bundleId,
-  });
+  try {
+    // Bundle to SEA compatible files
+    await bundle(options.entryPoint, options.outputDir, {
+      name: options.displayName,
+      version: options.version,
+      identifier: options.bundleId,
+    });
 
-  const libraries = resolveLibraries(
-    options,
-    await readFile(bundlePath, "utf8")
-  );
+    const libraries = resolveLibraries(
+      options,
+      await readFile(bundlePath, "utf8")
+    );
 
-  const seaOptions: SeaOptions = {
-    bundlePath: bundlePath,
-    platform: options.platform,
-    outputDir: options.outputDir,
-    executableName: options.name,
-    architecture: options.architecture,
-    ...extraSeaOptions,
-  };
+    const seaOptions: SeaOptions = {
+      bundlePath: bundlePath,
+      platform: options.platform,
+      outputDir: options.outputDir,
+      executableName: options.name,
+      architecture: options.architecture,
+      ...extraSeaOptions,
+    };
 
-  // Pack it to SEA
-  await sea(seaOptions);
+    // Pack it to SEA
+    await sea(seaOptions);
 
-  // Finishing touch for platform specific
-  await fn(seaOptions, libraries);
-
-  // Remove old bundle.js files
-  await rm(bundlePath);
+    // Finishing touch for platform specific
+    await fn(seaOptions, libraries);
+  } finally {
+    // Remove old bundle.js files
+    await rm(bundlePath);
+  }
 }
 
 /**
