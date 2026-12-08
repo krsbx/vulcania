@@ -1,12 +1,12 @@
 import { copyFile, rm } from "node:fs/promises";
-import path from "node:path";
+import { extname, resolve } from "node:path";
 import { Platform } from "../../enums.ts";
-import { resolveOutputPath } from "../../resolver.ts";
+import { resolveSeaOutputPath } from "../../resolver.ts";
 import {
   copyLibraries,
   moveBinary,
-  packFactories,
   resolvePackageDir,
+  runPackPipeline,
 } from "../shared.ts";
 import type { LinuxPackOptions } from "../types.ts";
 import { writeDesktop } from "./metadata.ts";
@@ -29,7 +29,7 @@ const SAFE_ID = /^[A-Za-z0-9._-]+$/;
  *   └── uninstall.sh
  */
 export async function pack(options: LinuxPackOptions): Promise<void> {
-  const iconExt = path.extname(options.icon).toLowerCase();
+  const iconExt = extname(options.icon).toLowerCase();
 
   if (!ICON_EXTENSIONS.includes(iconExt)) {
     throw new Error("Linux only supports .png or .svg icon!");
@@ -46,21 +46,21 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
     }
   }
 
-  await packFactories(options, async (seaOptions, libraries) => {
+  await runPackPipeline(options, async (seaOptions, libraries) => {
     // Binary output path
-    const output = resolveOutputPath(seaOptions);
+    const seaOutputPath = resolveSeaOutputPath(seaOptions);
     // <outputDir>/<name>-linux-<arch>/
     const packageDir = resolvePackageDir(options);
-    const binaryPath = path.resolve(packageDir, options.name);
+    const binaryPath = resolve(packageDir, options.name);
 
     // Start from a clean folder (`force`: no-op when missing)
     await rm(packageDir, { recursive: true, force: true });
-    await moveBinary(output, binaryPath);
+    await moveBinary(seaOutputPath, binaryPath);
 
     // Icon, named after the app ID to match Icon= in the desktop entry
     await copyFile(
       options.icon,
-      path.resolve(packageDir, `${options.bundleId}${iconExt}`)
+      resolve(packageDir, `${options.bundleId}${iconExt}`)
     );
 
     await writeDesktop({ ...options, packageDir });
@@ -78,7 +78,7 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
       await copyLibraries({
         libraryDir: options.libraryDir,
         platform: Platform.Linux,
-        outputDir: binaryPath,
+        binaryPath,
         libraries,
       });
     }

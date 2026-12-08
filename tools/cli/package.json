@@ -1,0 +1,41 @@
+{
+  "name": "@vulcania/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "The vulcania CLI: download the pre-built SDL libraries, run apps with hot reload, and pack them for Windows, macOS and Linux",
+  "bin": {
+    "vulcania": "./dist/esm/bin/index.js"
+  },
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "tools/cli"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6",
+    "@vulcania/app": "workspace:*"
+  },
+  "scripts": {
+    "build": "bun run build.ts"
+  },
+  "dependencies": {
+    "@vulcania/build": "workspace:*",
+    "@vulcania/devtools": "workspace:*"
+  }
+}

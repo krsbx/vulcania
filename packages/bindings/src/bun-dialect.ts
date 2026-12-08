@@ -75,7 +75,10 @@ export type BunDefs<T extends FunctionDefinitions> = {
 };
 
 export function toBunDefs<T extends FunctionDefinitions>(defs: T): BunDefs<T> {
-  const lookup = (t: FFIReturnType, name: string) => {
+  const lookup = (
+    t: FFIReturnType,
+    name: string
+  ): (typeof BY_NAME)[keyof typeof BY_NAME] => {
     const mapped = BY_NAME[t];
     if (!mapped) throw new Error(`toBunDefs: unknown type "${t}" (in ${name})`);
     return mapped;

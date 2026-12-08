@@ -22,6 +22,7 @@ const PURE_LAYERS = [
   "packages/animation",
   "packages/core",
   "packages/interactions",
+  "packages/tessellation",
   "packages/paint",
   "packages/widgets",
 ];
@@ -68,6 +69,13 @@ export default [
       globals: { ...globals.node },
     },
     rules: {
+      "@typescript-eslint/explicit-function-return-type": [
+        "error",
+        // Only declarations need a return type: `function f()`,
+        // `const f = () => ...`, class methods. Functions assigned to a
+        // property, passed as callbacks, or returned are left alone.
+        { allowExpressions: true },
+      ],
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -91,8 +99,8 @@ export default [
     // The devtools umbrella is tooling: src/ffi dlopens SDL on purpose,
     // but the inspector server and its tests stay pure TS.
     files: [
-      "packages/devtools/src/inspect/**/*.ts",
-      "packages/devtools/test/**/*.ts",
+      "tools/devtools/src/inspect/**/*.ts",
+      "tools/devtools/test/**/*.ts",
     ],
     rules: { ...PURE_TS_IMPORTS },
   },

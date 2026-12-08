@@ -11,6 +11,7 @@ import type {
   RoundedRectOptions,
   TextureDrawOptions,
   TextureHandle,
+  TriangleOptions,
   WindowHandle,
 } from "./types.ts";
 
@@ -28,6 +29,8 @@ const INITIAL_VERTICES = 1 << 16;
 export class GpuRenderer {
   public readonly renderer: RendererHandle;
   public readonly name: string;
+  /** Window pixel density (2 = Retina). Drawing coords scale by this. */
+  public readonly pixelDensity: number;
 
   private vertexData: Uint8Array;
   private vertexF32: Float32Array;
@@ -84,6 +87,19 @@ export class GpuRenderer {
       blendMode: SdlDefines.SDL_BLENDMODE_BLEND,
     });
 
+    // HiDPI: on a 2× display the window framebuffer is 2× the logical
+    // size, so drawing coordinates get scaled up and triangles rasterize
+    // at device pixels (sharp edges). Clip rects are NOT scaled by SDL —
+    // applyClip multiplies them by this density itself.
+    this.pixelDensity = sdl.SDL_GetWindowPixelDensity({ window });
+    if (this.pixelDensity !== 1) {
+      sdl.SDL_SetRenderScale({
+        renderer: this.renderer,
+        scaleX: this.pixelDensity,
+        scaleY: this.pixelDensity,
+      });
+    }
+
     this.vertexData = new Uint8Array(INITIAL_VERTICES * BYTES_PER_VERTEX);
     this.vertexF32 = new Float32Array(this.vertexData.buffer);
     this.indexData = new Int32Array(INITIAL_VERTICES * 3);
@@ -115,6 +131,10 @@ export class GpuRenderer {
   private applyClip(): void {
     const top = this.clipStack[this.clipStack.length - 1];
     if (top) {
+      // SDL snapshots the clip rect multiplied by the render scale ACTIVE
+      // AT SetRenderClipRect TIME (probe-verified: pre-scaling here makes
+      // SDL scale it again). The ctor sets the density scale before any
+      // clip can be pushed, so logical rects come out device-sized.
       this.clipData[0] = top.x;
       this.clipData[1] = top.y;
       this.clipData[2] = top.w;
@@ -217,6 +237,35 @@ export class GpuRenderer {
 
     this.vertexCount += 4;
     this.indexCount = ii;
+  }
+
+  /**
+   * Queue a pre-tessellated triangle soup (tessellated paths from
+   * @vulcania/tessellation). `positions.length / 2` must be a multiple of
+   * three — tessellatePath always emits whole triangles.
+   */
+  public fillTriangles({ positions, color }: TriangleOptions): void {
+    // Untextured geometry can't join an open textured batch.
+    if (this.batchTexture !== null) this.flushBatch();
+
+    const vertices = positions.length / 2;
+    const triangles = vertices / 3;
+
+    if (!Number.isInteger(triangles) || triangles === 0) return;
+
+    this.ensureCapacity(vertices, triangles * 3);
+    const S = FLOATS_PER_VERTEX;
+    let vi = this.vertexCount * S;
+    let base = this.vertexCount;
+
+    for (let i = 0; i < positions.length; i += 2) {
+      this.writeVertex(vi, positions[i]!, positions[i + 1]!, color, 0, 0);
+      vi += S;
+
+      this.indexData[this.indexCount++] = base++;
+    }
+
+    this.vertexCount += vertices;
   }
 
   /**

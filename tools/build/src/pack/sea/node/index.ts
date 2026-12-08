@@ -1,10 +1,13 @@
 import { resolveNodeBinary } from "@tsdown/exe";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import path from "node:path";
-import { resolveOutputPath } from "../../resolver.ts";
+import { join } from "node:path";
+import {
+  resolveSeaOutputPath,
+  resolveTargetArchitecture,
+} from "../../resolver.ts";
 import type { SeaOptions } from "../../types.ts";
-import { resolveArch, resolveNodeSeaPlatform } from "../resolver.ts";
+import { resolveNodeSeaPlatform } from "../resolver.ts";
 import { preferWindowsTar } from "./path.ts";
 import { buildSea } from "./sea.ts";
 import { stripNodeBinary } from "./strip.ts";
@@ -18,7 +21,7 @@ import { stripNodeBinary } from "./strip.ts";
  */
 export async function sea(options: SeaOptions): Promise<void> {
   const platform = resolveNodeSeaPlatform(options.platform);
-  const tmp = await mkdtemp(path.join(tmpdir(), "vulcania-sea-"));
+  const tmp = await mkdtemp(join(tmpdir(), "vulcania-sea-"));
 
   try {
     const restorePath = preferWindowsTar();
@@ -26,7 +29,7 @@ export async function sea(options: SeaOptions): Promise<void> {
     const node = await resolveNodeBinary(
       {
         platform,
-        arch: resolveArch(options.platform, options.architecture),
+        arch: resolveTargetArchitecture(options.platform, options.architecture),
         // Embed the same Node the user builds (and tests) with
         nodeVersion: process.versions.node,
       },
@@ -35,7 +38,7 @@ export async function sea(options: SeaOptions): Promise<void> {
 
     await buildSea({
       bundlePath: options.bundlePath,
-      output: resolveOutputPath(options),
+      output: resolveSeaOutputPath(options),
       executable: await stripNodeBinary(node, platform, tmp),
       platform,
       dir: tmp,

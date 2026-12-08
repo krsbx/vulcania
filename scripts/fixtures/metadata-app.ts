@@ -12,7 +12,7 @@ import { sdl } from "@vulcania/bindings";
 setAppMetadata();
 
 // SDL_PROP_APP_METADATA_*_STRING
-const read = (key: string) =>
+const read = (key: string): string =>
   sdl.SDL_GetAppMetadataProperty({ name: `SDL.app.metadata.${key}` });
 
 console.log(

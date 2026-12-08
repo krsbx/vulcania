@@ -1,7 +1,8 @@
 # Packing — `@vulcania/build`
 
 Status: **landed** (phase 6 Distribution). Package: `tools/build`
-(`@vulcania/build`, private). Extra dependencies: `tsdown` + `@tsdown/exe`
+(`@vulcania/build`), wrapped by `tools/cli` (`@vulcania/cli`, the
+`vulcania` CLI). Extra dependencies: `tsdown` + `@tsdown/exe`
 (Node SEA), `resedit` (Windows icon/version patching). This doc covers the
 pack side — `pack()` turns a vulcania app into a double-clickable binary per
 platform. The same package's `build()` compiles every publishable package
@@ -9,8 +10,7 @@ platform. The same package's `build()` compiles every publishable package
 
 ## The pipeline
 
-`pack(options)` runs three stages, shared by all platforms
-(`pack/packer/shared.ts`):
+`pack(options)` runs three stages via `runPackPipeline` (`pack/packer/shared.ts`):
 
 1. **Bundle** (`pack/bundler/`) — tsdown, ESM, minified, no code splitting,
    `target: node26`. A virtual entry module fixes ESM import order (ESM
@@ -72,11 +72,13 @@ platform. The same package's `build()` compiles every publishable package
 before any binding loads. The bindings read those env vars first, then the
 platform candidates (dev fallback).
 
-Filenames come from the per-platform table in `pack/resolver.ts`, pinned to
-`version.lock` — macOS names are the built install names (compat-version
-suffixed), Linux names are the SONAME symlinks the release CI re-creates,
-Windows are bare DLLs. A dylib bump that changes a compat version **must**
-update the table; there is no globbing.
+Filenames come from the per-platform table in `pack/resolver.ts`
+(`resolveLibraryFileName` + `resolveRelativeLibraryDir`, with host
+detection from `tools/shared/host.ts`), pinned to `version.lock` — macOS
+names are the built install names (compat-version suffixed), Linux names are
+the SONAME symlinks the release CI re-creates, Windows are bare DLLs. A
+dylib bump that changes a compat version **must** update the table; there is
+no globbing.
 
 The packers copy libraries to the same relative location:
 
@@ -197,16 +199,26 @@ entry and icon. `name` / `bundleId` are restricted to `[A-Za-z0-9._-]` —
 both are baked into filenames and scripts. `desktop-file-validate` gates
 the entry in CI. Requires a `.png` or `.svg` icon.
 
-## Metadata
+## Metadata & CLI
 
 `AppMetadata`: `name` (machine slug → filenames), `displayName`
 (user-facing — Finder/Dock/Explorer), `author`, `description`, `version`,
 `bundleId` (required on macOS/Linux, reverse-DNS), `architecture`
-(default: native host, x64 for cross builds), `libraries` (optional
-`Library[]` override for library detection — SDL3 is always added).
-Per-platform extras: icon is required everywhere, Windows adds
-`companyName` / `copyright` / `console`, macOS adds `category` /
-`minimumSystemVersion`, Linux adds `categories` / `genericName`.
+(default: native host via `resolveTargetArchitecture`, `x64` for cross
+builds). `PackBaseOptions` adds `entryPoint`, `outputDir`, `libraryDir`,
+and `libraries` (optional `Library[]` override for library detection — SDL3
+is always added). Per-platform extras: `icon` is required everywhere;
+Windows adds `companyName` / `copyright` / `fileDescription` / `console`,
+macOS adds `category` / `minimumSystemVersion`, Linux adds `categories` /
+`genericName`.
+
+`@vulcania/cli` (`vulcania`) wraps this flow around a `vulcania.config.*`
+file (`defineConfig`):
+
+- `vulcania download` (`-o/--out`, `-p/--platform`, `-a/--arch`, `-c/--config`)
+  — fetches prebuilt FFI libraries via `setupFfiCopy` into `<library>/<platform>-<arch>/`.
+- `vulcania pack` (`-o/--out`, `-c/--config`) — calls `pack()` for each
+  configured platform.
 
 ## Size
 

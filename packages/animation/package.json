@@ -1,9 +1,21 @@
 {
   "name": "@vulcania/animation",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
-  "private": true,
   "license": "MIT",
+  "description": "Style animation engine: transitions, easings, packed-color interpolation",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "packages/animation"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bun run build.ts"
   },

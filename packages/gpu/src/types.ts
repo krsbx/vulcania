@@ -69,6 +69,18 @@ export interface RingOptions extends ArcOptions {
   innerRadius: number;
 }
 
+/**
+ * A pre-tessellated triangle soup: flat `[x, y, x, y, ...]` positions,
+ * three vertices (six floats) per triangle, one color for all of them.
+ * This is the emission target for tessellated paths — see
+ * @vulcania/tessellation's `tessellatePath`.
+ */
+export interface TriangleOptions {
+  positions: number[];
+  /** Packed color — see {@link rgba}. */
+  color: number;
+}
+
 export interface TextureDrawOptions extends Rect {
   texture: TextureHandle;
   /** Packed tint — defaults to opaque white. */

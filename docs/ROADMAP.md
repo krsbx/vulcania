@@ -247,8 +247,8 @@ complete, interactive at 60fps.
       240 frames on Bun and Node 26. Its multi-window
       section is restored (real second window through @vulcania/app);
       its virtual-list section landed 2026-11-03 (two 10k `List`s);
-      Canvas 2D and tessellation land with the rest of phase 5
-      (Canvas/Path2D).
+      its Canvas & SVG section landed 2026-12-05 (draw callback, an
+      SVG document, a Custom painter).
 
 ## Phase 5 — Devtools (the debuggability payoff)
 
@@ -261,17 +261,45 @@ complete, interactive at 60fps.
       yielding loop) so an in-process server gets event-loop time. The
       umbrella also absorbed tools/devtools' FFI setup. `examples/inspector.ts`
       runs it always-on; dashboard/gallery opt in via `VULCANIA_DEVTOOLS=1`.
-- [ ] Canvas 2D `CanvasContext` port onto the encoder.
-- [ ] Path2D/tessellation port for arbitrary vector paths; TS SVG parser
-      feeding it.
+- [x] Canvas 2D `CanvasContext` onto the encoder + the `Canvas`/`Custom`
+      widgets (2026-12-05): flying-pan's tessellation stack ported pure-TS
+      into a new `@vulcania/tessellation` package (Path2D, ear-clip with
+      hole bridging, adaptive flattening); emission via the new
+      `GpuRenderer.fillTriangles` into the normal vertex batches;
+      transforms are baked matrix state on the context (no flush per
+      transform); stroke = miter-offset quad expansion.
+- [x] TS SVG parser feeding it (2026-12-05): full `d`-attribute grammar
+      (implicit repeats, glued arc flags, elliptical arcs → cubics) plus a
+      minimal document subset (`g` transforms, viewBox, fill/stroke
+      inheritance) — `Canvas({ svg })` renders it; design record in
+      RENDERING.md's Canvas section.
+
+- [x] Hot reload — `vulcania dev` (2026-12-08), in `@vulcania/cli`:
+      re-runs the unchanged entry (the same file `vulcania pack` bundles)
+      on every save while the App and its window keep running. Module
+      hooks (Node `registerHooks`, Bun `Bun.plugin`) give each load fresh
+      copies of every project file (`?v=N`) and swap `@vulcania/app`'s
+      `App` for a wrapper that reuses the first instance and swaps the
+      frame callback into the running loop, so uncontrolled widget state
+      survives via `stableId`. Only the import graph is watched; a broken
+      edit keeps the last working version. `vulcania dev -i` wires the
+      inspector. Design record: [HOT-RELOAD.md](./HOT-RELOAD.md).
 
 **Exit:** the "hard to debug" complaint has a named tool: open a browser tab,
-click a widget, see why.
+click a widget, see why — and with `vulcania dev`, edit it and see the fix
+without restarting.
 
 ## Phase 6 — Audio + packaging
 
-- [ ] SDL3 audio — push model over the already-bound SDL audio functions
-      (`SDL_AudioStream`); no `vulcania_audio_*` shim (zero C).
+- [x] SDL3 audio — push model over the already-bound SDL audio functions
+      (2026-12-06): `@vulcania/audio` — `AudioPlayer` opens the default
+      (or specific) device, an `SDL_AudioStream` converts into the
+      device's format, and JS `push()`es PCM while SDL's device thread
+      drains it in C (zero callbacks across the FFI); gain/pause/clear;
+      pure-TS WAV parser (whole-buffer + streamed with backpressure);
+      `generateTone` primitive. SDL_mixer's `MIX_*` API stays the future
+      decoded-format path. Design record:
+      [AUDIO.md](./AUDIO.md).
 - [x] Distribution: app-bundling story — `@vulcania/build` packs a vulcania
       app per platform (macOS `.app` + ad-hoc codesign, Windows exe with
       version/icon resources via resedit, Linux portable folder +

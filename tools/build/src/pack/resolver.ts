@@ -1,54 +1,42 @@
-import path from "node:path";
+import { extname, resolve } from "node:path";
+import { getHostArchitecture, getHostPlatform } from "../../../shared/host.ts";
 import {
+  Architecture,
   Library,
-  LibraryExtension,
-  LibraryPathResolution,
+  LibraryRelativeDir,
   Platform,
 } from "./enums.ts";
 import type { SeaOptions } from "./types.ts";
 
-export function resolvePlatform(): Platform {
-  switch (process.platform) {
-    case "win32":
-      return Platform.Windows;
+export { getHostArchitecture, getHostPlatform };
 
-    case "darwin":
-      return Platform.MacOS;
+export function resolveTargetArchitecture(
+  platform: Platform,
+  architecture: Architecture | null | undefined
+): Architecture {
+  if (architecture === Architecture.ARM64) return Architecture.ARM64;
+  if (architecture === Architecture.X64) return Architecture.X64;
 
-    case "linux":
-      return Platform.Linux;
-
-    default:
-      throw new Error(`Unsupported platform: ${process.platform}!`);
-  }
+  // Not specified: a native build matches the host; a cross build defaults
+  // to x64, still the most common Windows/Linux machine.
+  return platform === getHostPlatform() &&
+    getHostArchitecture() === Architecture.ARM64
+    ? Architecture.ARM64
+    : Architecture.X64;
 }
 
-export function resolveLibraryPath(platform: Platform): LibraryPathResolution {
+export function resolveRelativeLibraryDir(
+  platform: Platform
+): LibraryRelativeDir {
   switch (platform) {
     case Platform.Windows:
-      return LibraryPathResolution.Windows;
+      return LibraryRelativeDir.Windows;
 
     case Platform.Linux:
-      return LibraryPathResolution.Linux;
+      return LibraryRelativeDir.Linux;
 
     case Platform.MacOS:
-      return LibraryPathResolution.MacOS;
-
-    default:
-      throw new Error(`Unsupported platform: ${platform}!`);
-  }
-}
-
-export function resolveLibraryExtension(platform: Platform): LibraryExtension {
-  switch (platform) {
-    case Platform.Windows:
-      return LibraryExtension.Windows;
-
-    case Platform.Linux:
-      return LibraryExtension.Linux;
-
-    case Platform.MacOS:
-      return LibraryExtension.MacOS;
+      return LibraryRelativeDir.MacOS;
 
     default:
       throw new Error(`Unsupported platform: ${platform}!`);
@@ -101,17 +89,17 @@ export function resolveLibraryFileName(
   return resolved;
 }
 
-export function resolveOutputPath(options: SeaOptions): string {
+export function resolveSeaOutputPath(options: SeaOptions): string {
   let output = options.executableName;
 
   if (options.platform === Platform.Windows) {
-    if (path.extname(output) !== ".exe") {
+    if (extname(output) !== ".exe") {
       output += ".exe";
     }
   }
 
   if (options.outputDir) {
-    output = path.resolve(options.outputDir, output);
+    output = resolve(options.outputDir, output);
   }
 
   return output;

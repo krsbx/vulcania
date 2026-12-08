@@ -109,6 +109,7 @@ export const WidgetType = {
   TextInput: "TextInput",
   TextArea: "TextArea",
   List: "List",
+  Canvas: "Canvas",
   Custom: "Custom",
 } as const;
 

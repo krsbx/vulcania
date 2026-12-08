@@ -1,23 +1,12 @@
 {
   "name": "vulcania",
+  "description": "Retained-mode GUI toolkit for Node ≥26.9 and Bun — SDL3 via runtime FFI, zero C",
   "module": "index.ts",
   "type": "module",
   "private": true,
   "license": "MIT",
   "packageManager": "bun@1.4.4",
   "devDependencies": {
-    "@vulcania/animation": "workspace:*",
-    "@vulcania/app": "workspace:*",
-    "@vulcania/bindings": "workspace:*",
-    "@vulcania/build": "workspace:*",
-    "@vulcania/core": "workspace:*",
-    "@vulcania/devtools": "workspace:*",
-    "@vulcania/fonts": "workspace:*",
-    "@vulcania/gpu": "workspace:*",
-    "@vulcania/interactions": "workspace:*",
-    "@vulcania/layout": "workspace:*",
-    "@vulcania/paint": "workspace:*",
-    "@vulcania/widgets": "workspace:*",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
     "@eslint/eslintrc": "^3.3.6",
@@ -26,6 +15,21 @@
     "@types/bun": "latest",
     "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "@vulcania/animation": "workspace:*",
+    "@vulcania/app": "workspace:*",
+    "@vulcania/audio": "workspace:*",
+    "@vulcania/bindings": "workspace:*",
+    "@vulcania/build": "workspace:*",
+    "@vulcania/cli": "workspace:*",
+    "@vulcania/core": "workspace:*",
+    "@vulcania/devtools": "workspace:*",
+    "@vulcania/fonts": "workspace:*",
+    "@vulcania/gpu": "workspace:*",
+    "@vulcania/interactions": "workspace:*",
+    "@vulcania/layout": "workspace:*",
+    "@vulcania/paint": "workspace:*",
+    "@vulcania/tessellation": "workspace:*",
+    "@vulcania/widgets": "workspace:*",
     "eslint": "^10.9.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -66,5 +70,21 @@
     "typecheck": "bun check",
     "lint": "eslint .",
     "benchmark": "bun run examples/benchmark.ts"
-  }
+  },
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "keywords": [
+    "gui",
+    "toolkit",
+    "sdl3",
+    "ffi",
+    "typescript",
+    "bun"
+  ]
 }

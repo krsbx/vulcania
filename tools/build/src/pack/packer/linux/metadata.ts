@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import path from "node:path";
+import { resolve } from "node:path";
 import { Ini } from "../../platform/index.ts";
 import type { LinuxPackOptions } from "../types.ts";
 
@@ -41,7 +41,7 @@ export async function writeDesktop(
   // Desktop file ID = file name. Wayland matches it against the window's
   // app_id, so it must be `<bundleId>.desktop`.
   await writeFile(
-    path.resolve(options.packageDir, `${options.bundleId}.desktop`),
+    resolve(options.packageDir, `${options.bundleId}.desktop`),
     ini.toString()
   );
 }

@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import path from "node:path";
+import { basename, resolve } from "node:path";
 import { Plist } from "../../platform/index.ts";
 import type { MacPackOptions } from "../types";
 
@@ -42,7 +42,7 @@ export async function writeMetadata(
 
     // --- Icon ---
     // File name (without path) of an .icns inside Contents/Resources
-    CFBundleIconFile: path.basename(options.icon),
+    CFBundleIconFile: basename(options.icon),
 
     // --- System requirements & behaviour ---
     LSMinimumSystemVersion: options.minimumSystemVersion ?? "11.0",
@@ -65,7 +65,7 @@ export async function writeMetadata(
   });
 
   await writeFile(
-    path.resolve(options.appDir, "Contents", "Info.plist"),
+    resolve(options.appDir, "Contents", "Info.plist"),
     plist.toString()
   );
 }

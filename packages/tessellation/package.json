@@ -1,0 +1,37 @@
+{
+  "name": "@vulcania/tessellation",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Vector geometry: Path2D, curve flattening, ear-clip triangulation, SVG parsing",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "packages/tessellation"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build.ts"
+  },
+  "dependencies": {
+    "@vulcania/layout": "workspace:*"
+  },
+  "devDependencies": {
+    "@vulcania/build": "workspace:*",
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    }
+  }
+}

@@ -11,6 +11,10 @@ packages/
   gpu/          @vulcania/gpu           Batched renderer: geometry → SDL_Vertex
                                      buffers → SDL_RenderGeometry (see RENDERING.md).
   layout/       @vulcania/layout        Flexbox engine. Pure TS.
+  tessellation/ @vulcania/tessellation  Vector geometry: Path2D, curve
+                                     flattening, ear-clip triangulation
+                                     (hole bridging), SVG path/document
+                                     parsing. Pure TS (see RENDERING.md).
   core/         @vulcania/core          Shared contracts: widget tree + interaction
                                      payloads, StateStore, design tokens,
                                      InteractionStates. Pure TS.
@@ -35,26 +39,38 @@ packages/
                                      (SDL init, window registry, event decode
                                      + window routing, the run loop) and the
                                      per-window toolkit stack.
-  devtools/     @vulcania/devtools      Tooling umbrella apps install alongside
-                                     the toolkit: the FFI dylib setup helpers
-                                     (setupFfiCopy — its src/ffi dlopens SDL on
-                                     purpose) and the live inspector (node:http
-                                     + SSE over the App.onFrameEnd /
-                                     AppWindow.paintOverlay seams — dual-runtime,
-                                     no Bun.serve).
+  audio/        @vulcania/audio         Push-model audio: AudioPlayer over
+                                     SDL_AudioStream (JS pushes PCM, SDL's
+                                     device thread drains in C), WAV
+                                     parser, tone generator (see AUDIO.md).
 examples/                            Sample apps (hello, showcase, gallery,
                                      dashboard).
 tools/codegen/                       Clang AST → FFI tables (bun:ffi / node:ffi)
                                      + constants, from real C headers
                                      (parser ported from flying-pan).
 tools/build/   @vulcania/build        Builds every publishable package and
-               (private)               packs user apps: tsdown bundler +
+                                     packs user apps: tsdown bundler +
                                      Bun compile / Node SEA backends,
                                      per-platform packers (see PACKING.md).
+tools/cli/     @vulcania/cli         CLI (`vulcania`) wrapping @vulcania/build
+                                     and @vulcania/devtools: config loader,
+                                     `download`, `pack` and `dev` commands.
+                                     `dev` is the hot-reload server: module
+                                     hooks (Node registerHooks / Bun.plugin)
+                                     + import-graph watching (see
+                                     HOT-RELOAD.md).
+tools/devtools/ @vulcania/devtools   Developer tooling: the FFI dylib setup
+                                     helpers (setupFfiCopy) and the live
+                                     inspector (node:http + SSE over the
+                                     App.onFrameEnd / AppWindow.paintOverlay
+                                     seams — dual-runtime, no Bun.serve).
+tools/shared/                        Shared constants and host helpers
+                                     (`enums.ts`, `host.ts`), inlined into
+                                     `build` and `devtools` at build time.
 docs/                                These documents.
 ```
 
-Planned packages (see ROADMAP.md): `@vulcania/platform` (window/input/audio
+Planned packages (see ROADMAP.md): `@vulcania/platform` (window/input
 lifecycle). Everything else in the tree has landed.
 
 ## The layering rule
@@ -72,14 +88,16 @@ Concretely:
 | `gpu`                | `bindings` (SDL calls)                                                        | `layout`, `core`, `interactions`, `paint`, `widgets` |
 | `layout`             | nothing (pure TS)                                                             | everything                                           |
 | `core`               | `layout`                                                                      | `interactions`, `paint`, `widgets`, `bindings`       |
+| `tessellation`       | `layout` (Coordinate2D)                                                       | everything above `layout`                            |
 | `interactions`       | `layout`, `core`                                                              | `paint`, `widgets`, `bindings`                       |
-| `paint`              | `layout`, `core`, `gpu` types                                                 | `interactions`, `widgets`, `bindings`                |
+| `paint`              | `layout`, `core`, `tessellation`, `gpu` types                                 | `interactions`, `widgets`, `bindings`                |
 | `fonts`              | `gpu` (TtfFont per renderer)                                                  | `layout`, `core`, and the toolkit above              |
 | `widgets`            | `layout`, `core`, `interactions`, `paint`, injectable seams (clipboard)       | `bindings`                                           |
 | `app`                | everything (the application layer: bindings, gpu, and the toolkit)            | nothing — it is the top                              |
 | `platform` (planned) | `bindings`                                                                    | `gpu`, `layout`, and the toolkit layers              |
 | `devtools`           | any package (it's tooling)                                                    | — but is optional at runtime                         |
 | `tools/build`        | any package (build-time tooling)                                              | — nothing ships it at runtime                        |
+| `tools/cli`          | `@vulcania/build`, `@vulcania/devtools`, `@vulcania/app` (types only)         | — CLI wrapper, never imported by toolkit packages    |
 
 Dependencies point strictly downward (`widgets → paint → core → layout`);
 no cycles. Per-widget painters live **with their widgets**

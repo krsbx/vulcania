@@ -14,6 +14,10 @@ import { AppWindow, type AppWindowOptions, type RGBA } from "./window.ts";
 
 const FRAME_MS = 16; // ~60fps frame limiter
 
+/** SDL_WINDOW_HIGH_PIXEL_DENSITY — SDL_video.h:210 (a #define, not in the
+ *  generated SdlDefines; same story as the audio default-device id). */
+const WINDOW_HIGH_PIXEL_DENSITY = 0x2000;
+
 export interface AppOptions {
   title: string;
   width: number;
@@ -132,7 +136,12 @@ export class App {
       title: options.title,
       w: options.width,
       h: options.height,
-      flags: options.resizable ? SdlDefines.SDL_WINDOW_RESIZABLE : 0,
+      // 0x2000 = SDL_WINDOW_HIGH_PIXEL_DENSITY (SDL_video.h:210 — a
+      // #define the codegen doesn't scan). Without it the framebuffer is
+      // 1× logical pixels and macOS upscales: soft text, jaggy edges.
+      flags:
+        (options.resizable ? SdlDefines.SDL_WINDOW_RESIZABLE : 0) |
+        WINDOW_HIGH_PIXEL_DENSITY,
     });
     if (!handle) throw new Error(`SDL_CreateWindow: ${sdl.SDL_GetError()}`);
 

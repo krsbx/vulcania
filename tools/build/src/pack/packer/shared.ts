@@ -7,22 +7,26 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
-import path from "node:path";
+import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
 import { bundle } from "../bundler/index.ts";
 import { detectLibraries } from "../bundler/libraries.ts";
 import { Library, type Platform } from "../enums.ts";
-import { resolveLibraryFileName, resolveLibraryPath } from "../resolver.ts";
+import {
+  resolveLibraryFileName,
+  resolveRelativeLibraryDir,
+  resolveTargetArchitecture,
+} from "../resolver.ts";
 import { sea } from "../sea/index.ts";
-import { resolveArch, resolveNodeSeaPlatform } from "../sea/resolver.ts";
+import { resolveNodeSeaPlatform } from "../sea/resolver.ts";
 import type { SeaOptions } from "../types.ts";
 import type { PackOptions } from "./types.ts";
 
-type PackFactoriesOptions = PackOptions & {
+type PlatformPackOptions = PackOptions & {
   platform: Platform;
 };
 
-export async function packFactories(
-  options: PackFactoriesOptions,
+export async function runPackPipeline(
+  options: PlatformPackOptions,
   fn: (
     options: SeaOptions,
     /** Libraries the app needs: `options.libraries`, or detected */
@@ -31,37 +35,39 @@ export async function packFactories(
   /** Platform-specific SEA options, e.g. Windows metadata for Bun */
   extraSeaOptions: Partial<SeaOptions> = {}
 ): Promise<void> {
-  const bundlePath = path.resolve(options.outputDir, "bundle.js");
+  const bundlePath = resolve(options.outputDir, "bundle.js");
 
-  // Bundle to SEA compatible files
-  await bundle(options.entryPoint, options.outputDir, {
-    name: options.displayName,
-    version: options.version,
-    identifier: options.bundleId,
-  });
+  try {
+    // Bundle to SEA compatible files
+    await bundle(options.entryPoint, options.outputDir, {
+      name: options.displayName,
+      version: options.version,
+      identifier: options.bundleId,
+    });
 
-  const libraries = resolveLibraries(
-    options,
-    await readFile(bundlePath, "utf8")
-  );
+    const libraries = resolveLibraries(
+      options,
+      await readFile(bundlePath, "utf8")
+    );
 
-  const seaOptions: SeaOptions = {
-    bundlePath: bundlePath,
-    platform: options.platform,
-    outputDir: options.outputDir,
-    executableName: options.name,
-    architecture: options.architecture,
-    ...extraSeaOptions,
-  };
+    const seaOptions: SeaOptions = {
+      bundlePath: bundlePath,
+      platform: options.platform,
+      outputDir: options.outputDir,
+      executableName: options.name,
+      architecture: options.architecture,
+      ...extraSeaOptions,
+    };
 
-  // Pack it to SEA
-  await sea(seaOptions);
+    // Pack it to SEA
+    await sea(seaOptions);
 
-  // Finishing touch for platform specific
-  await fn(seaOptions, libraries);
-
-  // Remove old bundle.js files
-  await rm(bundlePath);
+    // Finishing touch for platform specific
+    await fn(seaOptions, libraries);
+  } finally {
+    // Remove old bundle.js files
+    await rm(bundlePath);
+  }
 }
 
 /**
@@ -85,11 +91,11 @@ function resolveLibraries(options: PackOptions, code: string): Library[] {
  * nodejs.org naming (darwin / linux / win). Everything a packer writes goes
  * inside it, so wiping it never touches other files in `outputDir`.
  */
-export function resolvePackageDir(options: PackFactoriesOptions): string {
+export function resolvePackageDir(options: PlatformPackOptions): string {
   const platform = resolveNodeSeaPlatform(options.platform);
-  const arch = resolveArch(options.platform, options.architecture);
+  const arch = resolveTargetArchitecture(options.platform, options.architecture);
 
-  return path.resolve(options.outputDir, `${options.name}-${platform}-${arch}`);
+  return resolve(options.outputDir, `${options.name}-${platform}-${arch}`);
 }
 
 /**
@@ -100,7 +106,7 @@ export async function moveBinary(
   output: string,
   binaryPath: string
 ): Promise<void> {
-  await mkdir(path.dirname(binaryPath), { recursive: true });
+  await mkdir(dirname(binaryPath), { recursive: true });
   await copyFile(output, binaryPath);
   await rm(output);
   await chmod(binaryPath, 0o755);
@@ -112,44 +118,44 @@ interface CopyLibrariesOptions {
   /** Platform to know the ffi file names and library location */
   platform: Platform;
   /**
-   * Path of the packed binary itself — `LibraryPathResolution` is resolved
+   * Path of the packed binary itself — `LibraryRelativeDir` is resolved
    * from it, the same way bundler/inject.ts resolves from `process.execPath`:
    * - Windows: `<dir>/<name>.exe` (→ `<dir>/lib`)
    * - Linux: `<dir>/<name>` (→ `<dir>/lib`)
    * - macOS: `<App>.app/Contents/MacOS/<name>`
    *   (→ `<App>.app/Contents/Resources/lib`)
    */
-  outputDir: string;
+  binaryPath: string;
   /** Libraries to copy; anything else in `libraryDir` is left out */
   libraries: Library[];
 }
 
 /** `true` when `child` is `parent` or lives inside it */
 function isWithin(parent: string, child: string): boolean {
-  const relative = path.relative(parent, child);
+  const rel = relative(parent, child);
 
-  return !relative.startsWith("..") && !path.isAbsolute(relative);
+  return !rel.startsWith("..") && !isAbsolute(rel);
 }
 
 export async function copyLibraries(
   options: CopyLibrariesOptions
 ): Promise<void> {
-  const libraryDir = path.resolve(options.libraryDir);
-  const outputDir = path.resolve(
-    options.outputDir,
-    resolveLibraryPath(options.platform)
+  const libraryDir = resolve(options.libraryDir);
+  const libOutputDir = resolve(
+    options.binaryPath,
+    resolveRelativeLibraryDir(options.platform)
   );
 
   // The destination is wiped before copying. Refuse when that would delete the source libraries or the build output itself.
-  if (isWithin(outputDir, libraryDir)) {
+  if (isWithin(libOutputDir, libraryDir)) {
     throw new Error(
-      `Library output (${outputDir}) would overwrite the library source (${libraryDir}).`
+      `Library output (${libOutputDir}) would overwrite the library source (${libraryDir}).`
     );
   }
 
-  if (isWithin(outputDir, path.resolve(options.outputDir))) {
+  if (isWithin(libOutputDir, resolve(options.binaryPath))) {
     throw new Error(
-      `Library output (${outputDir}) resolves to a parent of ${options.outputDir}; refusing to delete it.`
+      `Library output (${libOutputDir}) resolves to a parent of ${options.binaryPath}; refusing to delete it.`
     );
   }
 
@@ -161,30 +167,30 @@ export async function copyLibraries(
   );
 
   // `force` makes this a no-op when the folder doesn't exist
-  await rm(outputDir, { recursive: true, force: true });
+  await rm(libOutputDir, { recursive: true, force: true });
 
-  await mkdir(outputDir, { recursive: true });
+  await mkdir(libOutputDir, { recursive: true });
 
-  const missings: string[] = [];
+  const missingLibraries: string[] = [];
 
   await Promise.all(
     libraries.map(async (lib) => {
       if (!lib) return;
 
-      const libPath = path.resolve(libraryDir, lib);
+      const libPath = resolve(libraryDir, lib);
 
       if (!existsSync(libPath)) {
-        missings.push(lib);
+        missingLibraries.push(lib);
         return;
       }
 
-      await copyFile(libPath, path.resolve(outputDir, lib));
+      await copyFile(libPath, resolve(libOutputDir, lib));
     })
   );
 
-  if (missings.length > 0) {
+  if (missingLibraries.length > 0) {
     console.warn(
-      `[WARNING] Missing: ${missings.join(", ")}. Application might not run as expected.`
+      `[WARNING] Missing: ${missingLibraries.join(", ")}. Application might not run as expected.`
     );
   }
 
@@ -192,7 +198,7 @@ export async function copyLibraries(
     libraryDir,
     // Next to the lib folder: Contents/Resources on macOS, the package
     // folder on Linux / Windows
-    path.dirname(outputDir),
+    dirname(libOutputDir),
     options.libraries.filter((lib) => lib !== Library.SDL3Shadercross)
   );
 }
@@ -209,22 +215,22 @@ async function writeThirdPartyLicenses(
   libraries: Library[]
 ): Promise<void> {
   const sections: string[] = [];
-  const missings: string[] = [];
+  const missingLicenses: string[] = [];
 
   for (const lib of libraries) {
-    const file = path.resolve(libraryDir, `${lib}-THIRD-PARTY-LICENSES.md`);
+    const file = resolve(libraryDir, `${lib}-THIRD-PARTY-LICENSES.md`);
 
     if (!existsSync(file)) {
-      missings.push(path.basename(file));
+      missingLicenses.push(basename(file));
       continue;
     }
 
     sections.push((await readFile(file, "utf8")).trim());
   }
 
-  if (missings.length > 0) {
+  if (missingLicenses.length > 0) {
     console.warn(
-      `[WARNING] No licence file for: ${missings.join(", ")}. Re-download the ` +
+      `[WARNING] No licence file for: ${missingLicenses.join(", ")}. Re-download the ` +
         "libraries from a release that includes them, or add the notices yourself."
     );
   }
@@ -237,7 +243,7 @@ async function writeThirdPartyLicenses(
     "everything compiled into them, follow.\n";
 
   await writeFile(
-    path.resolve(outputDir, "THIRD-PARTY-LICENSES.md"),
+    resolve(outputDir, "THIRD-PARTY-LICENSES.md"),
     [header, ...sections].join("\n\n---\n\n") + "\n"
   );
 }

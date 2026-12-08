@@ -226,6 +226,7 @@ describe("PointerDispatcher", () => {
             },
             fillArc: () => {},
             fillRing: () => {},
+            fillTriangles: () => {},
             drawTexture: () => {},
           },
           font: { draw: () => {} },

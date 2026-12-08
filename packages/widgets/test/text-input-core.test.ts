@@ -10,10 +10,11 @@ import {
   recomputeScrollX,
   selectAll,
   selectionRange,
+  type TextInputState,
   xToCaret,
 } from "../src/widgets/text-input/core.ts";
 
-const state = (over: Partial<ReturnType<typeof makeTextInputState>> = {}) => ({
+const state = (over: Partial<TextInputState> = {}): TextInputState => ({
   ...makeTextInputState({ value: "hello" }),
   ...over,
 });

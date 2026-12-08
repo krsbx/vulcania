@@ -30,6 +30,7 @@ export const PaintOpKind = {
   Text: "text",
   Arc: "arc",
   Ring: "ring",
+  Triangles: "triangles",
 } as const;
 
 export type PaintOpKind = (typeof PaintOpKind)[keyof typeof PaintOpKind];
@@ -37,7 +38,7 @@ export type PaintOpKind = (typeof PaintOpKind)[keyof typeof PaintOpKind];
 /** One recorded draw call. Colors are packed u32s — see `parseColor`. */
 export type PaintOp =
   | {
-      op: PaintOpKind;
+      op: typeof PaintOpKind.Rect;
       x: number;
       y: number;
       w: number;
@@ -45,7 +46,7 @@ export type PaintOp =
       color: number;
     }
   | {
-      op: PaintOpKind;
+      op: typeof PaintOpKind.RoundedRect;
       x: number;
       y: number;
       w: number;
@@ -54,22 +55,44 @@ export type PaintOp =
       color: number;
     }
   | {
-      op: PaintOpKind;
+      op: typeof PaintOpKind.Texture;
       texture: unknown;
       x: number;
       y: number;
       w: number;
       h: number;
     }
-  | { op: PaintOpKind; x: number; y: number; text: string; tint: number }
   | {
-      op: PaintOpKind;
+      op: typeof PaintOpKind.Text;
+      x: number;
+      y: number;
+      text: string;
+      tint: number;
+    }
+  | {
+      op: typeof PaintOpKind.Arc;
       cx: number;
       cy: number;
       radius: number;
       innerRadius?: number;
       startAngle: number;
       endAngle: number;
+      color: number;
+    }
+  | {
+      op: typeof PaintOpKind.Ring;
+      cx: number;
+      cy: number;
+      radius: number;
+      innerRadius?: number;
+      startAngle: number;
+      endAngle: number;
+      color: number;
+    }
+  | {
+      op: typeof PaintOpKind.Triangles;
+      /** Flat [x, y, ...] triangle soup — three vertices per triangle. */
+      positions: number[];
       color: number;
     };
 
@@ -145,6 +168,7 @@ export function renderHeadless(
     drawTexture: (o) => ops.push({ op: PaintOpKind.Texture, ...o }),
     fillArc: (o) => ops.push({ op: PaintOpKind.Arc, ...o }),
     fillRing: (o) => ops.push({ op: PaintOpKind.Ring, ...o }),
+    fillTriangles: (o) => ops.push({ op: PaintOpKind.Triangles, ...o }),
   };
   const font: TextPainter = {
     draw: (_gpu, o) =>
