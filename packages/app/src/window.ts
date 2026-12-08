@@ -93,6 +93,9 @@ export class AppWindow {
   private readonly sizeH = new Int32Array(1);
   private readonly posX = new Int32Array(1);
   private readonly posY = new Int32Array(1);
+  private lastLayoutWidth = -1;
+  private lastLayoutHeight = -1;
+  private layoutDirty = true;
 
   public constructor(
     options: AppWindowOptions,
@@ -159,13 +162,30 @@ export class AppWindow {
   public reconcile(): void {
     if (!this.widget) return;
     this.reconciled = this.reconciler.reconcile(this.widget);
+    if (this.reconciler.changed) {
+      this.layoutDirty = true;
+    }
   }
 
   /** Layout the reconciled tree at the current window size. */
   public layout(): void {
     if (!this.reconciled) return;
-    this.layoutIndex.clear();
     const { width, height } = this.size;
+
+    if (
+      this.root &&
+      !this.layoutDirty &&
+      width === this.lastLayoutWidth &&
+      height === this.lastLayoutHeight
+    ) {
+      return;
+    }
+
+    this.layoutDirty = false;
+    this.lastLayoutWidth = width;
+    this.lastLayoutHeight = height;
+    this.layoutIndex.clear();
+
     this.root = layoutFlex({
       node: this.reconciled.widget,
       x: 0,
@@ -183,6 +203,11 @@ export class AppWindow {
     wheelEvents: (WheelInputEvent & { windowId: number })[]
   ): void {
     if (!this.root) return;
+
+    if (wheelEvents.length > 0) {
+      this.layoutDirty = true;
+    }
+
     this.pointer.dispatch({
       events: pointerEvents,
       root: this.root,
