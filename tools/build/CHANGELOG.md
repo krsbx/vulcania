@@ -1,5 +1,11 @@
 # @vulcania/build
 
+## 0.2.1
+
+### Patch Changes
+
+- f378f2a: Skippable library downloads
+
 ## 0.2.0
 
 ### Minor Changes

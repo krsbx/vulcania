@@ -1,5 +1,12 @@
 # @vulcania/tessellation
 
+## 0.2.1
+
+### Patch Changes
+
+- 64e2f62: Fix stale workers reference
+- @vulcania/layout@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

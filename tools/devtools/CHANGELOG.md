@@ -1,5 +1,15 @@
 # @vulcania/devtools
 
+## 0.2.1
+
+### Patch Changes
+
+- f378f2a: Skippable library downloads
+- @vulcania/app@0.2.1
+  - @vulcania/core@0.2.1
+  - @vulcania/layout@0.2.1
+  - @vulcania/paint@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # @vulcania/app
 
+## 0.2.1
+
+### Patch Changes
+
+- @vulcania/animation@0.2.1
+  - @vulcania/bindings@0.2.1
+  - @vulcania/core@0.2.1
+  - @vulcania/fonts@0.2.1
+  - @vulcania/gpu@0.2.1
+  - @vulcania/interactions@0.2.1
+  - @vulcania/layout@0.2.1
+  - @vulcania/paint@0.2.1
+  - @vulcania/widgets@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
