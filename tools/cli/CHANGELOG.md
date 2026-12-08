@@ -1,5 +1,15 @@
 # @vulcania/cli
 
+## 0.2.1
+
+### Patch Changes
+
+- f378f2a: Skippable library downloads
+- Updated dependencies [f378f2a]
+  - @vulcania/build@0.2.1
+  - @vulcania/devtools@0.2.1
+  - @vulcania/app@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,27 @@
 # vulcania
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [f378f2a]
+- Updated dependencies [64e2f62]
+  - @vulcania/build@0.2.1
+  - @vulcania/cli@0.2.1
+  - @vulcania/devtools@0.2.1
+  - @vulcania/tessellation@0.2.1
+  - @vulcania/animation@0.2.1
+  - @vulcania/app@0.2.1
+  - @vulcania/audio@0.2.1
+  - @vulcania/bindings@0.2.1
+  - @vulcania/core@0.2.1
+  - @vulcania/fonts@0.2.1
+  - @vulcania/gpu@0.2.1
+  - @vulcania/interactions@0.2.1
+  - @vulcania/layout@0.2.1
+  - @vulcania/paint@0.2.1
+  - @vulcania/widgets@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

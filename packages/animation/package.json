@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/animation",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "license": "MIT",
   "description": "Style animation engine: transitions, easings, packed-color interpolation",

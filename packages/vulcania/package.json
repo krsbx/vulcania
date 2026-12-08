@@ -1,6 +1,6 @@
 {
   "name": "vulcania",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "license": "MIT",
   "description": "Retained-mode GUI toolkit for Node ≥26.9 and Bun — SDL3 via runtime FFI, zero C",

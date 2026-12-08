@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/gpu",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "license": "MIT",
   "description": "Batched SDL3 renderer: geometry → SDL_Vertex buffers → SDL_RenderGeometry",
