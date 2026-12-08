@@ -32,9 +32,7 @@ function resolveWorkerSource(fromDir: string, specifier: string): string {
  * so packed SEA apps load minified worker files from `VULCANIA_WORKERS_DIR`,
  * and records each worker entry for separate bundling.
  */
-export function workersPlugin(
-  collected: Map<string, string>
-): TsdownPlugin {
+export function workersPlugin(collected: Map<string, string>): TsdownPlugin {
   const nameCounts = new Map<string, number>();
 
   const allocateOutName = (entryPath: string): string => {

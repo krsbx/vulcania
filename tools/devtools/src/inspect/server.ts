@@ -12,9 +12,9 @@
  *   GET  /api/node?windowId&stableId  states + resolved style detail
  *   GET  /                            the single-file UI
  */
-import { Worker } from "node:worker_threads";
-import { parseColor, type Painter } from "@vulcania/paint";
 import type { LayoutNode } from "@vulcania/layout";
+import { type Painter, parseColor } from "@vulcania/paint";
+import { Worker } from "node:worker_threads";
 import { nodeDetail } from "./detail.ts";
 import { snapshotWindow } from "./snapshot.ts";
 import type { InspectableApp, TreeSnapshot } from "./types.ts";
@@ -114,7 +114,10 @@ export function inspect(
             type: MainMessageType.RpcResult,
             id: msg.id,
             status: 400,
-            body: { ok: false, error: "windowId and stableId are required numbers" },
+            body: {
+              ok: false,
+              error: "windowId and stableId are required numbers",
+            },
           });
           return;
         }

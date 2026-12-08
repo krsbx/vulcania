@@ -185,7 +185,7 @@
       "name": "vulcania",
       "version": "0.1.0",
       "bin": {
-        "vulcania": "./dist/esm/bin.js",
+        "vulcania": "./dist/bin.js",
       },
       "dependencies": {
         "@vulcania/animation": "workspace:*",
@@ -244,7 +244,7 @@
       "name": "@vulcania/cli",
       "version": "0.1.0",
       "bin": {
-        "vulcania": "./dist/esm/bin/index.js",
+        "vulcania": "./dist/bin/index.js",
       },
       "dependencies": {
         "@vulcania/build": "workspace:*",

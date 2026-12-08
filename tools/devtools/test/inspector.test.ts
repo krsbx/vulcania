@@ -9,9 +9,9 @@ import type { LayoutNode } from "@vulcania/layout";
 import { afterAll, describe, expect, test } from "bun:test";
 import {
   inspect,
-  type InspectHandle,
   type InspectableApp,
   type InspectableWindow,
+  type InspectHandle,
   snapshotWindow,
 } from "../src/index.ts";
 
@@ -55,7 +55,9 @@ function label(text: string, stableId: number): LayoutNode {
   });
 }
 
-function fakeWindow(overrides: Partial<InspectableWindow> = {}): InspectableWindow {
+function fakeWindow(
+  overrides: Partial<InspectableWindow> = {}
+): InspectableWindow {
   const layoutIndex = new Map<number, LayoutNode>();
   const win: InspectableWindow = {
     id: 1,
@@ -145,7 +147,11 @@ describe("devtools inspector", () => {
 
     const frameData = frame!.data as {
       frame: number;
-      windows: Array<{ windowId: number; drawCalls: number; fontCache: number }>;
+      windows: Array<{
+        windowId: number;
+        drawCalls: number;
+        fontCache: number;
+      }>;
     };
     expect(frameData.frame).toBe(42);
     expect(frameData.windows[0]).toMatchObject({
@@ -155,7 +161,9 @@ describe("devtools inspector", () => {
     });
 
     const treeData = tree!.data as {
-      windows: Array<{ root: { stableId: number; children: Array<{ text?: string }> } }>;
+      windows: Array<{
+        root: { stableId: number; children: Array<{ text?: string }> };
+      }>;
     };
     expect(treeData.windows[0]!.root!.stableId).toBe(5);
     expect(treeData.windows[0]!.root!.children[0]!.text).toBe("hello");
@@ -167,14 +175,11 @@ describe("devtools inspector", () => {
     const handle = start(fakeApp([win]));
     await handle.ready;
 
-    const selected = await fetch(
-      `http://127.0.0.1:${handle.port}/select`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ windowId: 1, stableId: 9 }),
-      }
-    );
+    const selected = await fetch(`http://127.0.0.1:${handle.port}/select`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ windowId: 1, stableId: 9 }),
+    });
     expect(selected.ok).toBe(true);
     expect(win.paintOverlay).toBeFunction();
 
