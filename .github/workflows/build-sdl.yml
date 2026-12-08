@@ -10,7 +10,7 @@
 #   linux / macos / windows — platforms to build (all ticked by default);
 #              only the ticked ones are built and published.
 #
-# One run publishes one vulcania release tagged SDL3-<version> with five assets:
+# One run publishes one vulcania release tagged SDL3-<version> with six assets:
 #
 #   SDL3_linux.tar.gz   stripped x86_64 ELF soname + soname symlink
 #                       (built on ubuntu-24.04 → glibc ≥ 2.39 at runtime)
@@ -22,6 +22,8 @@
 #   SDL3_macos-x64.tar.gz
 #                       x86_64 slice of the universal2 dylib
 #   SDL3_windows.zip    x64 DLL
+#   SDL3_windows-arm64.zip
+#                       ARM64 DLL
 #
 # Option names verified against SDL 3.4.x — recheck the target tag's
 # CMakeLists when jumping majors.
@@ -157,12 +159,15 @@ jobs:
           LINUX: ${{ inputs.linux }}
           MACOS: ${{ inputs.macos }}
           WINDOWS: ${{ inputs.windows }}
-          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}]'
+          # windows_arm64 follows the windows tick like macOS's arch slices
+          # follow the macos tick — it just builds as its own job, because
+          # the toolchain differs (x64 native vs ARM64 cross compile).
+          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}, {"platform": "windows-arm64", "os": "windows-latest"}]'
         run: |
           set -euo pipefail
           matrix=$(jq -c \
             --arg linux "$LINUX" --arg macos "$MACOS" --arg windows "$WINDOWS" \
-            '{include: map(select({linux: $linux, macos: $macos, windows: $windows}[.platform] == "true"))}' \
+            '{include: map(select({linux: $linux, macos: $macos, windows: $windows, windows_arm64: $windows}[.platform] == "true"))}' \
             <<<"$ENTRIES")
           if [[ "$(jq '.include | length' <<<"$matrix")" == 0 ]]; then
             echo "::error::tick at least one platform (linux, macos, windows)"
@@ -185,6 +190,10 @@ jobs:
         shell: bash
     env:
       OSX_FLAGS: ${{ matrix.platform == 'macos' && '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' || '' }}
+      # windows-arm64 cross-compiles on the x64 image with the VS generator's
+      # ARM64 platform (the ARM64 build tools ship with Visual Studio). Empty
+      # on every other platform, where the native toolchain is right.
+      GENERATOR_PLATFORM: ${{ matrix.platform == 'windows-arm64' && '-A ARM64' || '' }}
     steps:
       - name: Install Linux build deps (decides which SDL backends get built in)
         if: matrix.platform == 'linux'
@@ -216,7 +225,7 @@ jobs:
           cmake -S lib-src -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
-            $OSX_FLAGS
+            $OSX_FLAGS $GENERATOR_PLATFORM
 
       - name: Build + install SDL3
         run: |
@@ -270,11 +279,27 @@ jobs:
               find sdl3-prefix -name "*.dylib" -type f -exec cp {} staging/ \;
               lipo -info staging/*.dylib
               ;;
-            windows)
+            windows|windows-arm64)
               find sdl3-prefix -name "*.dll" -type f -exec cp {} staging/ \;
               ;;
           esac
           ls -la staging/
+
+      # A cross build proves nothing about its target on its own: the PE
+      # header's machine field must say ARM64 (0xAA64) for every staged DLL.
+      - name: Verify ARM64 DLLs
+        if: matrix.platform == 'windows-arm64'
+        run: |
+          set -euo pipefail
+          for f in staging/*.dll; do
+            machine=$(powershell -NoProfile -Command \
+              "\$b=[IO.File]::ReadAllBytes((Resolve-Path '$f')); \$pe=[BitConverter]::ToInt32(\$b,0x3C); '{0:X4}' -f [BitConverter]::ToUInt16(\$b,\$pe+4)")
+            if [[ "$machine" != AA64 ]]; then
+              echo "::error::$(basename "$f") is machine $machine, not AA64 (ARM64)"
+              exit 1
+            fi
+            echo "$(basename "$f"): machine $machine (ARM64)"
+          done
 
       # The library's licence plus those of everything compiled into it,
       # kept in licenses/ in this repo (update it when bumping a library)
@@ -320,7 +345,7 @@ jobs:
           set -euo pipefail
           name="${LIB}_${PLATFORM}"
           case "$PLATFORM" in
-            windows)
+            windows|windows-arm64)
               powershell -NoProfile -Command \
                 "Compress-Archive -Path 'staging/*' -DestinationPath '${name}.zip' -Force"
               ;;
@@ -423,6 +448,7 @@ jobs:
           | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
           | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
           | ${LIB}_windows.zip | x64 DLL |
+          | ${LIB}_windows-arm64.zip | ARM64 DLL |
 
           Every archive includes \`${LIB}-THIRD-PARTY-LICENSES.md\`: the licence of
           $LIB and of every component compiled into it. Ship it with the library.

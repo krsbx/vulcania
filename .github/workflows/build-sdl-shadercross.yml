@@ -21,6 +21,11 @@
 #   extracts the archive and runs HLSL → SPIR-V → MSL with the CLI
 #   inside it, no loader-path overrides — a broken RPATH or missing bundled
 #   lib fails here, not on your machine.
+# - windows-arm64 is intentionally absent: SDL_shadercross links the upstream
+#   prebuilt DirectXShaderCompiler DLLs, which ship x64-Windows only, and an
+#   ARM64 process cannot load x64 DLLs. On ARM64 Windows devices the x64 CLI
+#   bundle is the offline path (it runs under emulation; the tool is
+#   dev-time-only and never ships inside a packed app).
 #
 # Build recipe mirrored from libsdl-org/SDL_shadercross's own
 # .github/workflows/main.yml (vendored/prebuilt splits, env-var discovery,

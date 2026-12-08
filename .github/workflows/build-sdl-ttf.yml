@@ -11,7 +11,7 @@
 #   linux / macos / windows — platforms to build (all ticked by default);
 #              only the ticked ones are built and published.
 #
-# One run publishes one vulcania release tagged SDL3_ttf-<version> with five
+# One run publishes one vulcania release tagged SDL3_ttf-<version> with six
 # assets:
 #
 #   SDL3_ttf_linux.tar.gz     stripped x86_64 ELF soname + soname symlink
@@ -23,6 +23,8 @@
 #                             arm64 slice of the universal2 dylib
 #   SDL3_ttf_macos-x64.tar.gz x86_64 slice of the universal2 dylib
 #   SDL3_ttf_windows.zip      x64 DLL
+#   SDL3_ttf_windows-arm64.zip
+#                             ARM64 DLL
 #
 # FreeType, HarfBuzz and plutosvg come from SDL_ttf's external/ submodules
 # and are statically linked (SDLTTF_VENDORED=ON) so the library is
@@ -185,12 +187,15 @@ jobs:
           LINUX: ${{ inputs.linux }}
           MACOS: ${{ inputs.macos }}
           WINDOWS: ${{ inputs.windows }}
-          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}]'
+          # windows_arm64 follows the windows tick like macOS's arch slices
+          # follow the macos tick — it just builds as its own job, because
+          # the toolchain differs (x64 native vs ARM64 cross compile).
+          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}, {"platform": "windows-arm64", "os": "windows-latest"}]'
         run: |
           set -euo pipefail
           matrix=$(jq -c \
             --arg linux "$LINUX" --arg macos "$MACOS" --arg windows "$WINDOWS" \
-            '{include: map(select({linux: $linux, macos: $macos, windows: $windows}[.platform] == "true"))}' \
+            '{include: map(select({linux: $linux, macos: $macos, windows: $windows, windows_arm64: $windows}[.platform] == "true"))}' \
             <<<"$ENTRIES")
           if [[ "$(jq '.include | length' <<<"$matrix")" == 0 ]]; then
             echo "::error::tick at least one platform (linux, macos, windows)"
@@ -213,6 +218,10 @@ jobs:
         shell: bash
     env:
       OSX_FLAGS: ${{ matrix.platform == 'macos' && '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' || '' }}
+      # windows-arm64 cross-compiles on the x64 image with the VS generator's
+      # ARM64 platform (the ARM64 build tools ship with Visual Studio). Empty
+      # on every other platform, where the native toolchain is right.
+      GENERATOR_PLATFORM: ${{ matrix.platform == 'windows-arm64' && '-A ARM64' || '' }}
     steps:
       # Only libSDL3_ttf ships, so SDL3 itself needs no video/audio backend
       # headers — just a toolchain.
@@ -256,7 +265,7 @@ jobs:
           cmake -S sdl3-src -B sdl3-build \
             -DCMAKE_BUILD_TYPE=Release \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
-            $OSX_FLAGS $console_flags
+            $OSX_FLAGS $console_flags $GENERATOR_PLATFORM
           cmake --build sdl3-build --config Release --parallel
           cmake --install sdl3-build --config Release --prefix "$PWD/sdl3-prefix"
           ls sdl3-prefix/lib
@@ -286,7 +295,7 @@ jobs:
               -DBUILD_SHARED_LIBS=ON \
               -DSDLTTF_VENDORED=ON \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
-              $arch_flags $rpath_flags
+              $arch_flags $rpath_flags $GENERATOR_PLATFORM
           done
 
       - name: Build + install SDL3_ttf
@@ -349,11 +358,27 @@ jobs:
               find dist -name "*.dylib" -type f -exec cp {} staging/ \;
               lipo -info staging/*.dylib
               ;;
-            windows)
+            windows|windows-arm64)
               find dist -name "*.dll" -type f -exec cp {} staging/ \;
               ;;
           esac
           ls -la staging/
+
+      # A cross build proves nothing about its target on its own: the PE
+      # header's machine field must say ARM64 (0xAA64) for every staged DLL.
+      - name: Verify ARM64 DLLs
+        if: matrix.platform == 'windows-arm64'
+        run: |
+          set -euo pipefail
+          for f in staging/*.dll; do
+            machine=$(powershell -NoProfile -Command \
+              "\$b=[IO.File]::ReadAllBytes((Resolve-Path '$f')); \$pe=[BitConverter]::ToInt32(\$b,0x3C); '{0:X4}' -f [BitConverter]::ToUInt16(\$b,\$pe+4)")
+            if [[ "$machine" != AA64 ]]; then
+              echo "::error::$(basename "$f") is machine $machine, not AA64 (ARM64)"
+              exit 1
+            fi
+            echo "$(basename "$f"): machine $machine (ARM64)"
+          done
 
       # The library's licence plus those of everything compiled into it,
       # kept in licenses/ in this repo (update it when bumping a library)
@@ -400,7 +425,7 @@ jobs:
                 fi
               done
               ;;
-            windows)
+            windows|windows-arm64)
               if ls staging/*.dll | grep -viE 'SDL3_ttf\.dll$'; then
                 echo "::warning::extra DLLs in staging — font libs may be shared, not static"
               fi
@@ -414,7 +439,7 @@ jobs:
           set -euo pipefail
           name="${LIB}_${PLATFORM}"
           case "$PLATFORM" in
-            windows)
+            windows|windows-arm64)
               powershell -NoProfile -Command \
                 "Compress-Archive -Path 'staging/*' -DestinationPath '${name}.zip' -Force"
               ;;
@@ -519,6 +544,7 @@ jobs:
           | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
           | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
           | ${LIB}_windows.zip | x64 DLL |
+          | ${LIB}_windows-arm64.zip | ARM64 DLL |
 
           Every archive includes \`${LIB}-THIRD-PARTY-LICENSES.md\`: the licence of
           $LIB and of every component compiled into it. Ship it with the library.
