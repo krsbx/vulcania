@@ -31,21 +31,33 @@ jobs:
 
   tests:
     runs-on: macos-latest
+    env:
+      VULCANIA_SDL3_PATH: ${{ github.workspace }}/examples/ffi/libSDL3.dylib
+      VULCANIA_SDL3_IMAGE_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_image.dylib
+      VULCANIA_SDL3_TTF_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_ttf.dylib
+      VULCANIA_SDL3_MIXER_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_mixer.dylib
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - name: Install SDL3
-        run: brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer
       - name: Install dependencies
         run: bun install
       - name: Build packages
         run: bun run build
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Tests (incl. golden snapshots)
         run: bun test
 
   selftest:
     name: selftest (${{ matrix.name }})
     runs-on: macos-latest
+    env:
+      VULCANIA_SDL3_PATH: ${{ github.workspace }}/examples/ffi/libSDL3.dylib
+      VULCANIA_SDL3_IMAGE_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_image.dylib
+      VULCANIA_SDL3_TTF_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_ttf.dylib
+      VULCANIA_SDL3_MIXER_PATH: ${{ github.workspace }}/examples/ffi/libSDL3_mixer.dylib
     strategy:
       fail-fast: false
       matrix:
@@ -75,11 +87,13 @@ jobs:
         if: matrix.node
         with:
           node-version: 26
-      - name: Install SDL3
-        run: brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer
       - name: Install dependencies
         run: bun install
       - name: Build packages
         run: bun run build
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: ${{ matrix.name }}
         run: ${{ matrix.cmd }}
