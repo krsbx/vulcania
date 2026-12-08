@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as tsdown } from "tsdown";
@@ -8,6 +9,7 @@ import {
   createRequirePlugin,
   lazyLoadFfiPlugin,
   virtualEntryPlugin,
+  workersPlugin,
 } from "../../plugins/index.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -30,6 +32,8 @@ export async function bundle(
 
   if (metadata) imports.unshift(appMetadataId);
 
+  const collectedWorkers = new Map<string, string>();
+
   await tsdown({
     deps: { neverBundle: ["bun"] },
     entry: { bundle: entryId },
@@ -38,6 +42,7 @@ export async function bundle(
       ...(metadata ? [appMetadataPlugin(metadata)] : []),
       lazyLoadFfiPlugin,
       createRequirePlugin,
+      workersPlugin(collectedWorkers),
     ],
     outDir: outputDir,
     outExtensions: () => ({ js: ".js" }),
@@ -54,4 +59,35 @@ export async function bundle(
       codeSplitting: false,
     },
   });
+
+  if (collectedWorkers.size > 0) {
+    const workersOutDir = resolve(outputDir, "workers");
+    await rm(workersOutDir, { recursive: true, force: true });
+
+    // Bundle each worker separately so codeSplitting: false produces one
+    // self-contained file per worker without shared chunks.
+    await Promise.all(
+      [...collectedWorkers].map(([entryPath, outName]) =>
+        tsdown({
+          deps: { neverBundle: ["bun"] },
+          entry: { [outName.replace(/\.js$/, "")]: entryPath },
+          plugins: [lazyLoadFfiPlugin, createRequirePlugin],
+          outDir: workersOutDir,
+          outExtensions: () => ({ js: ".js" }),
+          clean: false,
+          dts: false,
+          hash: false,
+          format: "esm",
+          platform: "node",
+          target: ["node26"],
+          sourcemap: false,
+          minify: true,
+          treeshake: true,
+          outputOptions: {
+            codeSplitting: false,
+          },
+        })
+      )
+    );
+  }
 }
