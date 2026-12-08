@@ -125,16 +125,28 @@ never fail for absence.
 ## Library distribution (release assets)
 
 `version.lock` pins the SDL family; `build-sdl-*.yml` builds and publishes
-archives per platform **and, on macOS, per architecture** — arm64 and x64
-thinned from the universal2 build with `lipo`, next to the universal
-archive (kept under the plain name, so old downloads keep working).
-Linux libraries are stripped with `--strip-unneeded`; CI fails the job if
-the exported symbol count changes, so stripping can never break a binding.
+archives per platform **and per architecture**. macOS slices are thinned
+from the universal2 build with `lipo`, next to the universal archive (kept
+under the plain name, so old downloads keep working); Windows publishes
+`SDL3_windows-arm64.zip` (ARM64 DLL, cross-compiled with the VS ARM64
+toolset, PE machine field asserted in CI) next to the x64
+`SDL3_windows.zip` — no universal equivalent exists, PE files carry a
+single machine type; Linux publishes `SDL3_linux-arm64.tar.gz`, built
+natively on the `ubuntu-24.04-arm` runner with the same glibc baseline as
+the x64 build. Sonames and DLL names are arch-independent, so every
+archive unpacks to the same filenames. SDL_shadercross has no arm64
+assets on purpose: it links the upstream prebuilt DirectXShaderCompiler
+binaries, which are x64-only for Windows and Linux; shader compilation is
+an offline dev-time step, so it can run on an x64/mac machine (on macOS,
+ARM64 works — the workflow builds DXC from source). Linux libraries are
+stripped with `--strip-unneeded`; CI fails the job if the exported symbol
+count changes, so stripping can never break a binding.
 
 `setupFfiCopy` / `getLibraryAssetLink` match the `<lib>_<platform>-<arch>`
 asset first and fall back to the plain asset where it covers the
-architecture (universal2 on macOS, x64 elsewhere); both take an optional
-`{ platform, architecture }` target to fetch another target's libraries.
+architecture (universal2 on macOS, x64 on Linux and Windows); both take
+an optional `{ platform, architecture }` target to fetch another target's
+libraries.
 
 Every archive carries its `<lib>-THIRD-PARTY-LICENSES.md`, and
 `copyLibraries` merges the license files of the **shipped** libraries into
@@ -239,8 +251,11 @@ is ours to remove, and the levers above remove it.
 
 ## Verification
 
-`pack.yml` — manual-dispatch workflow, matrix macOS / Windows / Ubuntu ×
-Bun / Node (fail-fast off so one platform never hides the others):
+`pack.yml` — manual-dispatch workflow, matrix macOS / Windows / Ubuntu /
+Windows-ARM64 / Linux-ARM64 (the native `windows-11-arm` /
+`ubuntu-24.04-arm` runners; Bun ships native builds for both; they need
+the `SDL3_*-arm64` release assets, so dispatch "Build SDL family" first)
+× Bun / Node (fail-fast off so one platform never hides the others):
 
 - packs `examples/dashboard.ts` with `scripts/pack-smoke.ts` through the
   **built** `@vulcania/build` (not source), libraries from
