@@ -74,7 +74,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && bun install --lockfile-only",
     "release": "bun run build && bun run bin/publish.ts",
-    "release:dry-run": "bun run build && bun run bin/publish.ts --dry-run"
+    "release:dry-run": "bun run build && bun run bin/publish.ts --dry-run",
+    "publish:first": "bun run build && bun run bin/publish.ts --first"
   },
   "author": "Muhammad Firdaus Sati",
   "repository": {
