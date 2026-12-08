@@ -1,8 +1,7 @@
 /**
- * Devtools inspector server — node:http + SSE, NOT Bun.serve: devtools
- * ships to apps running on BOTH Bun and Node, and SSE needs zero
- * dependencies. The App run loop awaits its frame delay, so this server
- * gets event-loop time between frames.
+ * Devtools inspector server — runs node:http + SSE + JSON serialization on
+ * a worker thread so the main UI loop only reads live App state when clients
+ * are connected or an RPC arrives.
  *
  * Protocol:
  *   GET  /events                      SSE — `frame` stats (≤10 Hz) +
@@ -13,18 +12,20 @@
  *   GET  /api/node?windowId&stableId  states + resolved style detail
  *   GET  /                            the single-file UI
  */
-import { readFile } from "node:fs/promises";
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
+import { Worker } from "node:worker_threads";
 import { parseColor, type Painter } from "@vulcania/paint";
 import type { LayoutNode } from "@vulcania/layout";
 import { nodeDetail } from "./detail.ts";
 import { snapshotWindow } from "./snapshot.ts";
 import type { InspectableApp, TreeSnapshot } from "./types.ts";
+import {
+  InspectorRpcOp,
+  MainMessageType,
+  type MainToWorkerMessage,
+  type WorkerInitData,
+  WorkerMessageType,
+  type WorkerToMainMessage,
+} from "./workers/index.ts";
 
 const ACCENT = "#e94560";
 const OUTLINE_PX = 2;
@@ -49,162 +50,171 @@ export interface InspectHandle {
   close(): Promise<void>;
 }
 
-interface Client {
-  res: ServerResponse;
-}
-
 export function inspect(
   app: InspectableApp,
   options: InspectOptions = {}
 ): InspectHandle {
-  const clients = new Set<Client>();
   let selection: { windowId: number; stableId: number } | null = null;
-
-  const broadcast = (event: string, payload: unknown): void => {
-    const chunk = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
-    for (const client of clients) client.res.write(chunk);
-  };
+  let boundPort = options.port ?? 6060;
+  let clientCount = 0;
+  let resolveClosed: (() => void) | null = null;
 
   const windowOf = (windowId: number): InspectableApp["all"][number] | null =>
     app.all.find((window) => window.id === windowId) ?? null;
 
-  const server: Server = createServer((req, res) => {
-    void route(req, res);
-  });
+  const ext = import.meta.url.endsWith(".ts") ? "ts" : "js";
+  const workerData: WorkerInitData = {
+    port: options.port ?? 6060,
+    host: options.host ?? "127.0.0.1",
+  };
+  const worker = new Worker(
+    new URL(`./workers/workers.${ext}`, import.meta.url),
+    {
+      workerData,
+    }
+  );
+  worker.unref();
 
-  const route = async (
-    req: IncomingMessage,
-    res: ServerResponse
-  ): Promise<void> => {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    try {
-      if (req.method === "GET" && url.pathname === "/") {
-        const html = await readFile(
-          new URL("./ui/inspect.html", import.meta.url),
-          "utf8"
-        );
-        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        res.end(html);
-        return;
-      }
+  const post = (msg: MainToWorkerMessage): void => {
+    worker.postMessage(msg);
+  };
 
-      if (req.method === "GET" && url.pathname === "/events") {
-        res.writeHead(200, {
-          "content-type": "text/event-stream",
-          "cache-control": "no-cache",
-          connection: "keep-alive",
-        });
-        res.write("retry: 1000\n\n");
-        const client: Client = { res };
-        clients.add(client);
-        req.on("close", () => {
-          clients.delete(client);
-        });
-        return;
-      }
+  worker.on("message", (msg: WorkerToMainMessage) => {
+    if (msg.type === WorkerMessageType.Listening) {
+      boundPort = msg.port;
+      return;
+    }
 
-      if (req.method === "POST" && url.pathname === "/select") {
-        const body = JSON.parse(await readBody(req)) as {
-          windowId?: number;
-          stableId?: number;
-        };
+    if (msg.type === WorkerMessageType.Clients) {
+      clientCount = msg.count;
+      return;
+    }
+
+    if (msg.type === WorkerMessageType.Closed) {
+      resolveClosed?.();
+      resolveClosed = null;
+      return;
+    }
+
+    if (msg.type === WorkerMessageType.Rpc) {
+      if (msg.op === InspectorRpcOp.Select) {
         if (
-          typeof body.windowId !== "number" ||
-          typeof body.stableId !== "number"
+          typeof msg.windowId !== "number" ||
+          typeof msg.stableId !== "number"
         ) {
-          res.writeHead(400, { "content-type": "application/json" });
-          res.end(JSON.stringify({ ok: false, error: "windowId and stableId are required numbers" }));
+          post({
+            type: MainMessageType.RpcResult,
+            id: msg.id,
+            status: 400,
+            body: { ok: false, error: "windowId and stableId are required numbers" },
+          });
           return;
         }
-        selection = { windowId: body.windowId, stableId: body.stableId };
+        selection = { windowId: msg.windowId, stableId: msg.stableId };
         for (const window of app.all) window.paintOverlay = null;
-        const window = windowOf(body.windowId);
+        const window = windowOf(msg.windowId);
         if (!window) {
-          res.writeHead(404, { "content-type": "application/json" });
-          res.end(JSON.stringify({ ok: false, error: "no such window" }));
+          post({
+            type: MainMessageType.RpcResult,
+            id: msg.id,
+            status: 404,
+            body: { ok: false, error: "no such window" },
+          });
           return;
         }
-        const { stableId } = body;
+        const { stableId } = msg;
         window.paintOverlay = (gpu: Painter, target) => {
           const node = target.layoutIndex.get(stableId);
           if (node) drawSelectionOutline(gpu, node);
         };
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ ok: true }));
+        post({
+          type: MainMessageType.RpcResult,
+          id: msg.id,
+          status: 200,
+          body: { ok: true },
+        });
         return;
       }
 
-      if (req.method === "POST" && url.pathname === "/clear") {
+      if (msg.op === InspectorRpcOp.Clear) {
         selection = null;
         for (const window of app.all) window.paintOverlay = null;
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ ok: true }));
+        post({
+          type: MainMessageType.RpcResult,
+          id: msg.id,
+          status: 200,
+          body: { ok: true },
+        });
         return;
       }
 
-      if (req.method === "GET" && url.pathname === "/api/node") {
-        const windowId = Number(url.searchParams.get("windowId"));
-        const stableId = Number(url.searchParams.get("stableId"));
-        const window = windowOf(windowId);
-        const detail = window ? nodeDetail(window, stableId) : null;
+      if (msg.op === InspectorRpcOp.NodeDetail) {
+        const window = windowOf(msg.windowId);
+        const detail = window ? nodeDetail(window, msg.stableId) : null;
         if (!detail) {
-          res.writeHead(404, { "content-type": "application/json" });
-          res.end(JSON.stringify({ error: "no such node" }));
+          post({
+            type: MainMessageType.RpcResult,
+            id: msg.id,
+            status: 404,
+            body: { error: "no such node" },
+          });
           return;
         }
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify(detail));
-        return;
+        post({
+          type: MainMessageType.RpcResult,
+          id: msg.id,
+          status: 200,
+          body: detail,
+        });
       }
-
-      res.writeHead(404, { "content-type": "text/plain" });
-      res.end("not found");
-    } catch (error) {
-      res.writeHead(500, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: String(error) }));
     }
-  };
+  });
 
   const frameTimer = setInterval(() => {
-    broadcast("frame", {
-      frame: app.frames,
-      windows: app.all.map((window) => ({
-        windowId: window.id,
-        title: window.title,
-        drawCalls: window.renderer.stats.drawCalls,
-        vertices: window.renderer.stats.vertices,
-        fontCache: window.font.cacheSize,
-        nodes: window.layoutIndex.size,
-      })),
-      selected: selection,
+    if (clientCount === 0) return;
+    post({
+      type: MainMessageType.Broadcast,
+      event: "frame",
+      payload: {
+        frame: app.frames,
+        windows: app.all.map((window) => ({
+          windowId: window.id,
+          title: window.title,
+          drawCalls: window.renderer.stats.drawCalls,
+          vertices: window.renderer.stats.vertices,
+          fontCache: window.font.cacheSize,
+          nodes: window.layoutIndex.size,
+        })),
+        selected: selection,
+      },
     });
   }, options.frameIntervalMs ?? FRAME_EVENT_MS);
 
   const treeTimer = setInterval(() => {
+    if (clientCount === 0) return;
     const snapshot: TreeSnapshot = {
       frame: app.frames,
       windows: app.all.map(snapshotWindow),
     };
-    broadcast("tree", snapshot);
+    post({
+      type: MainMessageType.Broadcast,
+      event: "tree",
+      payload: snapshot,
+    });
   }, options.treeIntervalMs ?? TREE_EVENT_MS);
-
-  server.listen(options.port ?? 6060, options.host ?? "127.0.0.1");
 
   return {
     get port(): number {
-      const address = server.address();
-      return typeof address === "object" && address
-        ? address.port
-        : (options.port ?? 6060);
+      return boundPort;
     },
-    close(): Promise<void> {
+    async close(): Promise<void> {
       clearInterval(frameTimer);
       clearInterval(treeTimer);
-      for (const client of clients) client.res.end();
-      clients.clear();
-      return new Promise((resolve) => {
-        server.close(() => resolve());
+      await new Promise<void>((resolve) => {
+        resolveClosed = resolve;
+        post({ type: MainMessageType.Close });
       });
+      await worker.terminate();
     },
   };
 }
@@ -223,16 +233,4 @@ function drawSelectionOutline(gpu: Painter, node: LayoutNode): void {
   gpu.fillRect({ x, y: y + h - t, w, h: t, color });
   gpu.fillRect({ x, y, w: t, h, color });
   gpu.fillRect({ x: x + w - t, y, w: t, h, color });
-}
-
-function readBody(req: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let body = "";
-    req.setEncoding("utf8");
-    req.on("data", (chunk: string) => {
-      body += chunk;
-    });
-    req.on("end", () => resolve(body));
-    req.on("error", reject);
-  });
 }
