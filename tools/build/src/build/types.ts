@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { tscBinary as tsc } from "./typescript.ts";
+import { getTscBinary } from "./typescript.ts";
 
 function run(command: string, args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -44,7 +44,7 @@ export async function build(source: string, outDir: string = "dist/types") {
 
   try {
     // `process.execPath` is whichever runtime is running the build.
-    await run(process.execPath, [tsc, "-p", tsconfig], source);
+    await run(process.execPath, [getTscBinary(), "-p", tsconfig], source);
   } finally {
     await rm(tsconfig, { force: true });
   }
