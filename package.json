@@ -1,5 +1,5 @@
 {
-  "name": "vulcania",
+  "name": "vulcania-monorepo",
   "description": "Retained-mode GUI toolkit for Node ≥26.9 and Bun — SDL3 via runtime FFI, zero C",
   "module": "index.ts",
   "type": "module",
@@ -40,7 +40,8 @@
     "lint-staged": "^17.4.1",
     "prettier": "^3.9.10",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.68.0"
+    "typescript-eslint": "^8.68.0",
+    "vulcania": "workspace:*"
   },
   "workspaces": [
     "packages/*",

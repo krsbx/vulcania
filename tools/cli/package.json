@@ -24,6 +24,11 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
+    },
+    "./bin": {
+      "types": "./dist/types/bin/index.d.ts",
+      "import": "./dist/esm/bin/index.js",
+      "require": "./dist/cjs/bin/index.cjs"
     }
   },
   "devDependencies": {
