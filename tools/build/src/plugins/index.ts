@@ -6,3 +6,4 @@ export {
   type BundleAppMetadata,
 } from "./metadata.ts";
 export { createRequirePlugin } from "./require.ts";
+export { workersPlugin } from "./workers.ts";

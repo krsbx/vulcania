@@ -6,6 +6,7 @@ import { resolveSeaOutputPath } from "../../resolver.ts";
 import { runtime } from "../../runtime.ts";
 import {
   copyLibraries,
+  copyWorkers,
   moveBinary,
   resolvePackageDir,
   runPackPipeline,
@@ -60,6 +61,13 @@ export async function pack(options: WindowsPackOptions): Promise<void> {
           libraries,
         });
       }
+
+      // Minified workers go to <packageDir>/workers
+      await copyWorkers({
+        workersDir: resolve(options.outputDir, "workers"),
+        platform: Platform.Windows,
+        binaryPath,
+      });
     },
     // Applied at compile time by the Bun backend
     { windows: resolveWindowsMetadata(options) }

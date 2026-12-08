@@ -4,6 +4,7 @@ import { Platform } from "../../enums.ts";
 import { resolveSeaOutputPath } from "../../resolver.ts";
 import {
   copyLibraries,
+  copyWorkers,
   moveBinary,
   resolvePackageDir,
   runPackPipeline,
@@ -82,5 +83,12 @@ export async function pack(options: LinuxPackOptions): Promise<void> {
         libraries,
       });
     }
+
+    // Minified workers go to <packageDir>/workers
+    await copyWorkers({
+      workersDir: resolve(options.outputDir, "workers"),
+      platform: Platform.Linux,
+      binaryPath,
+    });
   });
 }

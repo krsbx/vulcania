@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "The vulcania CLI: download the pre-built SDL libraries, run apps with hot reload, and pack them for Windows, macOS and Linux",
   "bin": {
-    "vulcania": "./dist/esm/bin/index.js"
+    "vulcania": "./dist/bin/index.js"
   },
   "author": "Muhammad Firdaus Sati",
   "repository": {
@@ -21,14 +21,12 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.cjs"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./bin": {
-      "types": "./dist/types/bin/index.d.ts",
-      "import": "./dist/esm/bin/index.js",
-      "require": "./dist/cjs/bin/index.cjs"
+      "types": "./dist/bin/index.d.ts",
+      "import": "./dist/bin/index.js"
     }
   },
   "devDependencies": {

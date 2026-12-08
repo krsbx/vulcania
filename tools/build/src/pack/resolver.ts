@@ -5,6 +5,7 @@ import {
   Library,
   LibraryRelativeDir,
   Platform,
+  WorkerRelativeDir,
 } from "./enums.ts";
 import type { SeaOptions } from "./types.ts";
 
@@ -37,6 +38,24 @@ export function resolveRelativeLibraryDir(
 
     case Platform.MacOS:
       return LibraryRelativeDir.MacOS;
+
+    default:
+      throw new Error(`Unsupported platform: ${platform}!`);
+  }
+}
+
+export function resolveRelativeWorkerDir(
+  platform: Platform
+): WorkerRelativeDir {
+  switch (platform) {
+    case Platform.Windows:
+      return WorkerRelativeDir.Windows;
+
+    case Platform.Linux:
+      return WorkerRelativeDir.Linux;
+
+    case Platform.MacOS:
+      return WorkerRelativeDir.MacOS;
 
     default:
       throw new Error(`Unsupported platform: ${platform}!`);

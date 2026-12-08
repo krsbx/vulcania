@@ -15,6 +15,12 @@ export const packCommand = defineCommand({
   summary:
     "Pack the app into a distributable package for each platform in the config",
   options: {
+    entry: {
+      short: "e",
+      argument: "PATH",
+      description:
+        "App entry to pack, relative to the current folder (default: config.entry)",
+    },
     out: {
       short: "o",
       argument: "PATH",
@@ -23,7 +29,11 @@ export const packCommand = defineCommand({
     },
     config: configOption,
   },
-  async run({ out: outFlag, config: configFlag }): Promise<void> {
+  async run({
+    entry: entryFlag,
+    out: outFlag,
+    config: configFlag,
+  }): Promise<void> {
     const loaded = await loadConfig({ configFile: configFlag });
 
     if (!loaded) {
@@ -41,7 +51,9 @@ export const packCommand = defineCommand({
     // walked up to the package root. `--out` is a CLI flag, so it stays
     // relative to the working directory.
     const configDir = dirname(configPath);
-    const entryPoint = resolve(configDir, config.entry);
+    const entryPoint = entryFlag
+      ? resolve(entryFlag)
+      : resolve(configDir, config.entry);
 
     if (outFlag && config.output) {
       console.warn(

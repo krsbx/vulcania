@@ -13,6 +13,16 @@ import { type DecodedEvents, EventDecoder } from "./events.ts";
 import { AppWindow, type AppWindowOptions, type RGBA } from "./window.ts";
 
 const FRAME_MS = 16; // ~60fps frame limiter
+const EMPTY_EVENTS: never[] = [];
+
+function eventsForWindow<T extends { windowId: number }>(
+  list: T[],
+  windowId: number
+): T[] {
+  return list.length === 0
+    ? EMPTY_EVENTS
+    : list.filter((e) => e.windowId === windowId);
+}
 
 /** SDL_WINDOW_HIGH_PIXEL_DENSITY — SDL_video.h:210 (a #define, not in the
  *  generated SdlDefines; same story as the audio default-device id). */
@@ -175,6 +185,8 @@ export class App {
    */
   public async run(frameBody: (app: App) => void): Promise<void> {
     while (this.running) {
+      const frameStart = performance.now();
+
       const events = this.decoder.decode(() =>
         sdl.SDL_PollEvent({ event: this.decoder.data })
       );
@@ -191,9 +203,9 @@ export class App {
         window.reconcile();
         window.layout();
         window.dispatch(
-          events.pointerEvents.filter((e) => e.windowId === window.id),
-          events.keyboardEvents.filter((e) => e.windowId === window.id),
-          events.wheelEvents.filter((e) => e.windowId === window.id)
+          eventsForWindow(events.pointerEvents, window.id),
+          eventsForWindow(events.keyboardEvents, window.id),
+          eventsForWindow(events.wheelEvents, window.id)
         );
         window.paint(performance.now());
       }
@@ -202,7 +214,10 @@ export class App {
       this.flushDestroyQueue();
       this.onFrameEnd?.(this);
 
-      await setTimeout(FRAME_MS);
+      // Subtract frame work time to hold ~60fps; setTimeout(0) still yields to
+      // the event loop so in-process servers (devtools inspector) stay responsive.
+      const delay = Math.max(0, FRAME_MS - (performance.now() - frameStart));
+      await setTimeout(delay);
     }
 
     this.teardown();

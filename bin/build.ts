@@ -1,24 +1,6 @@
 import { $ } from "bun";
 
-type PackagePath = `packages/${string & {}}` | (string & {});
-
-const series: PackagePath[] = [
-  "packages/layout",
-  "packages/tessellation",
-  "packages/bindings",
-  "packages/audio",
-  "packages/gpu",
-  "packages/fonts",
-  "packages/core",
-  "packages/animation",
-  "packages/interactions",
-  "packages/paint",
-  "packages/widgets",
-  "packages/app",
-  "tools/devtools",
-  "tools/cli",
-  "packages/vulcania",
-];
+type PackagePath = `packages/${string & {}}` | `tools/${string & {}}`;
 
 function logBuild(dir: string | string[]): void {
   const dirs = (Array.isArray(dir) ? dir : [dir]).map((dir) =>
@@ -39,9 +21,9 @@ async function build(
   path: string,
   retryCount: number = 0,
   maxRetryCount: number = 3
-): Promise<$.ShellPromise> {
+): Promise<void> {
   try {
-    return $`cd ${path} && bun run build`.quiet();
+    await $`cd ${path} && bun run build`.quiet();
   } catch (err) {
     await Bun.sleep(1000);
 
@@ -54,7 +36,7 @@ async function build(
 }
 
 async function buildAll(
-  dirs: string[],
+  dirs: PackagePath[],
   mode: "series" | "parallel",
   context: string
 ): Promise<void> {
@@ -76,4 +58,31 @@ async function buildAll(
 }
 
 await buildAll(["tools/build"], "series", "tools");
-await buildAll(series, "series", "packages.series");
+await buildAll(["packages/layout", "packages/bindings"], "parallel", "tier 1");
+await buildAll(
+  [
+    "packages/tessellation",
+    "packages/animation",
+    "packages/core",
+    "packages/gpu",
+    "packages/audio",
+  ],
+  "parallel",
+  "tier 2"
+);
+await buildAll(
+  ["packages/fonts", "packages/interactions", "packages/paint"],
+  "parallel",
+  "tier 3"
+);
+await buildAll(
+  [
+    "packages/widgets",
+    "packages/app",
+    "tools/devtools",
+    "tools/cli",
+    "packages/vulcania",
+  ],
+  "series",
+  "packages.series"
+);
