@@ -3,6 +3,7 @@ import {
   chmod,
   copyFile,
   mkdir,
+  readdir,
   readFile,
   rm,
   writeFile,
@@ -14,6 +15,7 @@ import { Library, type Platform } from "../enums.ts";
 import {
   resolveLibraryFileName,
   resolveRelativeLibraryDir,
+  resolveRelativeWorkerDir,
   resolveTargetArchitecture,
 } from "../resolver.ts";
 import { sea } from "../sea/index.ts";
@@ -65,8 +67,12 @@ export async function runPackPipeline(
     // Finishing touch for platform specific
     await fn(seaOptions, libraries);
   } finally {
-    // Remove old bundle.js files
+    // Remove old bundle.js and staged workers
     await rm(bundlePath);
+    await rm(resolve(options.outputDir, "workers"), {
+      recursive: true,
+      force: true,
+    });
   }
 }
 
@@ -200,6 +206,35 @@ export async function copyLibraries(
     // folder on Linux / Windows
     dirname(libOutputDir),
     options.libraries.filter((lib) => lib !== Library.SDL3Shadercross)
+  );
+}
+
+interface CopyWorkersOptions {
+  /** Staged minified workers directory from `bundle()` */
+  workersDir: string;
+  platform: Platform;
+  binaryPath: string;
+}
+
+export async function copyWorkers(options: CopyWorkersOptions): Promise<void> {
+  const workersDir = resolve(options.workersDir);
+  if (!existsSync(workersDir)) return;
+
+  const files = await readdir(workersDir);
+  if (files.length === 0) return;
+
+  const workersOutputDir = resolve(
+    options.binaryPath,
+    resolveRelativeWorkerDir(options.platform)
+  );
+
+  await rm(workersOutputDir, { recursive: true, force: true });
+  await mkdir(workersOutputDir, { recursive: true });
+
+  await Promise.all(
+    files.map((file) =>
+      copyFile(resolve(workersDir, file), resolve(workersOutputDir, file))
+    )
   );
 }
 
