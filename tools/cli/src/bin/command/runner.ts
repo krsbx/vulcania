@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { OptionType } from "./enums.ts";
 import { UsageError } from "./error.ts";
 import { formatCommandHelp } from "./formatter.ts";
 import type { Command, CommandOption, OptionValues } from "./types.ts";
@@ -10,11 +11,18 @@ export async function runCommand(
   const options = Object.fromEntries(
     Object.entries(command.options).map(([name, option]) => [
       name,
-      { type: "string" as const, short: option.short },
+      {
+        type:
+          option.type === OptionType.Number
+            ? "string"
+            : (option.type ?? OptionType.String),
+        // parseArgs rejects `short: undefined`, so only set it when given
+        ...(option.short !== undefined && { short: option.short }),
+      },
     ])
   );
 
-  let values: Record<string, string | boolean | undefined>;
+  let values: Record<string, string | boolean | number | undefined>;
 
   try {
     ({ values } = parseArgs({
@@ -48,6 +56,17 @@ export async function runCommand(
         `Invalid --${name} "${value}". Expected one of: ${option.choices.join(", ")}`,
         command.name
       );
+    }
+
+    if (option.type === OptionType.Number && value) {
+      if (!Number.isFinite(Number(value))) {
+        throw new UsageError(
+          `Invalid --${name} "${value}". Expected number`,
+          command.name
+        );
+      }
+
+      values[name] = Number(values[name]);
     }
   }
 

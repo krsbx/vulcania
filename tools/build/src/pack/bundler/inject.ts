@@ -4,6 +4,7 @@
 // resolver (pinned to version.lock — update it on a dylib bump).
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
+import { LIBRARY_ENV } from "../../../../shared/constants.ts";
 import { Library } from "../enums.ts";
 import {
   getHostPlatform,
@@ -11,24 +12,12 @@ import {
   resolveRelativeLibraryDir,
 } from "../resolver.ts";
 
-const LIBRARY_ENV: Record<Library, string> = {
-  [Library.SDL3]: "VULCANIA_SDL3_PATH",
-  [Library.SDL3Image]: "VULCANIA_SDL3_IMAGE_PATH",
-  [Library.SDL3Mixer]: "VULCANIA_SDL3_MIXER_PATH",
-  [Library.SDL3Ttf]: "VULCANIA_SDL3_TTF_PATH",
-  [Library.SDL3Shadercross]: "VULCANIA_SDL3_SHADERCROSS_PATH",
-};
-
 const platform = getHostPlatform();
 
-function resolveLoadPath(library: Library): string {
-  return resolve(
+for (const library of Object.values(Library)) {
+  process.env[LIBRARY_ENV[library]] = resolve(
     realpathSync(process.execPath),
     resolveRelativeLibraryDir(platform),
     resolveLibraryFileName(library, platform)
   );
-}
-
-for (const library of Object.values(Library)) {
-  process.env[LIBRARY_ENV[library]] = resolveLoadPath(library);
 }

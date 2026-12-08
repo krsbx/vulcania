@@ -6,31 +6,31 @@ import {
   resolveConfigArchitecture,
   resolveConfigPlatforms,
 } from "../config/resolver.ts";
+import { formatTargetDirName } from "../resolver.ts";
 import { assertConfigLibrary } from "./asserts.ts";
 import { configOption, defineCommand } from "./command/index.ts";
-import { formatTargetDirName } from "./resolver.ts";
 
 export const downloadCommand = defineCommand({
   name: "download",
-  summary: "Download Vulcania pre-built FFI library",
+  summary:
+    "Download the pre-built SDL libraries for each platform in the config, or for --platform",
   options: {
     out: {
       short: "o",
       argument: "PATH",
       description:
-        "Directory to store the pre-built FFI. With a config, replaces config.library (one PLATFORM-ARCH folder per platform)",
+        "Folder to download into. With a config, replaces config.library (one <platform>-<arch> folder per platform)",
     },
     platform: {
       short: "p",
       choices: [Platform.Windows, Platform.Linux, Platform.MacOS],
-      description:
-        "Platform to download for. With a config, downloads only this platform",
+      description: "Platform to download for. With a config, only this one",
     },
     arch: {
       short: "a",
       choices: [Architecture.ARM64, Architecture.X64],
       description:
-        "Architecture to download for. Defaults to the config's, or the host's",
+        "Architecture to download for (default: the config's, or this machine's)",
     },
     config: configOption,
   },

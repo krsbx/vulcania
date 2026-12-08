@@ -1,4 +1,5 @@
 import { sdl } from "@vulcania/bindings";
+import { setTimeout } from "node:timers/promises";
 import type { AudioPlayer } from "./player.ts";
 import { bytesPerFrame, writeAudioSpec } from "./spec.ts";
 import type { AudioStreamHandle, StreamStats } from "./types.ts";
@@ -11,10 +12,6 @@ const DRAIN_CAP_BYTES = 256 * 1024;
 /** Backpressure poll interval — the device drains in realtime, so this
  * always keeps up while bounding memory to the ceiling below. */
 const DRAIN_POLL_MS = 10;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * Stream a WAV file (or any byte stream) into a player with bounded
@@ -130,7 +127,7 @@ export async function streamWav(
           const bytes = chunk as Uint8Array;
           bytesStreamed += bytes.byteLength;
 
-          while (player.queued > highWater) await sleep(DRAIN_POLL_MS);
+          while (player.queued > highWater) await setTimeout(DRAIN_POLL_MS);
 
           parser.push(bytes);
         }
@@ -141,7 +138,7 @@ export async function streamWav(
       for await (const chunk of source) {
         bytesStreamed += chunk.byteLength;
 
-        while (player.queued > highWater) await sleep(DRAIN_POLL_MS);
+        while (player.queued > highWater) await setTimeout(DRAIN_POLL_MS);
 
         parser.push(chunk);
       }

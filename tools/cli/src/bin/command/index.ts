@@ -16,5 +16,5 @@ export const configOption = {
   short: "c",
   argument: "PATH",
   description:
-    "Config file to use (default: the nearest vulcania.config.*, searching up to the package root)",
+    "Config file to use (default: the nearest vulcania.config.*, up to the package root)",
 } as const satisfies CommandOption;

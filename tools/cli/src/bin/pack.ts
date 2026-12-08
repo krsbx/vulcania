@@ -6,19 +6,20 @@ import {
   resolveConfigArchitecture,
   resolveConfigPlatforms,
 } from "../config/resolver.ts";
+import { formatTargetDirName } from "../resolver.ts";
 import { assertRequiredConfig } from "./asserts.ts";
 import { configOption, defineCommand } from "./command/index.ts";
-import { formatTargetDirName } from "./resolver.ts";
 
 export const packCommand = defineCommand({
   name: "pack",
-  summary: "Pack the app in the config into a package per platform",
+  summary:
+    "Pack the app into a distributable package for each platform in the config",
   options: {
     out: {
       short: "o",
       argument: "PATH",
       description:
-        "Directory to write the packages to (default: config.output, or dist next to the config)",
+        "Folder to write the packages to (default: config.output, or dist next to the config)",
     },
     config: configOption,
   },

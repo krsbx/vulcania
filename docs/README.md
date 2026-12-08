@@ -23,6 +23,7 @@ restructured around three goals flying-pan lacked:
 | [LAYOUT.md](./LAYOUT.md)             | The flexbox engine: minimal injected LayoutContext, semantics, engine map, headless testing         |
 | [RENDERING.md](./RENDERING.md)       | Batched renderer, vertex format, SDF shapes, fonts, canvas/SVG strategy                             |
 | [PACKING.md](./PACKING.md)           | `@vulcania/build` pack: bundler, Bun/Node SEA backends, per-platform packers, dylib contract        |
+| [HOT-RELOAD.md](./HOT-RELOAD.md)     | `vulcania dev`: hot reload via module hooks (Node + Bun), import-graph watching                     |
 | [AUDIO.md](./AUDIO.md)               | `@vulcania/audio`: push-model audio over SDL_AudioStream, WAV parsing, device gating                |
 | [ROADMAP.md](./ROADMAP.md)           | Build phases with exit criteria                                                                     |
 
