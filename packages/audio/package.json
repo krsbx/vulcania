@@ -17,7 +17,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun run build.ts"
+    "build": "bun run build.ts",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
   },
   "dependencies": {
     "@vulcania/bindings": "workspace:*"
@@ -33,5 +35,8 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
     }
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }

@@ -40,3 +40,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .DS_Store
 
 ffi
+
+# copied from root LICENSE during prepack and removed on postpack
+packages/*/LICENSE
+tools/*/LICENSE

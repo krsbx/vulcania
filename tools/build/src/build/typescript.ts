@@ -7,16 +7,36 @@ import { pathToFileURL } from "node:url";
 // hoisted into a shared `rolldown-runtime-*` chunk instead of being inlined.
 const require = createRequire(import.meta.url);
 
-// TS 7 native compiler (aliased as `@typescript/native` at the repo root).
-const tscPkg = require.resolve("@typescript/native/package.json");
+let cachedTscBinary: string | undefined;
+let cachedTsNativeModuleUrl: string | undefined;
 
-/** Path to the TS 7 `tsc` binary. */
-export const tscBinary: string = resolve(
-  dirname(tscPkg),
-  require(tscPkg).bin.tsc
-);
+function resolveTsPackage(): string {
+  try {
+    return require.resolve("@typescript/native/package.json");
+  } catch {
+    return require.resolve("typescript/package.json");
+  }
+}
+
+/** Path to the TS 7 `tsc` binary (falls back to `typescript` outside the monorepo). */
+export function getTscBinary(): string {
+  if (!cachedTscBinary) {
+    const tscPkg = resolveTsPackage();
+    cachedTscBinary = resolve(dirname(tscPkg), require(tscPkg).bin.tsc);
+  }
+  return cachedTscBinary;
+}
 
 /** `file://` URL of the TS 7 module, for rolldown-plugin-dts's `tsgo`. */
-export const tsNativeModuleUrl: string = pathToFileURL(
-  require.resolve("@typescript/native")
-).href;
+export function getTsNativeModuleUrl(): string {
+  if (!cachedTsNativeModuleUrl) {
+    let entry: string;
+    try {
+      entry = require.resolve("@typescript/native");
+    } catch {
+      entry = require.resolve("typescript");
+    }
+    cachedTsNativeModuleUrl = pathToFileURL(entry).href;
+  }
+  return cachedTsNativeModuleUrl;
+}
