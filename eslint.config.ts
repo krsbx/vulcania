@@ -56,6 +56,9 @@ export default [
       "**/build/**",
       "**/generated/**",
       "**/*.d.ts",
+      // Pack output — packed apps carry minified worker JS that can never
+      // satisfy the source rules.
+      "out/**",
       // Pinned header submodules (codegen input only).
       "vendor/**",
     ],

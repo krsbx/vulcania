@@ -87,6 +87,7 @@ export const downloadCommand = defineCommand({
             formatTargetDirName(targetPlatform, targetArch)
           ),
           target: { architecture: targetArch, platform: targetPlatform },
+          libraries: config.libraries ?? {},
         });
       })
     );

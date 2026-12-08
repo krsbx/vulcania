@@ -3,11 +3,10 @@ import { WORKER_STATE } from "./constants.ts";
 import { TessellationWorkerOp } from "./enums.ts";
 import type { WorkerRequest, WorkerResponse } from "./types.ts";
 
-let worker: Worker | null = null;
-let nextJobId = 1;
-
 function getWorker(): Worker {
-  if (worker) return worker;
+  // WORKER_STATE.worker is the single source of truth — terminate reads it
+  const existing = WORKER_STATE.worker;
+  if (existing) return existing;
   const instance = import.meta.url.endsWith(".ts")
     ? new Worker(new URL("./workers.ts", import.meta.url))
     : new Worker(new URL("./workers.js", import.meta.url));
@@ -40,7 +39,7 @@ function getWorker(): Worker {
 
     WORKER_STATE.pending.clear();
 
-    worker = null;
+    WORKER_STATE.worker = null;
   });
 
   instance.on("exit", (code) => {
@@ -49,17 +48,17 @@ function getWorker(): Worker {
       for (const job of WORKER_STATE.pending.values()) job.reject(err);
       WORKER_STATE.pending.clear();
     }
-    worker = null;
+    WORKER_STATE.worker = null;
   });
 
-  worker = instance;
+  WORKER_STATE.worker = instance;
   return instance;
 }
 
 export function runInWorker<T>(
   buildRequest: (id: number) => WorkerRequest
 ): Promise<T> {
-  const id = nextJobId++;
+  const id = WORKER_STATE.nextJobId++;
   const w = getWorker();
 
   return new Promise<T>((resolve, reject) => {
