@@ -1,0 +1,108 @@
+{
+  "name": "vulcania",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Retained-mode GUI toolkit for Node ≥26.9 and Bun — SDL3 via runtime FFI, zero C",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "packages/vulcania"
+  },
+  "keywords": [
+    "gui",
+    "toolkit",
+    "sdl3",
+    "ffi",
+    "typescript",
+    "bun",
+    "desktop",
+    "ui"
+  ],
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
+  },
+  "dependencies": {
+    "@vulcania/animation": "workspace:*",
+    "@vulcania/app": "workspace:*",
+    "@vulcania/audio": "workspace:*",
+    "@vulcania/bindings": "workspace:*",
+    "@vulcania/core": "workspace:*",
+    "@vulcania/fonts": "workspace:*",
+    "@vulcania/gpu": "workspace:*",
+    "@vulcania/interactions": "workspace:*",
+    "@vulcania/layout": "workspace:*",
+    "@vulcania/paint": "workspace:*",
+    "@vulcania/tessellation": "workspace:*",
+    "@vulcania/widgets": "workspace:*"
+  },
+  "devDependencies": {
+    "@vulcania/build": "workspace:*",
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./audio": {
+      "types": "./dist/types/audio.d.ts",
+      "import": "./dist/esm/audio.js",
+      "require": "./dist/cjs/audio.cjs"
+    },
+    "./tessellation": {
+      "types": "./dist/types/tessellation.d.ts",
+      "import": "./dist/esm/tessellation.js",
+      "require": "./dist/cjs/tessellation.cjs"
+    },
+    "./layout": {
+      "types": "./dist/types/layout.d.ts",
+      "import": "./dist/esm/layout.js",
+      "require": "./dist/cjs/layout.cjs"
+    },
+    "./animation": {
+      "types": "./dist/types/animation.d.ts",
+      "import": "./dist/esm/animation.js",
+      "require": "./dist/cjs/animation.cjs"
+    },
+    "./paint": {
+      "types": "./dist/types/paint.d.ts",
+      "import": "./dist/esm/paint.js",
+      "require": "./dist/cjs/paint.cjs"
+    },
+    "./fonts": {
+      "types": "./dist/types/fonts.d.ts",
+      "import": "./dist/esm/fonts.js",
+      "require": "./dist/cjs/fonts.cjs"
+    },
+    "./gpu": {
+      "types": "./dist/types/gpu.d.ts",
+      "import": "./dist/esm/gpu.js",
+      "require": "./dist/cjs/gpu.cjs"
+    },
+    "./interactions": {
+      "types": "./dist/types/interactions.d.ts",
+      "import": "./dist/esm/interactions.js",
+      "require": "./dist/cjs/interactions.cjs"
+    },
+    "./bindings": {
+      "types": "./dist/types/bindings.d.ts",
+      "import": "./dist/esm/bindings.js",
+      "require": "./dist/cjs/bindings.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

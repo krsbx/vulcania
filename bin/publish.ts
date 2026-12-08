@@ -36,6 +36,7 @@ const packages: string[] = [
   "packages/paint",
   "packages/widgets",
   "packages/app",
+  "packages/vulcania",
   "tools/devtools",
   "tools/cli",
 ];
