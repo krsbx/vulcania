@@ -85,13 +85,7 @@ export const devCommand = defineCommand({
 
     const server = new DevServer({
       entry,
-      root: configDir,
       configPath: path,
-      // Outputs of `vulcania pack` / `download` never trigger a reload
-      ignore: [
-        resolve(configDir, config.output ?? "dist"),
-        resolve(configDir, config.library),
-      ],
       onApp: (app) => {
         if (!inspect) return;
 

@@ -6,13 +6,17 @@ import {
 } from "./hooks/index.ts";
 import { configureRuntime, getApp, nextRun } from "./runtime/index.ts";
 import type { DevServerOptions } from "./types.ts";
-import { type Watcher, watchProject } from "./watcher.ts";
+import { GraphWatcher } from "./watcher.ts";
 
 /**
  * Hot-reload dev server. Runs the app entry in this process and, on every
  * source change, re-imports it (and every project file it imports) while
- * the App and its window keep running. See runtime.ts for how the entry's
- * own `new App()` / `app.run()` are reused, and hooks.ts for the reload.
+ * the App and its window keep running. See ./runtime for how the entry's
+ * own `new App()` / `app.run()` are reused, and ./hooks for the reload.
+ *
+ * Only the files the app actually imports are watched (reported by the
+ * hooks on every load), plus the entry and the config: editing any of
+ * them reloads, editing anything else doesn't.
  *
  * A broken edit never ends the process: a failed load or a throwing frame
  * keeps the last working version on screen until the next save.
@@ -22,10 +26,22 @@ export class DevServer {
   private version = 0;
   private reloading: Promise<void> | null = null;
   private reloadQueued = false;
-  private watcher: Watcher | null = null;
+  private readonly watcher: GraphWatcher;
+  /** Project files reported during the load in progress */
+  private loadFiles: Set<string> | null = null;
 
   public constructor(options: DevServerOptions) {
     this.options = options;
+    this.watcher = new GraphWatcher({
+      onChange: (files) => this.onChange(files),
+    });
+  }
+
+  /** Always watched: the entry (even when it fails to load) and the config */
+  private get pinnedFiles(): string[] {
+    const { entry, configPath } = this.options;
+
+    return configPath ? [entry, configPath] : [entry];
   }
 
   /** Runs until the app quits. Rejects if the app's loop throws. */
@@ -37,7 +53,13 @@ export class DevServer {
     }
 
     // Before the first import, or the entry gets the real, unwrapped App
-    await installDevHooks();
+    await installDevHooks((file) => {
+      this.loadFiles?.add(file);
+      // Right away: an edit during the load itself still counts
+      this.watcher.add([file]);
+    });
+
+    this.watcher.add(this.pinnedFiles);
 
     const quit = new Promise<void>((resolve, reject) => {
       configureRuntime({
@@ -48,14 +70,8 @@ export class DevServer {
 
     await this.load();
 
-    this.watcher = watchProject({
-      root: this.options.root,
-      ignore: this.options.ignore,
-      onChange: (files) => this.onChange(files),
-    });
-
     console.log(
-      `[Vulcania CLI] Watching ${relative(process.cwd(), this.options.root) || "."} for changes`
+      `[Vulcania CLI] Watching ${this.watcher.fileCount} files in ${this.watcher.folderCount} folders for changes`
     );
 
     try {
@@ -106,6 +122,8 @@ export class DevServer {
     const label = relative(process.cwd(), this.options.entry);
     let settled = false;
 
+    this.loadFiles = new Set();
+
     const ran = nextRun();
     const imported = import(entrySpecifier(this.options.entry, version));
 
@@ -123,6 +141,11 @@ export class DevServer {
         );
       }
 
+      // The load's imports are the app now: files it no longer imports
+      // stop triggering reloads. A failed load only ever adds files, so
+      // the broken file stays watched until it's fixed.
+      this.watcher.replace([...this.pinnedFiles, ...this.loadFiles]);
+
       console.log(
         `[Vulcania CLI] ${version === 1 ? "Loaded" : "Reloaded"} ${label}`
       );
@@ -133,6 +156,7 @@ export class DevServer {
       );
     } finally {
       settled = true;
+      this.loadFiles = null;
     }
   }
 }

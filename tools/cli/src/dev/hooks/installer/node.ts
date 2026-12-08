@@ -1,5 +1,7 @@
 import { registerHooks } from "node:module";
+import { fileURLToPath } from "node:url";
 import { APP_SPECIFIER, PATH_SPECIFIER, SHIM_URL } from "../constants.ts";
+import type { OnProjectFile } from "../types.ts";
 import { importSources, versionOf } from "../utils.ts";
 
 /**
@@ -18,10 +20,13 @@ import { importSources, versionOf } from "../utils.ts";
  *    `App` replaced by `wrapApp(App)` (../../runtime). The real package is
  *    still resolved from the importer, so the project's own copy is used.
  *
+ * Every versioned file is reported through `onFile`, so the dev server
+ * watches exactly the files the app imports.
+ *
  * Old generations can't be unloaded (ESM has no unload), so memory grows
  * slightly with every reload. Fine for a dev session.
  */
-export function installDevHooks(): void {
+export function installDevHooks(onFile: OnProjectFile): void {
   registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier === APP_SPECIFIER) {
@@ -49,6 +54,8 @@ export function installDevHooks(): void {
       ) {
         return result;
       }
+
+      onFile(fileURLToPath(result.url));
 
       const url = new URL(result.url);
       url.searchParams.set("v", version);

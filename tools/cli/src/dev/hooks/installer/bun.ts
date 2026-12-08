@@ -6,6 +6,7 @@ import {
   BUN_NAMESPACE,
   HOOKED_SPECIFIER,
 } from "../constants.ts";
+import type { OnProjectFile } from "../types.ts";
 import { importSources } from "../utils.ts";
 
 /** `/…/entry.ts?v=N` (see entrySpecifier) → `["/…/entry.ts", "N"]` */
@@ -22,8 +23,10 @@ const ENTRY_IMPORT = /^(?<path>\/.*|[A-Za-z]:[\\/].*)\?v=(?<version>\d+)$/;
  * - `versioned` remembers every path given a version, starting with the
  *   entry. An import gets a version only when its importer is in there,
  *   which matches Node's "inherit it from the parent".
+ *
+ * Every versioned file is reported through `onFile`, like the Node hooks.
  */
-export function installDevHooks(): void {
+export function installDevHooks(onFile: OnProjectFile): void {
   let version = "0";
   /** Project files: the entry, and every file versioned through it */
   const versioned = new Set<string>();
@@ -70,6 +73,7 @@ export function installDevHooks(): void {
         if (resolved.includes("/node_modules/")) return;
 
         versioned.add(resolved);
+        onFile(resolved);
 
         // A different query is a different module to Bun's cache
         return { path: `${resolved}?v=${version}` };
