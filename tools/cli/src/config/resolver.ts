@@ -1,8 +1,4 @@
-import {
-  Architecture,
-  getHostArchitecture,
-  Platform,
-} from "@vulcania/build";
+import { Architecture, getHostArchitecture, Platform } from "@vulcania/build";
 import type { VulcaniaConfig } from "../types.ts";
 
 export function resolveConfigPlatforms(
@@ -27,9 +23,5 @@ export function resolveConfigArchitecture(
   platform: Platform,
   config: VulcaniaConfig
 ): Architecture {
-  if (platform === Platform.MacOS) {
-    return config.architecture?.macos ?? getHostArchitecture();
-  }
-
-  return Architecture.X64;
+  return config.architecture?.[platform] ?? getHostArchitecture();
 }
