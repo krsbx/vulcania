@@ -22,4 +22,7 @@ export default defineConfig({
   architecture: {
     macos: Architecture.ARM64,
   },
+  libraries: {
+    SDL_shadercross: false,
+  },
 });

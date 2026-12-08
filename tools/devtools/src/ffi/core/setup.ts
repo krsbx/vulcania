@@ -50,6 +50,7 @@ export interface SetupFfiCopyOptions {
    */
   repo?: string;
   target?: LibraryTarget;
+  libraries?: Partial<Record<Library, boolean>>;
 }
 
 /**
@@ -93,6 +94,7 @@ export async function setupFfiCopy(
   await Promise.all(
     missing.map(async (library) => {
       const asset = assets[library]!;
+
       if (!asset.found) {
         // Name the exact assets that were looked for — usually the target
         // is ahead of the releases (CI hasn't published the arch yet)
@@ -106,6 +108,14 @@ export async function setupFfiCopy(
       }
 
       const archive = join(dest, `${library}${extension}`);
+
+      // Skip library download only if the libraries on the options is not specified
+      // or the libraries is specified to be downloaded and `false`
+      const skipping =
+        !options.libraries ||
+        (options.libraries[library] != null && !options.libraries[library]);
+
+      if (skipping) return;
 
       try {
         await downloadFile(asset.url, archive);

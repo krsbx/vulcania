@@ -1,10 +1,10 @@
-import type { Architecture, Platform } from "@vulcania/build";
 import type {
   AppMetadata,
   LinuxExtendMetadata,
   MacOSExtendMetadata,
   WindowsExtendMetadata,
 } from "@vulcania/build/pack";
+import type { Architecture, Library, Platform } from "../../shared/enums";
 
 export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
   /**
@@ -22,6 +22,17 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
    * and when packing the projects
    */
   library: string;
+  /**
+   * Specify which libraries to downloads, leave it empty object means download all
+   * @default undefined
+   */
+  libraries?: {
+    [Library.SDL3]?: boolean;
+    [Library.SDL3Image]?: boolean;
+    [Library.SDL3Mixer]?: boolean;
+    [Library.SDL3Ttf]?: boolean;
+    [Library.SDL3Shadercross]?: boolean;
+  } | null;
   /**
    * Entrypoint of the vulcania app
    */
