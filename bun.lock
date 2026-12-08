@@ -184,12 +184,18 @@
     "packages/vulcania": {
       "name": "vulcania",
       "version": "0.1.0",
+      "bin": {
+        "vulcania": "./dist/esm/bin.js",
+      },
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/app": "workspace:*",
         "@vulcania/audio": "workspace:*",
         "@vulcania/bindings": "workspace:*",
+        "@vulcania/build": "workspace:*",
+        "@vulcania/cli": "workspace:*",
         "@vulcania/core": "workspace:*",
+        "@vulcania/devtools": "workspace:*",
         "@vulcania/fonts": "workspace:*",
         "@vulcania/gpu": "workspace:*",
         "@vulcania/interactions": "workspace:*",
@@ -201,7 +207,6 @@
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
-        "@vulcania/build": "workspace:*",
       },
     },
     "packages/widgets": {

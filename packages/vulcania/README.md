@@ -2,16 +2,14 @@
 
 A retained-mode GUI toolkit for Node.js (≥ 26.9) and Bun, built directly on SDL3 through runtime FFI — no compiled native addon, no C/C++ toolchain required.
 
-This is the umbrella package for the `@vulcania/*` runtime toolkit. Install `vulcania` for everything you need to build desktop apps, and optionally install `@vulcania/cli` as a devDependency for hot reload, SDL library downloads, and standalone app packing.
+This is the all-in-one umbrella package for the `@vulcania/*` toolkit, including the runtime, widgets, devtools, and the `vulcania` CLI. When you pack your app with `vulcania pack`, only the modules your app imports are bundled into the final executable.
 
 ## Install
 
 ```bash
 bun add vulcania
-bun add -D @vulcania/cli
 # or
 npm install vulcania
-npm install -D @vulcania/cli
 ```
 
 ## Quick Start
@@ -41,10 +39,11 @@ app.run((win) => {
 });
 ```
 
-Run with hot reload:
+Run with hot reload, or pack a standalone desktop app:
 
 ```bash
 npx vulcania dev
+npx vulcania pack
 ```
 
 ## Entrypoints
@@ -59,6 +58,9 @@ npx vulcania dev
 - `vulcania/gpu` — batched SDL3 renderer (`@vulcania/gpu`)
 - `vulcania/interactions` — pointer, focus, and scroll dispatchers (`@vulcania/interactions`)
 - `vulcania/bindings` — raw SDL3 + satellite FFI bindings (`@vulcania/bindings`)
+- `vulcania/cli` — CLI config helper `defineConfig` (`@vulcania/cli`)
+- `vulcania/devtools` — live widget inspector & FFI setup helpers (`@vulcania/devtools`)
+- `vulcania/build` — programmatic `build` and `pack` APIs (`@vulcania/build`)
 
 ## Requirements
 

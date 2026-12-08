@@ -4,6 +4,9 @@
   "type": "module",
   "license": "MIT",
   "description": "Retained-mode GUI toolkit for Node ≥26.9 and Bun — SDL3 via runtime FFI, zero C",
+  "bin": {
+    "vulcania": "./dist/esm/bin.js"
+  },
   "author": "Muhammad Firdaus Sati",
   "repository": {
     "type": "git",
@@ -36,7 +39,10 @@
     "@vulcania/app": "workspace:*",
     "@vulcania/audio": "workspace:*",
     "@vulcania/bindings": "workspace:*",
+    "@vulcania/build": "workspace:*",
+    "@vulcania/cli": "workspace:*",
     "@vulcania/core": "workspace:*",
+    "@vulcania/devtools": "workspace:*",
     "@vulcania/fonts": "workspace:*",
     "@vulcania/gpu": "workspace:*",
     "@vulcania/interactions": "workspace:*",
@@ -46,7 +52,6 @@
     "@vulcania/widgets": "workspace:*"
   },
   "devDependencies": {
-    "@vulcania/build": "workspace:*",
     "@types/bun": "latest",
     "@types/node": "^26.6.6"
   },
@@ -100,6 +105,21 @@
       "types": "./dist/types/bindings.d.ts",
       "import": "./dist/esm/bindings.js",
       "require": "./dist/cjs/bindings.cjs"
+    },
+    "./cli": {
+      "types": "./dist/types/cli.d.ts",
+      "import": "./dist/esm/cli.js",
+      "require": "./dist/cjs/cli.cjs"
+    },
+    "./devtools": {
+      "types": "./dist/types/devtools.d.ts",
+      "import": "./dist/esm/devtools.js",
+      "require": "./dist/cjs/devtools.cjs"
+    },
+    "./build": {
+      "types": "./dist/types/build.d.ts",
+      "import": "./dist/esm/build.js",
+      "require": "./dist/cjs/build.cjs"
     }
   },
   "files": [
