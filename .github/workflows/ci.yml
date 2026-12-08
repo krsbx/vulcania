@@ -7,7 +7,7 @@ on:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -30,74 +30,56 @@ jobs:
         run: bun run codegen:all -- --check
 
   tests:
-    runs-on: ubuntu-latest
-    env:
-      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - name: Install Xvfb
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install SDL3
+        run: brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer
       - name: Install dependencies
         run: bun install
       - name: Build packages
         run: bun run build
-      - name: Download native libraries
-        run: bun run examples/download.ts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: Tests (incl. golden snapshots)
-        run: xvfb-run -a bun test
+        run: bun test
 
-  selftest-bun:
-    runs-on: ubuntu-latest
-    env:
-      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - name: Install Xvfb
-        run: sudo apt-get update && sudo apt-get install -y xvfb
-      - name: Install dependencies
-        run: bun install
-      - name: Build packages
-        run: bun run build
-      - name: Download native libraries
-        run: bun run examples/download.ts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Smoke (bun:ffi)
-        run: bun run smoke
-      - name: Hello selftest (bun:ffi)
-        run: xvfb-run -a bun run hello -- --selftest
-      - name: Showcase selftest (bun:ffi)
-        run: xvfb-run -a bun run examples/showcase.ts --selftest
-      - name: Gallery selftest (bun:ffi)
-        run: xvfb-run -a bun run examples/gallery.ts --selftest
-
-  selftest-node:
-    runs-on: ubuntu-latest
-    env:
-      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
+  selftest:
+    name: selftest (${{ matrix.name }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: smoke
+            node: true
+            cmd: bun run smoke && bun run smoke:node
+          - name: hello-bun
+            node: false
+            cmd: bun run hello -- --selftest
+          - name: hello-node
+            node: true
+            cmd: node examples/hello.ts --selftest
+          - name: showcase-bun
+            node: false
+            cmd: bun run examples/showcase.ts --selftest
+          - name: gallery-bun
+            node: false
+            cmd: bun run examples/gallery.ts --selftest
+          - name: gallery-node
+            node: true
+            cmd: node examples/gallery.ts --selftest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
+        if: matrix.node
         with:
           node-version: 26
-      - name: Install Xvfb
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install SDL3
+        run: brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer
       - name: Install dependencies
         run: bun install
       - name: Build packages
         run: bun run build
-      - name: Download native libraries
-        run: bun run examples/download.ts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Smoke (node:ffi)
-        run: bun run smoke:node
-      - name: Hello selftest (node:ffi)
-        run: xvfb-run -a node examples/hello.ts --selftest
-      - name: Gallery selftest (node:ffi)
-        run: xvfb-run -a node examples/gallery.ts --selftest
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.cmd }}
