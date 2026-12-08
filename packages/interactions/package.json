@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/interactions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "Event-fed pointer, focus and scroll dispatchers with hit-testing",
