@@ -21,11 +21,14 @@
 #   extracts the archive and runs HLSL → SPIR-V → MSL with the CLI
 #   inside it, no loader-path overrides — a broken RPATH or missing bundled
 #   lib fails here, not on your machine.
-# - windows-arm64 is intentionally absent: SDL_shadercross links the upstream
-#   prebuilt DirectXShaderCompiler DLLs, which ship x64-Windows only, and an
-#   ARM64 process cannot load x64 DLLs. On ARM64 Windows devices the x64 CLI
-#   bundle is the offline path (it runs under emulation; the tool is
-#   dev-time-only and never ships inside a packed app).
+# - arm64 targets are intentionally absent: SDL_shadercross links the
+#   upstream prebuilt DirectXShaderCompiler binaries, which ship x64-only
+#   for Windows and Linux, and an ARM64 process cannot load x64 libraries.
+#   (macOS gets ARM64 by building the SDL DXC fork from source — ~30-40 min,
+#   see the vendored job.) The CLI is an offline dev-time tool that never
+#   ships inside a packed app, so shader compilation can simply happen on an
+#   x64/mac machine until an arm64 DXC build (e.g. vendored, like macOS)
+#   becomes worth the CI time.
 #
 # Build recipe mirrored from libsdl-org/SDL_shadercross's own
 # .github/workflows/main.yml (vendored/prebuilt splits, env-var discovery,

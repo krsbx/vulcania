@@ -45,11 +45,18 @@ jobs:
       # One platform failing shouldn't hide the others' results
       fail-fast: false
       matrix:
-        # windows-11-arm is the native ARM64 runner (public preview): Bun
-        # ships native Windows ARM64 since 1.3.10, and the packer targets
-        # the host arch. It needs the SDL3_windows-arm64.zip release assets
-        # — dispatch "Build SDL family" with windows ticked first.
-        os: [macos-latest, windows-latest, ubuntu-latest, windows-11-arm]
+        # windows-11-arm / ubuntu-24.04-arm are the native ARM64 runners:
+        # Bun ships native builds for both, and the packer targets the host
+        # arch. They need the SDL3_*-arm64 release assets — dispatch
+        # "Build SDL family" with windows / linux ticked first.
+        os:
+          [
+            macos-latest,
+            windows-latest,
+            ubuntu-latest,
+            windows-11-arm,
+            ubuntu-24.04-arm,
+          ]
         backend: [bun, node]
 
     steps:

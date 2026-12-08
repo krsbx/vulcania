@@ -11,11 +11,14 @@
 #   linux / macos / windows — platforms to build (all ticked by default);
 #              only the ticked ones are built and published.
 #
-# One run publishes one vulcania release tagged SDL3_mixer-<version> with six
+# One run publishes one vulcania release tagged SDL3_mixer-<version> with seven
 # assets:
 #
 #   SDL3_mixer_linux.tar.gz   stripped x86_64 ELF soname + soname symlink
 #                             (built on ubuntu-24.04 → glibc ≥ 2.39 at runtime)
+#   SDL3_mixer_linux-arm64.tar.gz
+#                             ARM64 ELF soname + soname symlink
+#                             (ubuntu-24.04-arm, same glibc baseline)
 #   SDL3_mixer_macos.tar.gz   universal2 dylib (arm64 + x86_64), keeping the
 #                             default @rpath install name — vulcania pack
 #                             rewrites it into the app bundle
@@ -191,15 +194,16 @@ jobs:
           LINUX: ${{ inputs.linux }}
           MACOS: ${{ inputs.macos }}
           WINDOWS: ${{ inputs.windows }}
-          # windows_arm64 follows the windows tick like macOS's arch slices
-          # follow the macos tick — it just builds as its own job, because
-          # the toolchain differs (x64 native vs ARM64 cross compile).
-          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}, {"platform": "windows-arm64", "os": "windows-latest"}]'
+          # windows_arm64 / linux_arm64 follow their OS tick like macOS's
+          # arch slices follow the macos tick — they just build as their own
+          # jobs. windows-arm64 cross-compiles (toolchain differs);
+          # linux-arm64 is native on the ubuntu-24.04-arm runner.
+          ENTRIES: '[{"platform": "linux", "os": "ubuntu-24.04"}, {"platform": "linux-arm64", "os": "ubuntu-24.04-arm"}, {"platform": "macos", "os": "macos-15"}, {"platform": "windows", "os": "windows-latest"}, {"platform": "windows-arm64", "os": "windows-latest"}]'
         run: |
           set -euo pipefail
           matrix=$(jq -c \
             --arg linux "$LINUX" --arg macos "$MACOS" --arg windows "$WINDOWS" \
-            '{include: map(select({linux: $linux, macos: $macos, windows: $windows, windows_arm64: $windows}[.platform] == "true"))}' \
+            '{include: map(select({"linux": $linux, "linux-arm64": $linux, "macos": $macos, "windows": $windows, "windows-arm64": $windows}[.platform] == "true"))}' \
             <<<"$ENTRIES")
           if [[ "$(jq '.include | length' <<<"$matrix")" == 0 ]]; then
             echo "::error::tick at least one platform (linux, macos, windows)"
@@ -292,7 +296,7 @@ jobs:
           rpath_flags=""
           case "$PLATFORM" in
             macos) rpath_flags=-DCMAKE_INSTALL_RPATH=@loader_path ;;
-            linux) rpath_flags='-DCMAKE_INSTALL_RPATH=$ORIGIN' ;;
+            linux|linux-arm64) rpath_flags='-DCMAKE_INSTALL_RPATH=$ORIGIN' ;;
           esac
           for arch in $archs; do
             arch_flags=""
@@ -340,7 +344,7 @@ jobs:
           set -euo pipefail
           mkdir -p staging
           case "$PLATFORM" in
-            linux)
+            linux|linux-arm64)
               # Real soname files only (symlinks are re-created below).
               find dist -name "*.so.*" -type f -exec cp {} staging/ \;
               # Drop the symbol tables (debug-only). The dynamic symbols
@@ -430,7 +434,7 @@ jobs:
               done
               otool -L staging/*.dylib
               ;;
-            linux)
+            linux|linux-arm64)
               # Vendored codecs must not show up as NEEDED entries.
               for f in staging/lib*.so.*; do
                 [[ -L "$f" ]] && continue
@@ -558,6 +562,7 @@ jobs:
           | Asset | Contents |
           | ----- | -------- |
           | ${LIB}_linux.tar.gz | stripped x86_64 shared library + soname symlink (ubuntu-24.04 build, glibc >= 2.39) |
+          | ${LIB}_linux-arm64.tar.gz | stripped ARM64 shared library + soname symlink (ubuntu-24.04-arm build, same glibc baseline) |
           | ${LIB}_macos.tar.gz | universal2 dylib (arm64 + x86_64), default \`@rpath\` install name |
           | ${LIB}_macos-arm64.tar.gz | arm64 (Apple Silicon) dylib — the universal2 build, thinned |
           | ${LIB}_macos-x64.tar.gz | x86_64 (Intel) dylib — the universal2 build, thinned |
