@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/devtools",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Developer tools: FFI dylib setup helpers and the live widget inspector",
