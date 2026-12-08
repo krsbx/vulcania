@@ -6,5 +6,4 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 await build(__dirname, {
   buildEsm: true,
-  buildCjs: true,
 });

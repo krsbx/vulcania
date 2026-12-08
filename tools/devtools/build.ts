@@ -7,7 +7,6 @@ const __dirname = dirname(__filename);
 
 await build(__dirname, {
   buildEsm: true,
-  buildCjs: true,
   // Inlines tools/shared/* into the declarations as well as the JS.
   bundleTypes: true,
   // Plain chunk names (`enums.js`, `host.js`). Safe here: every shared chunk
@@ -15,4 +14,6 @@ await build(__dirname, {
   // same-named chunks (e.g. bindings) should keep hashes, or rolldown numbers
   // them (`defs2.js`).
   hash: false,
+  // server.ts reads ./ui/inspect.html relative to import.meta.url at runtime.
+  copy: [{ from: "src/**/*.html", to: "dist", flatten: false }],
 });

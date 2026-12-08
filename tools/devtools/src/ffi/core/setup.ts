@@ -1,7 +1,11 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Library } from "../../shared/enums.ts";
-import { getAssetExtension, getHostPlatform } from "../../shared/utils.ts";
+import {
+  getAssetExtension,
+  getHostArchitecture,
+  getHostPlatform,
+} from "../../shared/utils.ts";
 import { downloadFile } from "../downloader.ts";
 import { getReleases } from "../release/index.ts";
 import { unpack } from "../unpack.ts";
@@ -9,6 +13,7 @@ import {
   getLibraryAssetLink,
   type LibraryAsset,
   type LibraryTarget,
+  resolveAssetSuffixes,
 } from "./shared.ts";
 
 /**
@@ -82,14 +87,20 @@ export async function setupFfiCopy(
   );
 
   const platform = target.platform ?? getHostPlatform();
+  const architecture = target.architecture ?? getHostArchitecture();
   const extension = getAssetExtension(platform);
 
   await Promise.all(
     missing.map(async (library) => {
       const asset = assets[library]!;
       if (!asset.found) {
+        // Name the exact assets that were looked for — usually the target
+        // is ahead of the releases (CI hasn't published the arch yet)
         console.warn(
-          `${library} has no release asset for this platform/architecture, skipping`
+          `${library} has no release asset for ${platform}-${architecture} ` +
+            `(looked for ${resolveAssetSuffixes(platform, architecture)
+              .map((suffix) => `${library}${suffix}`)
+              .join(", ")}), skipping`
         );
         return;
       }

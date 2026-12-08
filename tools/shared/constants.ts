@@ -1,5 +1,7 @@
 import { Library } from "./enums.ts";
 
+export const WORKERS_DIR_ENV = "VULCANIA_WORKERS_DIR";
+
 export const LIBRARY_ENV: Record<Library, string> = {
   [Library.SDL3]: "VULCANIA_SDL3_PATH",
   [Library.SDL3Image]: "VULCANIA_SDL3_IMAGE_PATH",

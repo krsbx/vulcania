@@ -7,7 +7,6 @@ const __dirname = dirname(__filename);
 
 await build(__dirname, {
   buildEsm: true,
-  buildCjs: true,
   // Inlines tools/shared/* into the declarations as well as the JS.
   bundleTypes: true,
   // Plain chunk names (`enums.js`, `host.js`). Safe here: every shared chunk

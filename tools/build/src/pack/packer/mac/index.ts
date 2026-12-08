@@ -5,6 +5,7 @@ import { resolveSeaOutputPath } from "../../resolver.ts";
 import { execFileAsync } from "../../runtime.ts";
 import {
   copyLibraries,
+  copyWorkers,
   moveBinary,
   resolvePackageDir,
   runPackPipeline,
@@ -54,6 +55,13 @@ export async function pack(options: MacPackOptions): Promise<void> {
         libraries,
       });
     }
+
+    // Minified workers go to Contents/Resources/workers
+    await copyWorkers({
+      workersDir: resolve(options.outputDir, "workers"),
+      platform: Platform.MacOS,
+      binaryPath,
+    });
 
     // Sign the whole bundle last so the signature covers Info.plist, the
     // icon and the libraries. Ad-hoc ("-") is enough to run locally; use a

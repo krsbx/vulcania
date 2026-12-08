@@ -36,6 +36,8 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
    */
   architecture?: {
     [Platform.MacOS]?: Architecture | null;
+    [Platform.Windows]?: Architecture | null;
+    [Platform.Linux]?: Architecture | null;
   };
   /**
    * Devtools inspect

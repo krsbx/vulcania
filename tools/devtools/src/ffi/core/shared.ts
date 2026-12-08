@@ -30,8 +30,9 @@ export interface LibraryTarget {
  * Asset name suffixes to try, best first. The arch-specific asset
  * (`SDL3_macos-arm64.tar.gz`) wins; the plain one (`SDL3_macos.tar.gz`) is
  * only a fallback where it covers the architecture: universal2 on macOS,
- * x64 on Linux and Windows. Older releases and SDL_shadercross only have
- * the plain asset.
+ * x64 on Linux and Windows (the `_linux-arm64` / `_windows-arm64` assets
+ * cover their arches on their own, so they never fall back). Older
+ * releases and SDL_shadercross only have the plain asset.
  */
 export function resolveAssetSuffixes(
   platform: Platform,
