@@ -17,14 +17,18 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun run build.ts"
+    "build": "bun run build.ts",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
   },
   "dependencies": {
+    "@vulcania/animation": "workspace:*",
     "@vulcania/core": "workspace:*",
+    "@vulcania/gpu": "workspace:*",
     "@vulcania/interactions": "workspace:*",
     "@vulcania/layout": "workspace:*",
     "@vulcania/paint": "workspace:*",
-    "@vulcania/gpu": "workspace:*"
+    "@vulcania/tessellation": "workspace:*"
   },
   "devDependencies": {
     "@vulcania/build": "workspace:*",
@@ -37,5 +41,8 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
     }
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }

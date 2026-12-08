@@ -1,5 +1,5 @@
 import { type InlineConfig, build as tsdown } from "tsdown";
-import { tsNativeModuleUrl } from "./typescript.ts";
+import { getTsNativeModuleUrl } from "./typescript.ts";
 
 /**
  * Emits declarations into `dist/types` like `./types.ts`, but bundled
@@ -32,7 +32,7 @@ export async function build(
     dts: {
       dtsOnly: true,
       tsgo: {
-        moduleUrl: tsNativeModuleUrl,
+        moduleUrl: getTsNativeModuleUrl(),
       },
     },
   });

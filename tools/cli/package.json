@@ -24,18 +24,35 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
+    },
+    "./bin": {
+      "types": "./dist/types/bin/index.d.ts",
+      "import": "./dist/esm/bin/index.js",
+      "require": "./dist/cjs/bin/index.cjs"
     }
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.6"
+  },
+  "peerDependencies": {
     "@vulcania/app": "workspace:*"
   },
+  "peerDependenciesMeta": {
+    "@vulcania/app": {
+      "optional": true
+    }
+  },
   "scripts": {
-    "build": "bun run build.ts"
+    "build": "bun run build.ts",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
   },
   "dependencies": {
     "@vulcania/build": "workspace:*",
     "@vulcania/devtools": "workspace:*"
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }
