@@ -25,6 +25,13 @@ export { parseSvgPath } from "./svg/parse-path.ts";
 export type { SvgItem, SvgRect, SvgScene, SvgStroke } from "./svg/types.ts";
 export { Path2DContour } from "./tesselate/contour.ts";
 export { flattenPath, tessellatePath } from "./tesselate/index.ts";
+export {
+  type AsyncTriangleList,
+  parseSvgDocumentAsync,
+  terminateTessellationWorker,
+  TessellationWorkerOp,
+  tessellatePathAsync,
+} from "./workers/index.ts";
 export type {
   ArcPathCommand,
   ClosePathCommand,

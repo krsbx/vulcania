@@ -1,6 +1,7 @@
 import { earclip } from "../earclip/index.ts";
 import type { Path2D } from "../path2d/index.ts";
 import type {
+  PathCommand,
   Polygon,
   Polyline,
   TessellateOptions,
@@ -15,7 +16,7 @@ import { fanTriangulate, isConvex } from "./utils.ts";
  * ear clipping (holes bridged). Returns a flat triangle soup.
  */
 export function tessellatePath(
-  path: Path2D,
+  path: Path2D | { readonly commands: readonly PathCommand[] },
   options: TessellateOptions | null = null
 ): TriangleList {
   const tolerance = options?.tolerance ?? 0.5;
