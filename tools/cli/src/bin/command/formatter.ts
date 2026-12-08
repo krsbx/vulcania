@@ -1,7 +1,12 @@
+import { OptionType } from "./enums.ts";
 import type { Command, CommandOption } from "./types.ts";
 
 export function formatFlag(name: string, option: CommandOption): string {
   const short = option.short ? `-${option.short}, ` : "    ";
+
+  // A boolean flag is given on its own: `--inspect`, not `--inspect VALUE`
+  if (option.type === OptionType.Boolean) return `${short}--${name}`;
+
   const argument = option.choices
     ? `{${option.choices.join(",")}}`
     : (option.argument ?? "VALUE");

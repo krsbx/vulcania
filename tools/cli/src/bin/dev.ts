@@ -7,29 +7,36 @@ import { configOption, defineCommand } from "./command/index.ts";
 
 export const devCommand = defineCommand({
   name: "dev",
-  summary: "Run vulcania development hot-reload + devtools server",
+  summary: "Run the app with hot reload: every save updates the open window",
   options: {
     entry: {
       short: "e",
-      description: "Vulcania app entrypoint (e.g. src/index.ts)",
+      argument: "PATH",
+      description:
+        "App entry to run, relative to the current folder (default: config.entry)",
     },
     inspect: {
       short: "i",
       type: "boolean",
-      description: "Run inspect devtools server",
+      description: "Start the devtools inspector (default: config.inspect)",
     },
     port: {
       short: "p",
       type: "number",
-      description: "Server port for the devtools server",
+      argument: "PORT",
+      description: "Inspector port (default: config.inspect.port, or 6060)",
     },
     frameIntervalMs: {
       type: "number",
-      description: "Frame interval recorded in miliseconds",
+      argument: "MS",
+      description:
+        "How often the inspector samples frame stats, in milliseconds (default: 100)",
     },
     treeIntervalMs: {
       type: "number",
-      description: "Tree interval updated in miliseconds",
+      argument: "MS",
+      description:
+        "How often the inspector sends the widget tree, in milliseconds (default: 250)",
     },
     config: configOption,
   },

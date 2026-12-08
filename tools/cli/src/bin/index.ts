@@ -7,9 +7,10 @@ import { downloadCommand } from "./download.ts";
 import { packCommand } from "./pack.ts";
 
 const description =
-  "Vulcania CLI — download pre-built FFI, start development vulcania hot-reload, build vulcania package";
+  "The vulcania CLI: download the pre-built SDL libraries, run your app with hot reload, and pack it for Windows, macOS and Linux.";
 
-const commands: Command[] = [downloadCommand, packCommand, devCommand];
+// Listed in workflow order: download the libraries, develop, ship
+const commands: Command[] = [downloadCommand, devCommand, packCommand];
 
 async function main(args: string[]): Promise<void> {
   const [name, ...rest] = args;

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "Spin up dev server and ship vulcania project easily",
+  "description": "The vulcania CLI: download the pre-built SDL libraries, run apps with hot reload, and pack them for Windows, macOS and Linux",
   "bin": {
     "vulcania": "./dist/esm/bin/index.js"
   },
