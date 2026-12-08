@@ -132,7 +132,7 @@ describe("devtools inspector", () => {
     win.layoutIndex.set(5, root);
 
     const handle = start(fakeApp([win]));
-    await new Promise((r) => setTimeout(r, 30)); // listen() settles
+    await handle.ready;
 
     const res = await fetch(`http://127.0.0.1:${handle.port}/events`);
     expect(res.headers.get("content-type")).toBe("text/event-stream");
@@ -165,7 +165,7 @@ describe("devtools inspector", () => {
     const win = fakeWindow();
     win.layoutIndex.set(9, node(9));
     const handle = start(fakeApp([win]));
-    await new Promise((r) => setTimeout(r, 30));
+    await handle.ready;
 
     const selected = await fetch(
       `http://127.0.0.1:${handle.port}/select`,
@@ -212,7 +212,7 @@ describe("devtools inspector", () => {
       })
     );
     const handle = start(fakeApp([win]));
-    await new Promise((r) => setTimeout(r, 30));
+    await handle.ready;
 
     const res = await fetch(
       `http://127.0.0.1:${handle.port}/api/node?windowId=1&stableId=3`

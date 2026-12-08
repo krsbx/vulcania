@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { basename, dirname, extname, resolve } from "node:path";
-import type { Plugin } from "rolldown";
+import type { TsdownPlugin } from "tsdown";
 import { WORKERS_DIR_ENV } from "../../../shared/constants.ts";
 
 const WORKER_NEW_URL_RE =
@@ -32,7 +32,9 @@ function resolveWorkerSource(fromDir: string, specifier: string): string {
  * so packed SEA apps load minified worker files from `VULCANIA_WORKERS_DIR`,
  * and records each worker entry for separate bundling.
  */
-export function workersPlugin(collected: Map<string, string>): Plugin {
+export function workersPlugin(
+  collected: Map<string, string>
+): TsdownPlugin {
   const nameCounts = new Map<string, number>();
 
   const allocateOutName = (entryPath: string): string => {
@@ -49,7 +51,7 @@ export function workersPlugin(collected: Map<string, string>): Plugin {
 
   return {
     name: "vulcania-workers",
-    transform(code, id) {
+    transform(code: string, id: string) {
       if (!code.includes("Worker") || !code.includes("import.meta.url")) {
         return null;
       }
@@ -58,7 +60,7 @@ export function workersPlugin(collected: Map<string, string>): Plugin {
       const dir = dirname(id);
       const rewritten = code.replace(
         WORKER_NEW_URL_RE,
-        (_full, quote: string, specifier: string) => {
+        (_full: string, quote: string, specifier: string) => {
           matched = true;
           const entryPath = resolveWorkerSource(dir, specifier);
           const outName = allocateOutName(entryPath);

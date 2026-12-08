@@ -46,6 +46,8 @@ export interface InspectOptions {
 export interface InspectHandle {
   /** The actually-bound port (an ephemeral port resolves here). */
   readonly port: number;
+  /** Resolves with the bound port once the worker HTTP server is listening. */
+  readonly ready: Promise<number>;
   /** Stop the samplers and close the server. */
   close(): Promise<void>;
 }
@@ -58,6 +60,10 @@ export function inspect(
   let boundPort = options.port ?? 6060;
   let clientCount = 0;
   let resolveClosed: (() => void) | null = null;
+  let resolveReady: ((port: number) => void) | null = null;
+  const ready = new Promise<number>((resolve) => {
+    resolveReady = resolve;
+  });
 
   const windowOf = (windowId: number): InspectableApp["all"][number] | null =>
     app.all.find((window) => window.id === windowId) ?? null;
@@ -82,6 +88,8 @@ export function inspect(
   worker.on("message", (msg: WorkerToMainMessage) => {
     if (msg.type === WorkerMessageType.Listening) {
       boundPort = msg.port;
+      resolveReady?.(msg.port);
+      resolveReady = null;
       return;
     }
 
@@ -207,6 +215,7 @@ export function inspect(
     get port(): number {
       return boundPort;
     },
+    ready,
     async close(): Promise<void> {
       clearInterval(frameTimer);
       clearInterval(treeTimer);
