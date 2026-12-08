@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "The vulcania CLI: download the pre-built SDL libraries, run apps with hot reload, and pack them for Windows, macOS and Linux",

@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/bindings",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "SDL3 + satellite FFI bindings (bun:ffi / node:ffi), generated from real headers — the only package that dlopens native code",
