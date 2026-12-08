@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/widgets",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Widget library: factories, reconciler, co-located painters, headless test harness",

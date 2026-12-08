@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/tessellation",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Vector geometry: Path2D, curve flattening, ear-clip triangulation, SVG parsing",

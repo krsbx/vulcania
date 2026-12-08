@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/audio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Push-model audio over SDL_AudioStream — JS pushes PCM, SDL drains in C",
