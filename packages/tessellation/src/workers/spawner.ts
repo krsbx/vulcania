@@ -8,8 +8,9 @@ let nextJobId = 1;
 
 function getWorker(): Worker {
   if (worker) return worker;
-  const ext = import.meta.url.endsWith(".ts") ? "ts" : "js";
-  const instance = new Worker(new URL(`./workers.${ext}`, import.meta.url));
+  const instance = import.meta.url.endsWith(".ts")
+    ? new Worker(new URL("./workers.ts", import.meta.url))
+    : new Worker(new URL("./workers.js", import.meta.url));
   instance.unref();
 
   instance.on("message", (res: WorkerResponse) => {

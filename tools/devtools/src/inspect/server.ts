@@ -62,17 +62,17 @@ export function inspect(
   const windowOf = (windowId: number): InspectableApp["all"][number] | null =>
     app.all.find((window) => window.id === windowId) ?? null;
 
-  const ext = import.meta.url.endsWith(".ts") ? "ts" : "js";
   const workerData: WorkerInitData = {
     port: options.port ?? 6060,
     host: options.host ?? "127.0.0.1",
   };
-  const worker = new Worker(
-    new URL(`./workers/workers.${ext}`, import.meta.url),
-    {
-      workerData,
-    }
-  );
+  const worker = import.meta.url.endsWith(".ts")
+    ? new Worker(new URL("./workers/workers.ts", import.meta.url), {
+        workerData,
+      })
+    : new Worker(new URL("./workers/workers.js", import.meta.url), {
+        workerData,
+      });
   worker.unref();
 
   const post = (msg: MainToWorkerMessage): void => {
