@@ -274,8 +274,20 @@ complete, interactive at 60fps.
       inheritance) — `Canvas({ svg })` renders it; design record in
       RENDERING.md's Canvas section.
 
+- [x] Hot reload — `vulcania dev` (2026-12-08), in `@vulcania/cli`:
+      re-runs the unchanged entry (the same file `vulcania pack` bundles)
+      on every save while the App and its window keep running. Module
+      hooks (Node `registerHooks`, Bun `Bun.plugin`) give each load fresh
+      copies of every project file (`?v=N`) and swap `@vulcania/app`'s
+      `App` for a wrapper that reuses the first instance and swaps the
+      frame callback into the running loop, so uncontrolled widget state
+      survives via `stableId`. Only the import graph is watched; a broken
+      edit keeps the last working version. `vulcania dev -i` wires the
+      inspector. Design record: [HOT-RELOAD.md](./HOT-RELOAD.md).
+
 **Exit:** the "hard to debug" complaint has a named tool: open a browser tab,
-click a widget, see why.
+click a widget, see why — and with `vulcania dev`, edit it and see the fix
+without restarting.
 
 ## Phase 6 — Audio + packaging
 
