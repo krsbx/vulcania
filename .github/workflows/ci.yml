@@ -6,8 +6,8 @@ on:
   pull_request:
 
 jobs:
-  macos:
-    runs-on: macos-latest
+  checks:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -18,8 +18,6 @@ jobs:
       # trimmed to include/ — see README "Pinned SDL headers").
       - name: Fetch pinned SDL headers
         run: node scripts/vendor-headers.ts
-      - name: Install SDL3
-        run: brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer
       - name: Install dependencies
         run: bun install
       - name: Build packages
@@ -30,19 +28,76 @@ jobs:
         run: bun run typecheck
       - name: Codegen is up to date
         run: bun run codegen:all -- --check
+
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install dependencies
+        run: bun install
+      - name: Build packages
+        run: bun run build
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Tests (incl. golden snapshots)
+        run: xvfb-run -a bun test
+
+  selftest-bun:
+    runs-on: ubuntu-latest
+    env:
+      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install dependencies
+        run: bun install
+      - name: Build packages
+        run: bun run build
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Smoke (bun:ffi)
         run: bun run smoke
+      - name: Hello selftest (bun:ffi)
+        run: xvfb-run -a bun run hello -- --selftest
+      - name: Showcase selftest (bun:ffi)
+        run: xvfb-run -a bun run examples/showcase.ts --selftest
+      - name: Gallery selftest (bun:ffi)
+        run: xvfb-run -a bun run examples/gallery.ts --selftest
+
+  selftest-node:
+    runs-on: ubuntu-latest
+    env:
+      LD_LIBRARY_PATH: ${{ github.workspace }}/examples/ffi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Install Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install dependencies
+        run: bun install
+      - name: Build packages
+        run: bun run build
+      - name: Download native libraries
+        run: bun run examples/download.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Smoke (node:ffi)
         run: bun run smoke:node
-      - name: Hello selftest (bun:ffi)
-        run: bun run hello -- --selftest
       - name: Hello selftest (node:ffi)
-        run: node examples/hello.ts --selftest
-      - name: Tests (incl. golden snapshots)
-        run: bun test
-      - name: Showcase selftest (bun:ffi)
-        run: bun run examples/showcase.ts --selftest
-      - name: Gallery selftest (bun:ffi)
-        run: bun run examples/gallery.ts --selftest
+        run: xvfb-run -a node examples/hello.ts --selftest
       - name: Gallery selftest (node:ffi)
-        run: node examples/gallery.ts --selftest
+        run: xvfb-run -a node examples/gallery.ts --selftest
