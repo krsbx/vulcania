@@ -16,15 +16,13 @@ function run(command: string, args: string[], cwd: string): Promise<void> {
 }
 
 /**
- * Emits declarations once into `dist/types`, shared by the ESM and CJS
- * outputs. Uses a throwaway tsconfig next to the package's own so `types`,
- * `extends`, and path settings resolve exactly as they do for type checking.
+ * Emits declarations into `dist` alongside the JS output. Uses a throwaway
+ * tsconfig next to the package's own so `types`, `extends`, and path settings
+ * resolve exactly as they do for type checking.
  */
-export async function build(source: string, outDir: string = "dist/types") {
+export async function build(source: string, outDir: string = "dist") {
   const out = resolve(source, outDir);
   const tsconfig = resolve(source, "tsconfig.types.tmp.json");
-
-  await rm(out, { recursive: true, force: true });
 
   await writeFile(
     tsconfig,

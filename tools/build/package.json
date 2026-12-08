@@ -18,14 +18,12 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.cjs"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./pack": {
-      "types": "./dist/types/pack/index.d.ts",
-      "import": "./dist/esm/pack/index.js",
-      "require": "./dist/cjs/pack/index.cjs"
+      "types": "./dist/pack/index.d.ts",
+      "import": "./dist/pack/index.js"
     }
   },
   "devDependencies": {

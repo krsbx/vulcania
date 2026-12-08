@@ -1,3 +1,5 @@
+import { rm } from "node:fs/promises";
+import { resolve } from "node:path";
 import type { InlineConfig } from "tsdown";
 import { build as buildCjs } from "./cjs.ts";
 import { build as buildEsm } from "./esm.ts";
@@ -16,14 +18,14 @@ type BuildOptions = InlineConfig & {
    */
   buildEsm?: boolean;
   /**
-   * Emit declarations once into `dist/types`, shared by ESM and CJS
+   * Emit declarations into `dist` alongside the JS output
    * @default true
    */
   buildTypes?: boolean;
   /**
    * Bundle declarations instead of a plain `tsc` emit, inlining types
    * imported from outside the package's `src` (e.g. `tools/shared/*`).
-   * Output stays in `dist/types`. Has no effect when `buildTypes` is false.
+   * Output stays in `dist`. Has no effect when `buildTypes` is false.
    * @default false
    */
   bundleTypes?: boolean;
@@ -35,23 +37,26 @@ export async function build(source: string, options: BuildOptions = {}) {
     buildEsm: esm = true,
     buildTypes: types = true,
     bundleTypes = false,
-    ...tsupOptions
+    ...tsdownOptions
   } = options;
+
+  // Clean once up front so parallel JS and declaration builds don't wipe each other.
+  await rm(resolve(source, "dist"), { recursive: true, force: true });
 
   const builds: Promise<void>[] = [];
 
   if (cjs) {
-    builds.push(buildCjs(source, tsupOptions));
+    builds.push(buildCjs(source, tsdownOptions));
   }
 
   if (esm) {
-    builds.push(buildEsm(source, tsupOptions));
+    builds.push(buildEsm(source, tsdownOptions));
   }
 
   if (types) {
     builds.push(
       bundleTypes
-        ? buildBundledTypes(source, undefined, { hash: tsupOptions.hash })
+        ? buildBundledTypes(source, undefined, { hash: tsdownOptions.hash })
         : buildTypes(source)
     );
   }

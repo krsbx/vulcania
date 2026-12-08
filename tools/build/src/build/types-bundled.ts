@@ -2,7 +2,7 @@ import { type InlineConfig, build as tsdown } from "tsdown";
 import { getTsNativeModuleUrl } from "./typescript.ts";
 
 /**
- * Emits declarations into `dist/types` like `./types.ts`, but bundled
+ * Emits declarations into `dist` like `./types.ts`, but bundled
  * through rolldown-plugin-dts instead of a plain `tsc` emit.
  *
  * `tsc` never bundles, so a package importing source from outside its own
@@ -15,7 +15,7 @@ import { getTsNativeModuleUrl } from "./typescript.ts";
  */
 export async function build(
   source: string,
-  outDir: string = "dist/types",
+  outDir: string = "dist",
   options: Pick<InlineConfig, "hash"> = {}
 ): Promise<void> {
   await tsdown({
@@ -26,7 +26,7 @@ export async function build(
     // Plain `.d.ts`, matching the paths `package.json` `types` points at.
     fixedExtension: false,
     deps: { neverBundle: ["bun"] },
-    clean: true,
+    clean: false,
     // Same chunk naming as the JS build, so `enums.js` pairs with `enums.d.ts`
     hash: options.hash,
     dts: {
