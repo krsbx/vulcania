@@ -1,102 +1,130 @@
 import { type FSWatcher, watch } from "node:fs";
-import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, join } from "node:path";
 
-/** Changes to anything else (assets, editor swap files) don't reload */
-const SOURCE_EXTENSIONS = new Set([
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".cts",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
-  ".json",
-]);
-
-const IGNORED_SEGMENTS = new Set(["node_modules", ".git"]);
-
-function isWithin(parent: string, child: string): boolean {
-  const rel = relative(parent, child);
-
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
-}
-
-/** Whether a change to `file` (absolute) should be ignored */
-export function isIgnored(
-  file: string,
-  root: string,
-  ignore: readonly string[] = []
-): boolean {
-  if (!SOURCE_EXTENSIONS.has(extname(file))) return true;
-
-  if (
-    relative(root, file)
-      .split(sep)
-      .some((s) => IGNORED_SEGMENTS.has(s))
-  ) {
-    return true;
-  }
-
-  return ignore.some((dir) => isWithin(dir, file));
-}
-
-export interface WatchOptions {
-  root: string;
-  ignore?: readonly string[];
+export interface GraphWatcherOptions {
   /** Quiet period before `onChange` fires; collapses an editor's burst of events */
   debounceMs?: number;
-  /** Changed files (absolute), or empty when the platform gave no file names */
+  /**
+   * Changed files (absolute), or empty when the platform reported a change
+   * without a file name
+   */
   onChange(files: string[]): void;
 }
 
-export interface Watcher {
-  close(): void;
-}
+/**
+ * Watches an explicit set of files: the app's import graph, as reported by
+ * the module hooks, plus the entry and the config.
+ *
+ * Each folder holding a watched file gets one non-recursive watch, and its
+ * events are filtered to the watched files. Watching the folder rather
+ * than the file itself survives editors that save by writing a temp file
+ * and renaming it over the original (a new file, so a watch on the old
+ * one would go quiet). Other files in those folders never trigger a
+ * reload, and nothing outside the graph is watched at all.
+ */
+export class GraphWatcher {
+  private readonly options: GraphWatcherOptions;
+  private readonly files = new Set<string>();
+  private readonly folders = new Map<string, FSWatcher>();
+  private readonly changed = new Set<string>();
+  private unnamed = false;
+  private timer: NodeJS.Timeout | null = null;
 
-export function watchProject(options: WatchOptions): Watcher {
-  const { root, ignore = [], debounceMs = 120, onChange } = options;
-  const changed = new Set<string>();
-  let timer: NodeJS.Timeout | null = null;
-  let unnamed = false;
+  public constructor(options: GraphWatcherOptions) {
+    this.options = options;
+  }
 
-  const flush = (): void => {
-    timer = null;
-    const files = [...changed];
-    changed.clear();
+  /** Number of files being watched */
+  public get fileCount(): number {
+    return this.files.size;
+  }
 
-    if (files.length > 0 || unnamed) onChange(files);
+  /** Number of folders being watched */
+  public get folderCount(): number {
+    return this.folders.size;
+  }
 
-    unnamed = false;
-  };
-
-  const watcher: FSWatcher = watch(
-    root,
-    { recursive: true },
-    (_event, filename) => {
-      if (filename) {
-        const file = resolve(root, filename);
-
-        if (isIgnored(file, root, ignore)) return;
-
-        changed.add(file);
-      } else {
-        unnamed = true;
-      }
-
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, debounceMs);
+  /** Starts watching `files`, on top of the ones already watched */
+  public add(files: Iterable<string>): void {
+    for (const file of files) {
+      this.files.add(file);
+      this.watchFolder(dirname(file));
     }
-  );
+  }
 
-  watcher.on("error", (error) => {
-    console.error("[Vulcania CLI] File watcher failed:", error);
-  });
+  /**
+   * Watches exactly `files` from now on. Files no longer listed stop
+   * triggering reloads, and folders left without any are unwatched.
+   */
+  public replace(files: Iterable<string>): void {
+    this.files.clear();
+    this.add(files);
 
-  return {
-    close(): void {
-      if (timer) clearTimeout(timer);
+    const needed = new Set([...this.files].map((file) => dirname(file)));
+
+    for (const [folder, watcher] of this.folders) {
+      if (needed.has(folder)) continue;
+
       watcher.close();
-    },
-  };
+      this.folders.delete(folder);
+    }
+  }
+
+  public close(): void {
+    if (this.timer) clearTimeout(this.timer);
+
+    for (const watcher of this.folders.values()) watcher.close();
+
+    this.folders.clear();
+  }
+
+  private watchFolder(folder: string): void {
+    if (this.folders.has(folder)) return;
+
+    let watcher: FSWatcher;
+
+    try {
+      watcher = watch(folder, (_event, name) => this.onEvent(folder, name));
+    } catch (error) {
+      console.error(`[Vulcania CLI] Can't watch ${folder}:`, error);
+      return;
+    }
+
+    watcher.on("error", (error) => {
+      // e.g. the folder was deleted; it's watched again if a later load
+      // imports a file from it
+      console.error(`[Vulcania CLI] Stopped watching ${folder}:`, error);
+      watcher.close();
+      this.folders.delete(folder);
+    });
+
+    this.folders.set(folder, watcher);
+  }
+
+  private onEvent(folder: string, name: string | null): void {
+    if (name) {
+      const file = join(folder, name);
+
+      if (!this.files.has(file)) return;
+
+      this.changed.add(file);
+    } else {
+      this.unnamed = true;
+    }
+
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.flush(), this.options.debounceMs ?? 120);
+  }
+
+  private flush(): void {
+    this.timer = null;
+
+    const files = [...this.changed];
+    const unnamed = this.unnamed;
+
+    this.changed.clear();
+    this.unnamed = false;
+
+    if (files.length > 0 || unnamed) this.options.onChange(files);
+  }
 }

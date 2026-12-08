@@ -1,47 +1,111 @@
-import { describe, expect, test } from "bun:test";
-import { resolve } from "node:path";
-import { isIgnored } from "../src/dev/watcher.ts";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import {
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { GraphWatcher } from "../src/dev/watcher.ts";
 
-const root = resolve("/project");
-const at = (path: string): string => resolve(root, path);
+const DEBOUNCE_MS = 30;
 
-describe("isIgnored", () => {
-  test("source files under the root reload", () => {
-    for (const file of [
-      "src/app.ts",
-      "src/ui/button.tsx",
-      "lib.mjs",
-      "data.json",
-    ]) {
-      expect(isIgnored(at(file), root)).toBe(false);
-    }
+/** Long enough for the platform's event plus the debounce */
+const settle = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, DEBOUNCE_MS + 300));
+
+let dir: string;
+let changes: string[][];
+let watcher: GraphWatcher;
+
+const file = (name: string): string => join(dir, name);
+
+beforeEach(async () => {
+  dir = mkdtempSync(join(tmpdir(), "vulcania-watch-"));
+  writeFileSync(file("app.ts"), "1");
+  writeFileSync(file("other.ts"), "1");
+  changes = [];
+  watcher = new GraphWatcher({
+    debounceMs: DEBOUNCE_MS,
+    onChange: (files) => changes.push(files),
+  });
+  // Let the platform watcher attach before the first write
+  await settle();
+});
+
+afterEach(() => {
+  watcher.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe("GraphWatcher", () => {
+  test("an in-place write to a watched file reports it", async () => {
+    watcher.add([file("app.ts")]);
+    await settle();
+
+    writeFileSync(file("app.ts"), "2");
+    await settle();
+
+    expect(changes).toEqual([[file("app.ts")]]);
   });
 
-  test("non-source files never reload", () => {
-    for (const file of [
-      "src/app.ts~",
-      ".app.ts.swp",
-      "assets/icon.png",
-      "README.md",
-    ]) {
-      expect(isIgnored(at(file), root)).toBe(true);
-    }
+  test("a save by temp file + rename reports the watched file", async () => {
+    watcher.add([file("app.ts")]);
+    await settle();
+
+    writeFileSync(file(".app.ts.tmp"), "2");
+    renameSync(file(".app.ts.tmp"), file("app.ts"));
+    await settle();
+
+    expect(changes).toEqual([[file("app.ts")]]);
   });
 
-  test("node_modules and .git are ignored at any depth", () => {
-    expect(isIgnored(at("node_modules/pkg/index.js"), root)).toBe(true);
-    expect(isIgnored(at("packages/a/node_modules/b/index.js"), root)).toBe(
-      true
-    );
-    expect(isIgnored(at(".git/hooks/pre-commit.js"), root)).toBe(true);
+  test("files outside the graph never trigger, even in a watched folder", async () => {
+    watcher.add([file("app.ts")]);
+    await settle();
+
+    writeFileSync(file("other.ts"), "2");
+    writeFileSync(file("new.ts"), "1");
+    await settle();
+
+    expect(changes).toEqual([]);
   });
 
-  test("ignored directories cover everything inside them", () => {
-    const ignore = [at("dist"), at("ffi")];
+  test("a burst of writes collapses into one change", async () => {
+    watcher.add([file("app.ts"), file("other.ts")]);
+    await settle();
 
-    expect(isIgnored(at("dist/bundle.js"), root, ignore)).toBe(true);
-    expect(isIgnored(at("ffi/macos-arm64/x.json"), root, ignore)).toBe(true);
-    // Same prefix, different directory
-    expect(isIgnored(at("distribution/app.ts"), root, ignore)).toBe(false);
+    writeFileSync(file("app.ts"), "2");
+    writeFileSync(file("other.ts"), "2");
+    writeFileSync(file("app.ts"), "3");
+    await settle();
+
+    expect(changes).toHaveLength(1);
+    expect(changes[0]?.sort()).toEqual([file("app.ts"), file("other.ts")]);
+  });
+
+  test("replace drops files no longer imported, and their folders", async () => {
+    mkdirSync(file("lib"));
+    const libFile = file("lib/util.ts");
+    writeFileSync(libFile, "1");
+
+    watcher.add([file("app.ts"), libFile]);
+    expect(watcher.fileCount).toBe(2);
+    expect(watcher.folderCount).toBe(2);
+
+    watcher.replace([file("app.ts")]);
+    expect(watcher.fileCount).toBe(1);
+    expect(watcher.folderCount).toBe(1);
+    await settle();
+
+    writeFileSync(libFile, "2");
+    await settle();
+    expect(changes).toEqual([]);
+
+    writeFileSync(file("app.ts"), "2");
+    await settle();
+    expect(changes).toEqual([[file("app.ts")]]);
   });
 });
