@@ -131,3 +131,42 @@ export const StorageAccess = {
 } as const;
 
 export type StorageAccess = (typeof StorageAccess)[keyof typeof StorageAccess];
+
+export const ShaderStage = {
+  Vertex: "vertex",
+  Fragment: "fragment",
+  Compute: "compute",
+} as const;
+
+export type ShaderStage = (typeof ShaderStage)[keyof typeof ShaderStage];
+
+export const ShaderFormat = {
+  Vulkan: "spirv",
+  Metal: "msl",
+} as const;
+
+export type ShaderFormat = (typeof ShaderFormat)[keyof typeof ShaderFormat];
+
+export const ScalarKind = {
+  f32: "f32",
+  i32: "i32",
+  u32: "u32",
+  bool: "bool",
+} as const;
+
+export type ScalarKind = (typeof ScalarKind)[keyof typeof ScalarKind];
+
+export type NumericScalarKind = Exclude<ScalarKind, typeof ScalarKind.bool>;
+
+export const ShaderTypeKind = {
+  Scalar: "scalar",
+  Vector: "vector",
+  Matrix: "matrix",
+  Struct: "struct",
+  Array: "array",
+  Texture2D: "texture2d",
+  Sampler: "sampler",
+} as const;
+
+export type ShaderTypeKind =
+  (typeof ShaderTypeKind)[keyof typeof ShaderTypeKind];
