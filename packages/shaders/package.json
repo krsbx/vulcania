@@ -1,0 +1,38 @@
+{
+  "name": "@vulcania/shaders",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Platform-agnostic, type-safe AST shader generator for SDL3 (SPIR-V & MSL) in pure TypeScript",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "packages/shaders"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
+  },
+  "devDependencies": {
+    "@vulcania/build": "workspace:*",
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}
