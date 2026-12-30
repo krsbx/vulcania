@@ -9,8 +9,8 @@ import type {
   ReconcilableWidget,
 } from "@vulcania/core";
 import { WidgetType } from "@vulcania/layout";
-import type { ViewStyle } from "@vulcania/layout";
-import type { Painter } from "@vulcania/paint";
+import type { LayoutNode, ViewStyle } from "@vulcania/layout";
+import type { PaintContext, Painter } from "@vulcania/paint";
 import { createWidget } from "../create-widget.ts";
 
 export interface CustomPaintOptions {
@@ -24,6 +24,10 @@ export interface CustomPaintOptions {
   /** The walk-resolved style (pseudo-state overrides applied). */
   style: ViewStyle;
   states: InteractionStates;
+  /** Full paint context (fonts, stateStore, animationManager, etc.). */
+  ctx: PaintContext;
+  /** Laid-out paint node (widget descriptor, bounds, textLayout). */
+  node: LayoutNode;
 }
 
 export interface CustomProps extends BaseWidgetProps {
