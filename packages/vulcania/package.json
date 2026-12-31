@@ -45,6 +45,7 @@
     "@vulcania/devtools": "workspace:*",
     "@vulcania/fonts": "workspace:*",
     "@vulcania/gpu": "workspace:*",
+    "@vulcania/image": "workspace:*",
     "@vulcania/interactions": "workspace:*",
     "@vulcania/layout": "workspace:*",
     "@vulcania/paint": "workspace:*",
@@ -87,6 +88,10 @@
     "./gpu": {
       "types": "./dist/gpu.d.ts",
       "import": "./dist/gpu.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
     },
     "./interactions": {
       "types": "./dist/interactions.d.ts",
