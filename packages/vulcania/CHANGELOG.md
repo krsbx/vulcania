@@ -1,5 +1,35 @@
 # vulcania
 
+## 0.3.0
+
+### Minor Changes
+
+- 61ac829: Reduce SDL3 family macOS arm64 FFI bundle size by ~39% (`12.59 → 7.66 MiB`) with `MinSizeRel`, LTO, hidden visibility, `-Wl,-dead_strip`, and `strip -x` (zero feature/codec cuts).
+
+  - Add `@vulcania/image` (re-exported via `vulcania/image`) with background worker helpers for CPU/I/O-safe `SDL3_image` operations (`decodeImageAsync`, `decodeImageFromMemoryAsync`, `decodeSizedSvgAsync`, `loadImageTextureAsync`, `loadImageTextureFromMemoryAsync`, `saveImageAsync`, `loadAnimationAsync`, `probeImageFormatAsync`).
+  - Add `@vulcania/audio` background worker helpers (`parseWavAsync`, `generateToneAsync`, `loadMixAudioAsync`, `terminateAudioWorker`).
+  - Update READMEs for `@vulcania/image`, `@vulcania/audio`, and `vulcania`.
+
+### Patch Changes
+
+- Updated dependencies [61ac829]
+  - @vulcania/image@0.3.0
+  - @vulcania/audio@0.3.0
+  - @vulcania/animation@0.3.0
+  - @vulcania/app@0.3.0
+  - @vulcania/bindings@0.3.0
+  - @vulcania/core@0.3.0
+  - @vulcania/fonts@0.3.0
+  - @vulcania/gpu@0.3.0
+  - @vulcania/interactions@0.3.0
+  - @vulcania/layout@0.3.0
+  - @vulcania/paint@0.3.0
+  - @vulcania/tessellation@0.3.0
+  - @vulcania/widgets@0.3.0
+  - @vulcania/build@0.3.0
+  - @vulcania/cli@0.3.0
+  - @vulcania/devtools@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

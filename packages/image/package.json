@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/image",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "description": "Async image decoding over SDL3_image using background worker threads",
