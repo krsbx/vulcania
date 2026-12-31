@@ -31,7 +31,10 @@ type BuildOptions = InlineConfig & {
   bundleTypes?: boolean;
 };
 
-export async function build(source: string, options: BuildOptions = {}) {
+export async function build(
+  source: string,
+  options: BuildOptions = {}
+): Promise<void> {
   const {
     buildCjs: cjs = false,
     buildEsm: esm = true,

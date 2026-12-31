@@ -1,0 +1,7 @@
+[test]
+coverage = true
+coverageSkipTestFiles = true
+onlyFailures = true
+
+pathIgnorePatterns = ["**/dist/**", "../**"]
+coveragePathIgnorePatterns = ["**/dist/**", "../**"]

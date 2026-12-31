@@ -89,5 +89,5 @@ await buildAll(
     "packages/vulcania",
   ],
   "series",
-  "packages.series"
+  "tier 4"
 );

@@ -20,7 +20,10 @@ function run(command: string, args: string[], cwd: string): Promise<void> {
  * tsconfig next to the package's own so `types`, `extends`, and path settings
  * resolve exactly as they do for type checking.
  */
-export async function build(source: string, outDir: string = "dist") {
+export async function build(
+  source: string,
+  outDir: string = "dist"
+): Promise<void> {
   const out = resolve(source, outDir);
   const tsconfig = resolve(source, "tsconfig.types.tmp.json");
 
@@ -29,7 +32,7 @@ export async function build(source: string, outDir: string = "dist") {
     JSON.stringify({
       extends: "./tsconfig.json",
       include: ["./src/**/*.ts"],
-      exclude: ["./src/**/*.d.ts"],
+      exclude: ["./src/**/*.d.ts", "./src/**/*.test.ts"],
       compilerOptions: {
         noEmit: false,
         declaration: true,

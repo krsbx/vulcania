@@ -10,7 +10,7 @@ export async function build(
     // Windows, where `\` escapes and the pattern matches nothing. Keep them
     // relative and resolve against `cwd` instead.
     cwd: source,
-    entry: ["src/**/*.ts", "!src/**/*.d.ts"],
+    entry: ["src/**/*.ts", "!src/**/*.d.ts", "!src/**/*.test.ts"],
     deps: { neverBundle: ["bun"] },
     format: ["cjs"],
     outDir: "dist/cjs",

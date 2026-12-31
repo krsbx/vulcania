@@ -70,7 +70,7 @@
     "vendor": "bun run scripts/vendor-headers.ts",
     "smoke:node": "node scripts/smoke.ts",
     "hello": "bun run examples/hello.ts",
-    "typecheck": "bun check",
+    "typecheck": "bun check packages/* tools/*",
     "lint": "eslint .",
     "benchmark": "bun run examples/benchmark.ts",
     "changeset": "changeset",

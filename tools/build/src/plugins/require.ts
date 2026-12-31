@@ -1,7 +1,5 @@
 import type { TsdownPlugin } from "tsdown";
 
-const id = "virtual:create-require";
-
 const createRequirePattern =
   /const\s+(\w+)\s*=\s*createRequire\(\s*import\.meta\.url\s*\);?/;
 
