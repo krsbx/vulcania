@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import type { TextureHandle } from "@vulcania/gpu";
 import {
   VideoErrorCode,
@@ -42,12 +42,17 @@ mock.module("@vulcania/bindings", () => ({
   },
 }));
 
-const mockCreateStreamingTexture = mock(() => FAKE_TEXTURE);
-const mockUpdateVideoTexture = mock(() => {});
-mock.module("./utils.ts", () => ({
-  createStreamingTexture: mockCreateStreamingTexture,
-  updateVideoTexture: mockUpdateVideoTexture,
-}));
+const actualUtils = await import("./utils.ts");
+const createStreamingTextureSpy = mock(() => FAKE_TEXTURE);
+const updateVideoTextureSpy = mock(() => {});
+const { spyOn } = await import("bun:test");
+
+let createTexSpy: ReturnType<
+  typeof spyOn<typeof actualUtils, "createStreamingTexture">
+>;
+let updateTexSpy: ReturnType<
+  typeof spyOn<typeof actualUtils, "updateVideoTexture">
+>;
 
 const { VideoPlayer } = await import("./index.ts");
 
@@ -135,8 +140,20 @@ beforeEach(() => {
   audioInstance.push.mockClear();
   audioInstance.destroy.mockClear();
   mockDestroyTexture.mockClear();
-  mockCreateStreamingTexture.mockClear();
-  mockUpdateVideoTexture.mockClear();
+  createStreamingTextureSpy.mockClear();
+  updateVideoTextureSpy.mockClear();
+  createTexSpy = spyOn(
+    actualUtils,
+    "createStreamingTexture"
+  ).mockImplementation(createStreamingTextureSpy);
+  updateTexSpy = spyOn(actualUtils, "updateVideoTexture").mockImplementation(
+    updateVideoTextureSpy
+  );
+});
+
+afterEach(() => {
+  createTexSpy.mockRestore();
+  updateTexSpy.mockRestore();
 });
 
 describe("VideoPlayer", () => {
@@ -258,13 +275,13 @@ describe("VideoPlayer", () => {
     player.open("test.webm");
     const first = player.syncTexture({});
     expect(first).toBe(FAKE_TEXTURE);
-    expect(mockCreateStreamingTexture).toHaveBeenCalledTimes(1);
-    expect(mockUpdateVideoTexture).toHaveBeenCalledTimes(1);
+    expect(createStreamingTextureSpy).toHaveBeenCalledTimes(1);
+    expect(updateVideoTextureSpy).toHaveBeenCalledTimes(1);
 
     const second = player.syncTexture({});
     expect(second).toBe(FAKE_TEXTURE);
-    expect(mockCreateStreamingTexture).toHaveBeenCalledTimes(1);
-    expect(mockUpdateVideoTexture).toHaveBeenCalledTimes(1);
+    expect(createStreamingTextureSpy).toHaveBeenCalledTimes(1);
+    expect(updateVideoTextureSpy).toHaveBeenCalledTimes(1);
   });
 
   test("pumpAudio pushes chunks up to prebuffer window and marks EOF", () => {

@@ -37,7 +37,13 @@ const mockVideo = {
   vvid_close: mock(() => {}),
 };
 
-mock.module("../bindings/index.ts", () => ({
+mock.module("../bindings/bun.ts", () => ({
+  videoRaw: mockVideo,
+  video: mockVideo,
+}));
+
+mock.module("../bindings/node.ts", () => ({
+  videoRaw: mockVideo,
   video: mockVideo,
 }));
 
