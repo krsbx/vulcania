@@ -1,0 +1,54 @@
+import { Worker } from "node:worker_threads";
+import { WORKER_STATE } from "./constants.ts";
+import type { WorkerRequest, WorkerResponse } from "./types.ts";
+
+function getWorker(): Worker {
+  const existing = WORKER_STATE.worker;
+  if (existing) return existing;
+
+  const instance = import.meta.url.endsWith(".ts")
+    ? new Worker(new URL("./workers.ts", import.meta.url))
+    : new Worker(new URL("./workers.js", import.meta.url));
+  instance.unref();
+
+  instance.on("message", (res: WorkerResponse) => {
+    const job = WORKER_STATE.pending.get(res.id);
+    if (!job) return;
+    WORKER_STATE.pending.delete(res.id);
+
+    if (!res.ok) {
+      job.reject(new Error(res.error));
+      return;
+    }
+
+    job.resolve(res.surfacePtr);
+  });
+
+  instance.on("error", (err) => {
+    for (const job of WORKER_STATE.pending.values()) job.reject(err);
+    WORKER_STATE.pending.clear();
+    WORKER_STATE.worker = null;
+  });
+
+  instance.on("exit", (code) => {
+    if (WORKER_STATE.pending.size > 0) {
+      const err = new Error(`Image worker exited with code ${code}`);
+      for (const job of WORKER_STATE.pending.values()) job.reject(err);
+      WORKER_STATE.pending.clear();
+    }
+    WORKER_STATE.worker = null;
+  });
+
+  WORKER_STATE.worker = instance;
+  return instance;
+}
+
+export function runInImageWorker(file: string): Promise<number> {
+  const id = WORKER_STATE.nextJobId++;
+  const w = getWorker();
+
+  return new Promise<number>((resolve, reject) => {
+    WORKER_STATE.pending.set(id, { resolve, reject });
+    w.postMessage({ id, file } satisfies WorkerRequest);
+  });
+}
