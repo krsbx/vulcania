@@ -109,13 +109,9 @@ export async function setupFfiCopy(
 
       const archive = join(dest, `${library}${extension}`);
 
-      // Skip library download only if the libraries on the options is not specified
-      // or the libraries is specified to be downloaded and `false`
-      const skipping =
-        !options.libraries ||
-        (options.libraries[library] != null && !options.libraries[library]);
-
-      if (skipping) return;
+      // Skip only when the caller explicitly disabled this library (`false`).
+      // Omitting `options.libraries` downloads every library.
+      if (options.libraries?.[library] === false) return;
 
       try {
         await downloadFile(asset.url, archive);
