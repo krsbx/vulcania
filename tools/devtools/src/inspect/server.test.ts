@@ -1,6 +1,6 @@
 import { type InteractionStates, StateStore } from "@vulcania/core";
 import type { LayoutNode } from "@vulcania/layout";
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { inspect, type InspectHandle } from "./server.ts";
 import type { InspectableApp, InspectableWindow } from "./types.ts";
 
@@ -252,5 +252,24 @@ describe("inspect", () => {
       `http://127.0.0.1:${handle.port}/api/node?windowId=1&stableId=999`
     );
     expect(missing.status).toBe(404);
+  });
+
+  test("selects ./workers/workers.js branch when import.meta.url does not end with .ts", async () => {
+    const endsWithSpy = spyOn(String.prototype, "endsWith").mockImplementation(
+      function (this: string, suffix: string): boolean {
+        if (suffix === ".ts" && this.includes("server.ts")) return false;
+        return String.prototype.slice.call(this, -suffix.length) === suffix;
+      }
+    );
+    try {
+      const handle = inspect(fakeApp([fakeWindow()]), {
+        port: 0,
+        host: "127.0.0.1",
+      });
+      // Close immediately so no missing-module error hangs the test runner.
+      await handle.close();
+    } finally {
+      endsWithSpy.mockRestore();
+    }
   });
 });

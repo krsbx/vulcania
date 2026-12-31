@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { PathCommandType } from "../enums.ts";
 import { terminateTessellationWorker } from "./async.ts";
 import { WORKER_STATE } from "./constants.ts";
@@ -83,6 +83,27 @@ describe("runInWorker error paths", () => {
       expect(result.vertexCount).toBe(3);
       expect(result.positions).toHaveLength(6);
     } finally {
+      await terminateTessellationWorker();
+    }
+  });
+
+  test("selects ./workers.js branch when import.meta.url does not end with .ts", async () => {
+    await terminateTessellationWorker();
+    const endsWithSpy = spyOn(String.prototype, "endsWith").mockImplementation(
+      function (this: string, suffix: string): boolean {
+        if (suffix === ".ts" && this.includes("spawner.ts")) return false;
+        return String.prototype.slice.call(this, -suffix.length) === suffix;
+      }
+    );
+    try {
+      const promise = runInWorker((id) => ({
+        id,
+        type: TessellationWorkerOp.ParseSvgDocument,
+        svg: `<svg />`,
+      }));
+      await expect(promise).resolves.toBeDefined();
+    } finally {
+      endsWithSpy.mockRestore();
       await terminateTessellationWorker();
     }
   });

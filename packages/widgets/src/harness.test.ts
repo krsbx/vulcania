@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import * as realLayout from "@vulcania/layout";
+import { describe, expect, mock, test } from "bun:test";
 import { PaintOpKind, renderHeadless, serializeLayoutTree } from "./harness.ts";
 import { Custom } from "./widgets/custom.ts";
 import { Image } from "./widgets/image.ts";
@@ -155,5 +156,31 @@ describe("harness named fonts", () => {
       { width: 100, height: 100 }
     );
     expect(root.children).toHaveLength(1);
+  });
+
+  test("default getImageSize returns null when invoked by layoutFlex", async () => {
+    const origLayoutFlex = realLayout.layoutFlex;
+    let imageSizeResult: unknown = "unset";
+    await mock.module("@vulcania/layout", () => ({
+      ...realLayout,
+      layoutFlex: (params: Parameters<typeof origLayoutFlex>[0]) => {
+        imageSizeResult = params.ctx.getImageSize("test.png");
+        return origLayoutFlex(params);
+      },
+    }));
+    try {
+      // @ts-expect-error -- query string busts Bun's module cache to bind mocked layoutFlex
+      const mod = (await import("./harness.ts?mock-img=1")) as typeof import("./harness.ts");
+      mod.renderHeadless(Image({ src: "test.png" }), {
+        width: 100,
+        height: 100,
+      });
+      expect(imageSizeResult).toBeNull();
+    } finally {
+      await mock.module("@vulcania/layout", () => ({
+        ...realLayout,
+        layoutFlex: origLayoutFlex,
+      }));
+    }
   });
 });

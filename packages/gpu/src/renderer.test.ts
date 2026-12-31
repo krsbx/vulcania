@@ -179,6 +179,18 @@ describe("GpuRenderer unit coverage", () => {
     r.destroy();
   });
 
+  test("grows index buffer when requested indices exceed capacity (defensive guard)", () => {
+    const r = new GpuRenderer(FAKE_WINDOW);
+    const internals = r as unknown as {
+      indexData: Int32Array;
+      ensureCapacity: (vertices: number, indices: number) => void;
+    };
+    const oldLength = internals.indexData.length;
+    internals.ensureCapacity(1, oldLength + 10);
+    expect(internals.indexData.length).toBeGreaterThan(oldLength);
+    r.destroy();
+  });
+
   test("draws fillRoundedRect, fillArc, and fillRing and flushes open textured batch", () => {
     const r = new GpuRenderer(FAKE_WINDOW);
     r.beginFrame();

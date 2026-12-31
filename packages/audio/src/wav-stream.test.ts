@@ -5,11 +5,13 @@ import {
   describe,
   expect,
   mock,
+  spyOn,
   test,
 } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { WavChunkReader } from "./wav/reader.ts";
 import { buildWav } from "./wav/test-helpers.ts";
 import { AudioFormat } from "./enums.ts";
 import type { AudioPlayer } from "./player.ts";
@@ -216,5 +218,26 @@ describe("streamWav", () => {
     const { player } = makeMockPlayer({ channels: 0 });
     const stats = await streamWav(player, streamFromChunks([wav]));
     expect(stats.durationSeconds).toBe(0);
+  });
+
+  test("throws when data callback fires before fmt (defensive guard)", async () => {
+    const pushSpy = spyOn(WavChunkReader.prototype, "push").mockImplementation(
+      function (this: WavChunkReader): void {
+        const events = (
+          this as unknown as {
+            events: { onData: (chunk: Uint8Array) => void };
+          }
+        ).events;
+        events.onData(new Uint8Array([0, 0]));
+      }
+    );
+    try {
+      const { player } = makeMockPlayer();
+      await expect(
+        streamWav(player, streamFromChunks([new Uint8Array([0])]))
+      ).rejects.toThrow("WAV data chunk arrived before fmt");
+    } finally {
+      pushSpy.mockRestore();
+    }
   });
 });

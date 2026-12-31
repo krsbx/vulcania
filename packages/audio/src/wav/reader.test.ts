@@ -230,4 +230,13 @@ describe("WavChunkReader", () => {
       AudioFormat.S32
     );
   });
+
+  test("exits push loop when phase makes no progress (defensive guard)", () => {
+    const reader = new WavChunkReader({
+      onFormat: () => {},
+      onData: () => {},
+    });
+    (reader as unknown as { phase: string }).phase = "unknown";
+    expect(() => reader.push(new Uint8Array([1, 2, 3]))).not.toThrow();
+  });
 });
