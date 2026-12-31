@@ -49,13 +49,14 @@ npx vulcania pack
 ## Entrypoints
 
 - `vulcania` — re-exports `@vulcania/app` (`App`, `AppWindow`, `EventDecoder`) and `@vulcania/widgets` (all widgets, `Reconciler`, `createWidget`, and `@vulcania/core` contracts/enums/state)
-- `vulcania/audio` — push-model audio (`@vulcania/audio`)
+- `vulcania/audio` — push-model audio and async worker decode/generation (`@vulcania/audio`)
 - `vulcania/tessellation` — `Path2D`, curve flattening, earclip triangulation, SVG parser (`@vulcania/tessellation`)
 - `vulcania/layout` — CSS-like flexbox engine (`@vulcania/layout`)
 - `vulcania/animation` — style transitions and easings (`@vulcania/animation`)
 - `vulcania/paint` — `paintTree`, `CanvasContext`, and shape primitives (`@vulcania/paint`)
 - `vulcania/fonts` — font registry (`@vulcania/fonts`)
 - `vulcania/gpu` — batched SDL3 renderer (`@vulcania/gpu`)
+- `vulcania/image` — async image decoding, saving, format probing, and animation loading over worker threads (`@vulcania/image`)
 - `vulcania/interactions` — pointer, focus, and scroll dispatchers (`@vulcania/interactions`)
 - `vulcania/bindings` — raw SDL3 + satellite FFI bindings (`@vulcania/bindings`)
 - `vulcania/cli` — CLI config helper `defineConfig` (`@vulcania/cli`)
