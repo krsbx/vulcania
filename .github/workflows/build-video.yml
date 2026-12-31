@@ -158,7 +158,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          - runner: macos-15
             asset: vulcania_video_macos-arm64.tar.gz
             artifact: vulcania-video-macos-arm64
           - runner: macos-15-intel
@@ -216,10 +216,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch }}
       - name: Install build tools
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
           python -m pip install --upgrade meson ninja
-          choco install -y nasm
+          if ("${{ matrix.arch }}" -eq "x64") {
+            choco install -y nasm
+            "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
       - name: Fetch full video submodules
         shell: bash
         run: |
@@ -233,19 +242,22 @@ jobs:
       - name: Build static dav1d + vulcania_video.dll
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
           $root = (Get-Location).Path
           $dav1dBuild = "$root\vendor\video\build\dav1d-build"
           $dav1dPrefix = "$root\vendor\video\build\dav1d-prefix"
           $shimBuild = "$root\vendor\video\build\shim-build"
-          meson setup "$dav1dBuild" "$root\vendor\video\dav1d" --default-library=static --buildtype=release -Denable_tools=false -Denable_tests=false --prefix="$dav1dPrefix"
+          meson setup "$dav1dBuild" "$root\vendor\video\dav1d" --default-library=static --buildtype=release --libdir=lib -Denable_tools=false -Denable_tests=false --prefix="$dav1dPrefix"
           ninja -C "$dav1dBuild" install
-          cmake -S "$root\vendor\video\shim" -B "$shimBuild" -DDAV1D_PREFIX="$dav1dPrefix"
+          cmake -S "$root\vendor\video\shim" -B "$shimBuild" -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAV1D_PREFIX="$dav1dPrefix"
           cmake --build "$shimBuild" --config Release
       - name: Package archive
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path pkg\licenses | Out-Null
-          Copy-Item vendor\video\build\shim-build\Release\vulcania_video.dll pkg\
+          Copy-Item vendor\video\build\shim-build\vulcania_video.dll pkg\
           Copy-Item vendor\video\dav1d\COPYING pkg\licenses\dav1d-COPYING
           Copy-Item vendor\video\opus\COPYING pkg\licenses\opus-COPYING
           Copy-Item vendor\video\libwebm\LICENSE.TXT pkg\licenses\libwebm-LICENSE.TXT

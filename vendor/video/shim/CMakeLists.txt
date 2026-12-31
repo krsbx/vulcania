@@ -31,6 +31,13 @@ if(NOT DAV1D_PREFIX)
   message(FATAL_ERROR "Set -DDAV1D_PREFIX=<path> pointing to static dav1d build")
 endif()
 
+find_library(DAV1D_LIB
+  NAMES dav1d libdav1d
+  PATHS "${DAV1D_PREFIX}/lib" "${DAV1D_PREFIX}/lib64"
+  NO_DEFAULT_PATH
+  REQUIRED
+)
+
 add_library(vulcania_video SHARED
   src/api.cpp
   src/audio/audio.cpp
@@ -47,7 +54,7 @@ target_include_directories(vulcania_video PRIVATE
 )
 
 target_link_libraries(vulcania_video PRIVATE
-  "${DAV1D_PREFIX}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}dav1d${CMAKE_STATIC_LIBRARY_SUFFIX}"
+  "${DAV1D_LIB}"
   opus
   vulcania_libwebm
 )

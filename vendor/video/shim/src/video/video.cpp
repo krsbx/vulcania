@@ -4,6 +4,7 @@
 #include "internal.hpp"
 #include "vulcania_video.h"
 
+#include <cerrno>
 #include <cmath>
 #include <cstddef>
 #include <cstring>

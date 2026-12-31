@@ -31,6 +31,7 @@ echo "==> Building static dav1d..."
 meson setup "$DAV1D_BUILD" "$DAV1D_SRC" \
   --default-library=static \
   --buildtype=release \
+  --libdir=lib \
   -Denable_tools=false \
   -Denable_tests=false \
   --prefix="$DAV1D_PREFIX"

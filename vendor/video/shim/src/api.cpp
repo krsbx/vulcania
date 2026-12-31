@@ -11,11 +11,7 @@
 namespace vvid {
 
 namespace {
-#if defined(_MSC_VER)
 thread_local char g_last_error[512];
-#else
-_Thread_local char g_last_error[512];
-#endif
 } /* namespace */
 
 void set_error(const char *msg) {
