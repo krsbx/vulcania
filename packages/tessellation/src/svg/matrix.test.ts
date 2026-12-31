@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  applyMatrix,
   determinant,
   parseTransform,
   preservesCircularity,
@@ -19,7 +20,7 @@ describe("svg matrix", () => {
     expect(preservesCircularity(parseTransform("skewX(20)"))).toBe(false);
   });
 
-  test("parses rotate with pivot, scale, matrix, skewX, skewY", () => {
+  test("parses rotate with pivot, scale, matrix, skewX, skewY, translate", () => {
     const pivoted = parseTransform("rotate(90 10 20)");
     expect(pivoted.e).toBeCloseTo(30, 6);
     expect(pivoted.f).toBeCloseTo(10, 6);
@@ -35,5 +36,15 @@ describe("svg matrix", () => {
 
     const sy = parseTransform("skewY(45)");
     expect(sy.b).toBeCloseTo(1, 6);
+
+    const tr = parseTransform("translate(10 20)");
+    expect(tr).toEqual({ a: 1, b: 0, c: 0, d: 1, e: 10, f: 20 });
+    expect(applyMatrix(tr, 3, 4)).toEqual({ x: 13, y: 24 });
+  });
+
+  test("throws on unsupported transform name", () => {
+    expect(() => parseTransform("bogus(1 2)")).toThrow(
+      /Unsupported SVG transform/
+    );
   });
 });

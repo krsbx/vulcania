@@ -48,4 +48,34 @@ describe("parseSvgDocument edge cases", () => {
       /Invalid SVG viewBox/
     );
   });
+
+  test("covers groups with transform, presentation attrs, skipDepth, circle, rect, and % lengths", () => {
+    const svg = `<svg width="100" height="100" viewBox="0 0 100 100" data-label="a &amp; b">
+      <defs><linearGradient><stop /></linearGradient><filter /></defs>
+      <g transform="translate(10 20)" fill="#ff0000" stroke="#00ff00" stroke-width="2" fill-opacity="0.5">
+        <rect x="0" y="0" width="50%" height="20" />
+        <rect x="5" y="5" width="20" height="20" rx="4" fill="none" stroke="none" />
+        <circle cx="10" cy="10" r="5" />
+      </g>
+    </svg>`;
+
+    const scene = parseSvgDocument(svg);
+    expect(scene.items).toHaveLength(3);
+
+    const sharpRect = scene.items[0]!;
+    expect(sharpRect.matrix.e).toBe(10);
+    expect(sharpRect.matrix.f).toBe(20);
+    expect(sharpRect.fill).toBe("#ff0000");
+    expect(sharpRect.stroke).toEqual({ color: "#00ff00", width: 2 });
+    expect(sharpRect.opacity).toBeCloseTo(0.5, 6);
+
+    const roundedRect = scene.items[1]!;
+    expect(roundedRect.fill).toBeNull();
+    expect(roundedRect.stroke).toBeNull();
+
+    const circle = scene.items[2]!;
+    expect(
+      circle.path.commands.filter((c) => c.type === PathCommandType.Arc)
+    ).toHaveLength(2);
+  });
 });

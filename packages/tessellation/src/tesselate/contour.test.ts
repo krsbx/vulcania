@@ -70,4 +70,24 @@ describe("Path2DContour", () => {
       ],
     ]);
   });
+
+  test("group nests contained contour as hole of smallest enclosing outer", () => {
+    const outer = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+    ];
+    const hole = [
+      { x: 20, y: 20 },
+      { x: 80, y: 20 },
+      { x: 80, y: 80 },
+      { x: 20, y: 80 },
+    ];
+
+    const groups = Path2DContour.group([outer, hole]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]!.outer).toBe(outer);
+    expect(groups[0]!.holes).toEqual([hole]);
+  });
 });

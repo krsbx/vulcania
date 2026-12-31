@@ -68,4 +68,23 @@ describe("EarclipLinkedList", () => {
     // Adds 1 split vertex M + 2 duplicates (Mdup, Hdup) + 3 hole vertices
     expect(outer.count()).toBe(before + 6);
   });
+
+  test("bridgeHole reuses edgeA when ray hits start vertex of edge", () => {
+    const outer = new EarclipLinkedList([
+      { x: 10, y: 5 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+    ]);
+    const hole = new EarclipLinkedList([
+      { x: 2, y: 3 },
+      { x: 2, y: 7 },
+      { x: 6, y: 5 },
+    ]);
+
+    const before = outer.count();
+    outer.bridgeHole(hole);
+    expect(outer.count()).toBe(before + 5);
+  });
 });

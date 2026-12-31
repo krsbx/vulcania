@@ -71,4 +71,41 @@ describe("Path2D edge cases", () => {
     expect(p.commands[0]!.type).toBe(PathCommandType.Move);
     expect(p.commands.some((c) => c.type === PathCommandType.Arc)).toBe(true);
   });
+
+  test("rect emits move, 3 lines, and closePath", () => {
+    const p = new Path2D().rect({ x: 1, y: 2, width: 10, height: 20 });
+    expect(p.commands.map((c) => c.type)).toEqual([
+      PathCommandType.Move,
+      PathCommandType.Line,
+      PathCommandType.Line,
+      PathCommandType.Line,
+      PathCommandType.Close,
+    ]);
+    expect(p.current).toEqual({ x: 1, y: 2 });
+  });
+
+  test("arc without current point starts subpath with Move", () => {
+    const p = new Path2D().arc({
+      center: { x: 0, y: 0 },
+      radius: 5,
+      startAngle: 0,
+      endAngle: Math.PI,
+    });
+    expect(p.commands[0]!.type).toBe(PathCommandType.Move);
+    expect(p.commands[1]!.type).toBe(PathCommandType.Arc);
+    expect(p.subpathStart).toEqual({ x: 5, y: 0 });
+  });
+
+  test("arcTo falls back to lineTo on 180-degree opposite colinear segments", () => {
+    const p = new Path2D()
+      .moveTo({ x: 0, y: 0 })
+      .arcTo({
+        from: { x: 0, y: 0 },
+        via: { x: 10, y: 0 },
+        to: { x: 20, y: 0 },
+        radius: 5,
+      });
+    expect(p.commands[p.commands.length - 1]!.type).toBe(PathCommandType.Line);
+    expect(p.current).toEqual({ x: 20, y: 0 });
+  });
 });

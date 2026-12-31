@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { PathCommandType } from "../enums.ts";
 import { terminateTessellationWorker } from "./async.ts";
 import { WORKER_STATE } from "./constants.ts";
 import { runInWorker } from "./spawner.ts";
@@ -61,5 +62,28 @@ describe("runInWorker error paths", () => {
     expect(WORKER_STATE.worker).toBeNull();
     expect(WORKER_STATE.pending.size).toBe(0);
     await worker.terminate();
+  });
+
+  test("resolves TessellatePath response with positions and vertexCount", async () => {
+    await terminateTessellationWorker();
+    try {
+      const result = await runInWorker<{
+        positions: Float32Array;
+        vertexCount: number;
+      }>((id) => ({
+        id,
+        type: TessellationWorkerOp.TessellatePath,
+        commands: [
+          { type: PathCommandType.Move, to: { x: 0, y: 0 } },
+          { type: PathCommandType.Line, to: { x: 10, y: 0 } },
+          { type: PathCommandType.Line, to: { x: 10, y: 10 } },
+          { type: PathCommandType.Close },
+        ],
+      }));
+      expect(result.vertexCount).toBe(3);
+      expect(result.positions).toHaveLength(6);
+    } finally {
+      await terminateTessellationWorker();
+    }
   });
 });
