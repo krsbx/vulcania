@@ -1,4 +1,6 @@
 /** Locate the SDL3 shared library on this machine. */
+import { LIBRARY_ENV } from "../../../../../tools/shared/constants.ts";
+import { Library } from "../../../../../tools/shared/enums.ts";
 import { resolveDylib } from "../../ffi.ts";
 
 const CANDIDATES: Record<string, string[]> = {
@@ -9,8 +11,8 @@ const CANDIDATES: Record<string, string[]> = {
 
 export function resolveLibrary(): string {
   return resolveDylib(
-    "SDL3",
-    "VULCANIA_SDL3_PATH",
+    Library.SDL3,
+    LIBRARY_ENV[Library.SDL3],
     CANDIDATES[process.platform] ?? []
   );
 }

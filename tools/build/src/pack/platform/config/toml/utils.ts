@@ -73,14 +73,10 @@ function formatValue(value: unknown): string {
     return `[${items.join(", ")}]`;
   }
 
-  if (isTable(value)) {
-    const pairs = Object.entries(value)
-      .filter(([, v]) => !skippable(v))
-      .map(([k, v]) => `${formatKey(k)} = ${formatValue(v)}`);
-    return pairs.length ? `{ ${pairs.join(", ")} }` : "{}";
-  }
-
-  return formatString(String(value));
+  const pairs = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => !skippable(v))
+    .map(([k, v]) => `${formatKey(k)} = ${formatValue(v)}`);
+  return pairs.length ? `{ ${pairs.join(", ")} }` : "{}";
 }
 
 function toToml<T extends Record<string, unknown>>(

@@ -32,6 +32,7 @@ export interface VulcaniaConfig extends Omit<AppMetadata, "architecture"> {
     [Library.SDL3Mixer]?: boolean;
     [Library.SDL3Ttf]?: boolean;
     [Library.SDL3Shadercross]?: boolean;
+    [Library.VulcaniaVideo]?: boolean;
   } | null;
   /**
    * Entrypoint of the vulcania app

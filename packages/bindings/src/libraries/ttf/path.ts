@@ -1,4 +1,6 @@
 /** Locate the SDL3_ttf shared library on this machine. */
+import { LIBRARY_ENV } from "../../../../../tools/shared/constants.ts";
+import { Library } from "../../../../../tools/shared/enums.ts";
 import { resolveDylib } from "../../ffi.ts";
 
 const CANDIDATES: Record<string, string[]> = {
@@ -12,8 +14,8 @@ const CANDIDATES: Record<string, string[]> = {
 
 export function resolveLibrary(): string {
   return resolveDylib(
-    "SDL3_ttf",
-    "VULCANIA_SDL3_TTF_PATH",
+    Library.SDL3Ttf,
+    LIBRARY_ENV[Library.SDL3Ttf],
     CANDIDATES[process.platform] ?? []
   );
 }
