@@ -20,7 +20,7 @@ export async function build(
 ): Promise<void> {
   await tsdown({
     cwd: source,
-    entry: ["src/**/*.ts", "!src/**/*.d.ts"],
+    entry: ["src/**/*.ts", "!src/**/*.d.ts", "!src/**/*.test.ts"],
     outDir,
     format: ["esm"],
     // Plain `.d.ts`, matching the paths `package.json` `types` points at.

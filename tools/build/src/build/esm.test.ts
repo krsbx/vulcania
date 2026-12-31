@@ -15,7 +15,7 @@ describe("build/esm", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0]?.[0]).toEqual({
       cwd: "/pkg/root",
-      entry: ["src/**/*.ts", "!src/**/*.d.ts"],
+      entry: ["src/**/*.ts", "!src/**/*.d.ts", "!src/**/*.test.ts"],
       deps: { neverBundle: ["bun"] },
       format: ["esm"],
       outDir: "dist",

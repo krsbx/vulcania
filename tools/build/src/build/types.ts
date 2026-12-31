@@ -32,7 +32,7 @@ export async function build(
     JSON.stringify({
       extends: "./tsconfig.json",
       include: ["./src/**/*.ts"],
-      exclude: ["./src/**/*.d.ts"],
+      exclude: ["./src/**/*.d.ts", "./src/**/*.test.ts"],
       compilerOptions: {
         noEmit: false,
         declaration: true,

@@ -20,7 +20,7 @@ describe("build/types-bundled", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0]?.[0]).toEqual({
       cwd: "/pkg/root",
-      entry: ["src/**/*.ts", "!src/**/*.d.ts"],
+      entry: ["src/**/*.ts", "!src/**/*.d.ts", "!src/**/*.test.ts"],
       outDir: "dist",
       format: ["esm"],
       fixedExtension: false,
