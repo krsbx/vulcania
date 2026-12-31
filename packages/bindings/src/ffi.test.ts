@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { lazyload, resolveDylib } from "./ffi.ts";
+import { resolveDylib } from "./ffi.ts";
 
 const TEST_ENV = "VULCANIA_TEST_DYLIB_OVERRIDE";
 
@@ -41,26 +41,5 @@ describe("resolveDylib", () => {
     expect(() =>
       resolveDylib("Foo", TEST_ENV, ["/definitely/missing/libfoo.dylib"])
     ).toThrow(/Foo shared library not found.*VULCANIA_TEST_DYLIB_OVERRIDE/);
-  });
-});
-
-describe("lazyload", () => {
-  test("defers factory execution until first property access and caches result", () => {
-    let calls = 0;
-    const proxy = lazyload(() => {
-      calls++;
-      return { value: 42, greet: (): string => "hi" };
-    });
-
-    expect(calls).toBe(0);
-    expect("value" in proxy).toBe(false);
-
-    expect(proxy.value).toBe(42);
-    expect(calls).toBe(1);
-    expect("value" in proxy).toBe(true);
-    expect("missing" in proxy).toBe(false);
-
-    expect(proxy.greet()).toBe("hi");
-    expect(calls).toBe(1);
   });
 });

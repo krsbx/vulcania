@@ -1,4 +1,4 @@
-import { runtime } from "../../runtime/constants.ts";
+import { runtime } from "../../../../../shared/runtime.ts";
 import type { OnProjectFile } from "../types.ts";
 
 /**

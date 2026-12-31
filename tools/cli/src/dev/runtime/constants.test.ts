@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { runtime, RUNTIME_STATE } from "./constants.ts";
+import { runtime } from "../../../../shared/runtime.ts";
+import { RUNTIME_STATE } from "./constants.ts";
 
 describe("runtime constants", () => {
   it("detects bun runtime when running under Bun", () => {

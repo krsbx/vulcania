@@ -8,9 +8,9 @@
  * Libraries currently load eagerly at import; if one ever becomes
  * optional-heavy, give it a lazy `loadXxx()` instead of eager top-level await.
  */
-export { lazyload, resolveDylib } from "./ffi.ts";
+export { lazyload, runtime, type Runtime } from "../../../tools/shared/runtime.ts";
+export { resolveDylib } from "./ffi.ts";
 export { readCString } from "./read-cstring/index.ts";
-export { runtime, type Runtime } from "./runtime.ts";
 
 export * from "./libraries/image/index.ts";
 export * from "./libraries/mixer/index.ts";

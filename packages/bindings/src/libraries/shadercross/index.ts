@@ -1,7 +1,6 @@
 /** SDL3_shadercross bindings. Pointer values are opaque and backend-specific. */
 import { createRequire } from "node:module";
-import { lazyload } from "../../ffi.ts";
-import { runtime } from "../../runtime.ts";
+import { lazyload, runtime } from "../../../../../tools/shared/runtime.ts";
 
 export * from "./generated/constants.ts";
 export type { ShadercrossFunctions } from "./generated/functions.ts";
