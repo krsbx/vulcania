@@ -141,13 +141,10 @@ jobs:
         run: bash vendor/video/shim/build.sh
       - name: Package archive
         run: |
-          mkdir -p pkg/licenses
+          mkdir -p pkg
           cp vendor/video/build/shim-build/libvulcania_video.so pkg/
           strip --strip-unneeded pkg/libvulcania_video.so
-          cp vendor/video/dav1d/COPYING pkg/licenses/dav1d-COPYING
-          cp vendor/video/opus/COPYING pkg/licenses/opus-COPYING
-          cp vendor/video/libwebm/LICENSE.TXT pkg/licenses/libwebm-LICENSE.TXT
-          cp vendor/video/libwebm/PATENTS.TXT pkg/licenses/libwebm-PATENTS.TXT
+          cp licenses/vulcania_video-THIRD-PARTY-LICENSES.md pkg/
           tar -czf "${{ matrix.asset }}" -C pkg .
       - uses: actions/upload-artifact@v4
         with:
@@ -224,7 +221,7 @@ jobs:
       - name: Package archive
         run: |
           set -euo pipefail
-          mkdir -p pkg/licenses
+          mkdir -p pkg
           cp vendor/video/build/shim-build/libvulcania_video.dylib pkg/
           strip -x pkg/libvulcania_video.dylib
           if [[ "$(lipo -archs pkg/libvulcania_video.dylib)" != "${{ matrix.arch }}" ]]; then
@@ -232,10 +229,7 @@ jobs:
             exit 1
           fi
           codesign --force --sign - pkg/libvulcania_video.dylib
-          cp vendor/video/dav1d/COPYING pkg/licenses/dav1d-COPYING
-          cp vendor/video/opus/COPYING pkg/licenses/opus-COPYING
-          cp vendor/video/libwebm/LICENSE.TXT pkg/licenses/libwebm-LICENSE.TXT
-          cp vendor/video/libwebm/PATENTS.TXT pkg/licenses/libwebm-PATENTS.TXT
+          cp licenses/vulcania_video-THIRD-PARTY-LICENSES.md pkg/
           tar -czf "${{ matrix.asset }}" -C pkg .
       - uses: actions/upload-artifact@v4
         with:
@@ -319,12 +313,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path pkg\licenses | Out-Null
+          New-Item -ItemType Directory -Force -Path pkg | Out-Null
           Copy-Item vendor\video\build\shim-build\vulcania_video.dll pkg\
-          Copy-Item vendor\video\dav1d\COPYING pkg\licenses\dav1d-COPYING
-          Copy-Item vendor\video\opus\COPYING pkg\licenses\opus-COPYING
-          Copy-Item vendor\video\libwebm\LICENSE.TXT pkg\licenses\libwebm-LICENSE.TXT
-          Copy-Item vendor\video\libwebm\PATENTS.TXT pkg\licenses\libwebm-PATENTS.TXT
+          Copy-Item licenses\vulcania_video-THIRD-PARTY-LICENSES.md pkg\
           Compress-Archive -Path pkg\* -DestinationPath "${{ matrix.asset }}" -Force
       - uses: actions/upload-artifact@v4
         with:
@@ -394,7 +385,7 @@ jobs:
           | vulcania_video_windows.zip | x64 \`vulcania_video.dll\` + licenses |
           | vulcania_video_windows-arm64.zip | ARM64 \`vulcania_video.dll\` + licenses |
 
-          Every archive includes \`licenses/\` containing the BSD licence notices for dav1d, opus, and libwebm.
+          Every archive includes \`vulcania_video-THIRD-PARTY-LICENSES.md\`: the licences of dav1d, opus, and libwebm compiled into the library. Ship it with the library.
           EOF
           )
 
