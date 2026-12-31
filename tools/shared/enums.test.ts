@@ -9,6 +9,7 @@ describe("shared enums", () => {
       SDL3Mixer: "SDL3_mixer",
       SDL3Ttf: "SDL3_ttf",
       SDL3Shadercross: "SDL_shadercross",
+      VulcaniaVideo: "libvulcania_video",
     });
   });
 

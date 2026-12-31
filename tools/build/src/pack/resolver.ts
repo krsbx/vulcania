@@ -78,6 +78,7 @@ const LIBRARY_FILE_NAMES: Record<Platform, Record<Library, string>> = {
     [Library.SDL3Mixer]: "libSDL3_mixer.0.2.4.dylib",
     [Library.SDL3Ttf]: "libSDL3_ttf.0.2.2.dylib",
     [Library.SDL3Shadercross]: "libSDL3_shadercross.dylib",
+    [Library.VulcaniaVideo]: "libvulcania_video.dylib",
   },
   [Platform.Linux]: {
     [Library.SDL3]: "libSDL3.so.0",
@@ -85,6 +86,7 @@ const LIBRARY_FILE_NAMES: Record<Platform, Record<Library, string>> = {
     [Library.SDL3Mixer]: "libSDL3_mixer.so.0",
     [Library.SDL3Ttf]: "libSDL3_ttf.so.0",
     [Library.SDL3Shadercross]: "libSDL3_shadercross.so.0",
+    [Library.VulcaniaVideo]: "libvulcania_video.so",
   },
   [Platform.Windows]: {
     [Library.SDL3]: "SDL3.dll",
@@ -92,6 +94,7 @@ const LIBRARY_FILE_NAMES: Record<Platform, Record<Library, string>> = {
     [Library.SDL3Mixer]: "SDL3_mixer.dll",
     [Library.SDL3Ttf]: "SDL3_ttf.dll",
     [Library.SDL3Shadercross]: "SDL3_shadercross.dll",
+    [Library.VulcaniaVideo]: "vulcania_video.dll",
   },
 };
 
