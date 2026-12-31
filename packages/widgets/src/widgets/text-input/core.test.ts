@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  backspace,
   CaretDirection,
   caretX,
+  deleteForward,
   moveCaret,
   xToCaret,
 } from "./core.ts";
@@ -21,5 +23,29 @@ describe("text-input/core edge cases", () => {
 
   test("xToCaret returns length when relX is past end of text", () => {
     expect(xToCaret({ value: "hi", relX: 999, measure })).toBe(2);
+  });
+
+  test("backspace and deleteForward remove selections and forward characters", () => {
+    const selected = { value: "hello", caret: 4, anchor: 1, scrollX: 0 };
+    expect(backspace(selected)).toEqual({
+      value: "ho",
+      caret: 1,
+      anchor: 1,
+      scrollX: 0,
+    });
+    expect(deleteForward(selected)).toEqual({
+      value: "ho",
+      caret: 1,
+      anchor: 1,
+      scrollX: 0,
+    });
+
+    const middle = { value: "abc", caret: 1, anchor: 1, scrollX: 0 };
+    expect(deleteForward(middle)).toEqual({
+      value: "ac",
+      caret: 1,
+      anchor: 1,
+      scrollX: 0,
+    });
   });
 });

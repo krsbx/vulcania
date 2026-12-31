@@ -113,4 +113,66 @@ describe("slider/drag", () => {
     handler.onClick(makePointer({ x: 100, stableId: 8 }));
     expect(seen).toHaveLength(1);
   });
+
+  test("createDragValueHandler writes uncontrolled store value on change", () => {
+    const store = new StateStore();
+    const seen: number[] = [];
+    const handler = createDragValueHandler({
+      value: undefined,
+      defaultValue: 10,
+      positionToValue: () => 40,
+      onHandle: () => false,
+      onChange: (v) => {
+        seen.push(v);
+      },
+    });
+
+    handler.onClick(makePointer({ stateStore: store, stableId: 9 }));
+    expect(seen).toEqual([40]);
+    expect(store.stateFor({ stableId: 9, initial: 0 })).toBe(40);
+  });
+
+  test("createRangeDragValueHandler handles high handle hit, vertical center, high nearest, and dedupe", () => {
+    const node = makeNode();
+    const store = new StateStore();
+    const seen: Array<[number, number]> = [];
+    const handler = createRangeDragValueHandler({
+      value: [20, 80],
+      min: 0,
+      max: 100,
+      isVertical: false,
+      onChange: (v) => {
+        seen.push(v);
+      },
+    });
+
+    // Directly on high handle (ratio 0.8 on width 200) -> no jump on click.
+    const highX = 0.8 * (200 - 16) + 8;
+    handler.onClick(makePointer({ x: highX, y: 12, node, stateStore: store, stableId: 10 }));
+    expect(seen).toHaveLength(0);
+
+    // Near high handle (not on it) -> picks high handle and jumps.
+    handler.onClick(makePointer({ x: 185, y: 12, node, stateStore: store, stableId: 10 }));
+    expect(seen).toHaveLength(1);
+    // Repeated click at same spot -> deduped.
+    handler.onClick(makePointer({ x: 185, y: 12, node, stateStore: store, stableId: 10 }));
+    expect(seen).toHaveLength(1);
+
+    // Vertical track click picks nearest handle using vertical center calculation.
+    const vertNode: LayoutNode = { ...node, width: 24, height: 200 };
+    const vertSeen: Array<[number, number]> = [];
+    const vertHandler = createRangeDragValueHandler({
+      value: [20, 80],
+      min: 0,
+      max: 100,
+      isVertical: true,
+      onChange: (v) => {
+        vertSeen.push(v);
+      },
+    });
+    vertHandler.onClick(
+      makePointer({ x: 12, y: 10, node: vertNode, stateStore: store, stableId: 11 })
+    );
+    expect(vertSeen).toHaveLength(1);
+  });
 });

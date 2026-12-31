@@ -89,4 +89,49 @@ describe("text-area/core edge cases", () => {
       yToCaret({ layout, relY: 20, lineAdvance: 18, relX: 40, measure })
     ).toBe(2);
   });
+
+  test("layoutLines hard-breaks words wider than maxWidth", () => {
+    const layout = layoutLines({
+      value: "abcdefg",
+      maxWidth: 24,
+      measure,
+    });
+    expect(layout.visual).toEqual([
+      { text: "abc", start: 0 },
+      { text: "def", start: 3 },
+      { text: "g", start: 6 },
+    ]);
+  });
+
+  test("deleteForward removes character after caret when selection collapsed", () => {
+    const state = {
+      value: "abcd",
+      caret: 1,
+      anchor: 1,
+      scrollY: 0,
+      goalColumn: null,
+    };
+    const next = deleteForward(state);
+    expect(next.value).toBe("acd");
+    expect(next.caret).toBe(1);
+    expect(next.anchor).toBe(1);
+  });
+
+  test("moveCaret moves between visual lines and preserves goalColumn", () => {
+    const layout = layoutLines({ value: "abcd\nef", maxWidth: 100, measure });
+    const start = {
+      value: "abcd\nef",
+      caret: 3,
+      anchor: 3,
+      scrollY: 0,
+      goalColumn: null,
+    };
+    const down = moveCaret(start, CaretDirection.Down, false, layout);
+    expect(down.caret).toBe(7);
+    expect(down.goalColumn).toBe(3);
+
+    const up = moveCaret(down, CaretDirection.Up, false, layout);
+    expect(up.caret).toBe(3);
+    expect(up.goalColumn).toBe(3);
+  });
 });

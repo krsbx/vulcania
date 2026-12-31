@@ -19,4 +19,20 @@ describe("paintSliderBar", () => {
     expect(ops.length).toBeGreaterThan(0);
     expect(ops.some((op) => op.op === PaintOpKind.RoundedRect)).toBe(true);
   });
+
+  test("paints horizontal orientation track, fill, and handle", () => {
+    const { ops } = renderHeadless(
+      SliderBar({
+        value: 40,
+        min: 0,
+        max: 100,
+        orientation: ProgressBarOrientation.Horizontal,
+        style: { width: 200, height: 40 },
+      }),
+      { width: 240, height: 80 }
+    );
+
+    expect(ops.length).toBeGreaterThan(0);
+    expect(ops.some((op) => op.op === PaintOpKind.RoundedRect)).toBe(true);
+  });
 });

@@ -109,4 +109,24 @@ describe("slider/keyboard", () => {
       [10, 80],
     ]);
   });
+
+  test("createSliderKeyHandler decrements on Left/Down and writes uncontrolled store", () => {
+    const store = new StateStore();
+    const seen: number[] = [];
+    const handler = createSliderKeyHandler({
+      value: undefined,
+      defaultValue: 50,
+      min: 0,
+      max: 100,
+      step: 5,
+      onChange: (v) => {
+        seen.push(v);
+      },
+    });
+
+    handler(makeKey(KeyCode.Left, { stateStore: store, stableId: 9 }));
+    handler(makeKey(KeyCode.Down, { stateStore: store, stableId: 9 }));
+    expect(seen).toEqual([45, 40]);
+    expect(store.stateFor({ stableId: 9, initial: 0 })).toBe(40);
+  });
 });

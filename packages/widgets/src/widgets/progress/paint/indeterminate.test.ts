@@ -58,6 +58,23 @@ describe("progress/paint/indeterminate", () => {
     expect(rects).toHaveLength(1);
     expect(rects[0]!.w).toBe(6);
     expect(rects[0]!.h).toBeGreaterThan(0);
+
+    const forwardNode: LayoutNode = {
+      ...node,
+      widget: {
+        type: WidgetType.ProgressBar,
+        props: {
+          orientation: ProgressBarOrientation.Horizontal,
+          direction: ProgressDirection.Forward,
+        },
+      },
+      width: 100,
+      height: 6,
+    };
+    paintIndeterminateBar(ctx, forwardNode);
+    expect(rects).toHaveLength(2);
+    expect(rects[1]!.w).toBeGreaterThan(0);
+    expect(rects[1]!.h).toBe(6);
   });
 
   test("paintIndeterminateCircular sweeps negatively for counter-clockwise", () => {
