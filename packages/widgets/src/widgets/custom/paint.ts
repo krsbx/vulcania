@@ -14,5 +14,7 @@ export const paintCustom: WidgetPainter = (ctx, node, style, states) => {
     height: node.height,
     style,
     states,
+    ctx,
+    node,
   });
 };
