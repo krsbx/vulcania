@@ -107,6 +107,18 @@ describe("classifyPointerTs", () => {
       )
     ).toBe("SDL_Texture | null");
 
+    // va_list lowers to __va_list_tag* on Linux x86_64 vs char* on macOS arm64
+    expect(
+      classifyPointerTs(
+        ctype({ name: "__va_list_tag" }),
+        aliases,
+        enums,
+        completeRecords,
+        returnedPointees,
+        handles
+      )
+    ).toBe("ArrayBufferView | ArrayBuffer | null");
+
     // Incomplete struct becomes branded handle
     expect(
       classifyPointerTs(

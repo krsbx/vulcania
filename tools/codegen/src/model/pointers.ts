@@ -48,6 +48,11 @@ export function classifyPointerTs(
     // C void* accepts any memory — buffers and opaque pointers alike.
     return "AnyPointer | null";
   }
+  // va_list lowers to `struct __va_list_tag *` on x86_64 SysV (Linux) and
+  // `char *` on arm64 Darwin (macOS); keep the generated TS type OS-neutral.
+  if (t.name === "__va_list_tag") {
+    return "ArrayBufferView | ArrayBuffer | null";
+  }
   const isData =
     (completeRecords.has(t.name) && !returnedPointees.has(t.name)) ||
     DATA_STRUCTS.has(t.name);

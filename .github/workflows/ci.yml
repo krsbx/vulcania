@@ -28,12 +28,7 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
       - name: Codegen is up to date
-        run: |
-          if ! bun run codegen:all -- --check; then
-            bun run codegen:all
-            git diff -- packages/bindings/src packages/core/src
-            exit 1
-          fi
+        run: bun run codegen:all -- --check
 
   tests:
     runs-on: ubuntu-24.04

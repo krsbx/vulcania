@@ -84,6 +84,8 @@ describe("buildFfiTables", () => {
       },
       // Non-prefixed function ignored in pass 2
       fn("Other_Fn", ctype({ name: "void" })),
+      // Host-only SDL_system.h function skipped for OS-neutral codegen
+      fn("SDL_SetLinuxThreadPriority", ctype({ name: "bool" })),
       // Variadic excluded
       fn("SDL_Log", ctype({ name: "void" }), [], true),
       // Returns struct by value excluded
