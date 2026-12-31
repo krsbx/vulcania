@@ -53,7 +53,7 @@ export default [
     ignores: [
       "**/node_modules/**",
       "**/dist/**",
-      "**/build/**",
+      "build/**",
       "**/generated/**",
       "**/*.d.ts",
       // Pack output — packed apps carry minified worker JS that can never
