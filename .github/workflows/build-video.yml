@@ -1,9 +1,9 @@
 # Build libvulcania_video (static libwebm + dav1d + opus) for all 6 targets:
 #   vulcania_video_linux.tar.gz         (ubuntu-24.04 x64)
 #   vulcania_video_linux-arm64.tar.gz   (ubuntu-24.04-arm arm64)
-#   vulcania_video_macos-arm64.tar.gz   (macos-14 arm64)
-#   vulcania_video_macos-x64.tar.gz     (macos-15-intel x64)
-#   vulcania_video_windows.zip          (windows-2022 x64)
+#   vulcania_video_macos-arm64.tar.gz   (macos-15 arm64)
+#   vulcania_video_macos-x64.tar.gz     (macos-15 x86_64 cross-compile)
+#   vulcania_video_windows.zip          (windows-latest x64)
 #   vulcania_video_windows-arm64.zip    (windows-11-arm arm64)
 #
 # Trigger: Actions → "Build video" → Run workflow
@@ -106,16 +106,19 @@ jobs:
           echo "Resolved pins: dav1d=$DAV1D_TAG opus=$OPUS_TAG libwebm=$LIBWEBM_TAG release=$RELEASE_TAG"
 
   build-linux:
+    name: ${{ matrix.platform }}
     needs: prepare
     if: ${{ inputs.linux }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04
+          - platform: linux
+            runner: ubuntu-24.04
             asset: vulcania_video_linux.tar.gz
             artifact: vulcania-video-linux-x64
-          - runner: ubuntu-24.04-arm
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
             asset: vulcania_video_linux-arm64.tar.gz
             artifact: vulcania-video-linux-arm64
     runs-on: ${{ matrix.runner }}
@@ -152,16 +155,21 @@ jobs:
           path: ${{ matrix.asset }}
 
   build-macos:
+    name: ${{ matrix.platform }}
     needs: prepare
     if: ${{ inputs.macos }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - platform: macos-arm64
+            arch: arm64
+            runner: macos-15
             asset: vulcania_video_macos-arm64.tar.gz
             artifact: vulcania-video-macos-arm64
-          - runner: macos-15-intel
+          - platform: macos-x64
+            arch: x86_64
+            runner: macos-15
             asset: vulcania_video_macos-x64.tar.gz
             artifact: vulcania-video-macos-x64
     runs-on: ${{ matrix.runner }}
@@ -179,12 +187,51 @@ jobs:
           git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
           git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
       - name: Build libvulcania_video.dylib
-        run: bash vendor/video/shim/build.sh
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.arch }}" == "x86_64" ]]; then
+            cat > /tmp/macos-x86_64.cross <<'EOF'
+          [binaries]
+          c = ['clang', '-arch', 'x86_64']
+          cpp = ['clang++', '-arch', 'x86_64']
+          ar = 'ar'
+          strip = 'strip'
+
+          [host_machine]
+          system = 'darwin'
+          cpu_family = 'x86_64'
+          cpu = 'x86_64'
+          endian = 'little'
+          EOF
+            ROOT="$PWD"
+            meson setup "$ROOT/vendor/video/build/dav1d-build" "$ROOT/vendor/video/dav1d" \
+              --cross-file /tmp/macos-x86_64.cross \
+              --default-library=static \
+              --buildtype=release \
+              --libdir=lib \
+              -Denable_tools=false \
+              -Denable_tests=false \
+              --prefix="$ROOT/vendor/video/build/dav1d-prefix"
+            ninja -C "$ROOT/vendor/video/build/dav1d-build" install
+            cmake -S "$ROOT/vendor/video/shim" -B "$ROOT/vendor/video/build/shim-build" \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+              -DDAV1D_PREFIX="$ROOT/vendor/video/build/dav1d-prefix"
+            cmake --build "$ROOT/vendor/video/build/shim-build" --config Release
+          else
+            bash vendor/video/shim/build.sh
+          fi
       - name: Package archive
         run: |
+          set -euo pipefail
           mkdir -p pkg/licenses
           cp vendor/video/build/shim-build/libvulcania_video.dylib pkg/
           strip -x pkg/libvulcania_video.dylib
+          if [[ "$(lipo -archs pkg/libvulcania_video.dylib)" != "${{ matrix.arch }}" ]]; then
+            echo "::error::libvulcania_video.dylib is not ${{ matrix.arch }}"
+            exit 1
+          fi
+          codesign --force --sign - pkg/libvulcania_video.dylib
           cp vendor/video/dav1d/COPYING pkg/licenses/dav1d-COPYING
           cp vendor/video/opus/COPYING pkg/licenses/opus-COPYING
           cp vendor/video/libwebm/LICENSE.TXT pkg/licenses/libwebm-LICENSE.TXT
@@ -196,17 +243,20 @@ jobs:
           path: ${{ matrix.asset }}
 
   build-windows:
+    name: ${{ matrix.platform }}
     needs: prepare
     if: ${{ inputs.windows }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2022
+          - platform: windows
+            runner: windows-latest
             arch: x64
             asset: vulcania_video_windows.zip
             artifact: vulcania-video-windows-x64
-          - runner: windows-11-arm
+          - platform: windows-arm64
+            runner: windows-11-arm
             arch: arm64
             asset: vulcania_video_windows-arm64.zip
             artifact: vulcania-video-windows-arm64
@@ -248,7 +298,20 @@ jobs:
           $dav1dBuild = "$root\vendor\video\build\dav1d-build"
           $dav1dPrefix = "$root\vendor\video\build\dav1d-prefix"
           $shimBuild = "$root\vendor\video\build\shim-build"
-          meson setup "$dav1dBuild" "$root\vendor\video\dav1d" --default-library=static --buildtype=release --libdir=lib -Denable_tools=false -Denable_tests=false --prefix="$dav1dPrefix"
+          $mesonArgs = @(
+            "setup", $dav1dBuild, "$root\vendor\video\dav1d",
+            "--default-library=static",
+            "--buildtype=release",
+            "--libdir=lib",
+            "-Denable_tools=false",
+            "-Denable_tests=false",
+            "--prefix=$dav1dPrefix"
+          )
+          if ("${{ matrix.arch }}" -eq "arm64") {
+            # MSVC ARM64 requires gas-preprocessor.pl + perl for NEON .S files
+            $mesonArgs += "-Denable_asm=false"
+          }
+          meson @mesonArgs
           ninja -C "$dav1dBuild" install
           cmake -S "$root\vendor\video\shim" -B "$shimBuild" -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAV1D_PREFIX="$dav1dPrefix"
           cmake --build "$shimBuild" --config Release
@@ -268,7 +331,7 @@ jobs:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.asset }}
 
-  publish:
+  release:
     needs: [prepare, build-linux, build-macos, build-windows]
     if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
