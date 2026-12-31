@@ -71,7 +71,12 @@ await buildAll(
   "tier 2"
 );
 await buildAll(
-  ["packages/fonts", "packages/interactions", "packages/paint"],
+  [
+    "packages/fonts",
+    "packages/interactions",
+    "packages/paint",
+    "packages/image",
+  ],
   "parallel",
   "tier 3"
 );

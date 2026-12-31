@@ -24,6 +24,7 @@
         "@vulcania/devtools": "workspace:*",
         "@vulcania/fonts": "workspace:*",
         "@vulcania/gpu": "workspace:*",
+        "@vulcania/image": "workspace:*",
         "@vulcania/interactions": "workspace:*",
         "@vulcania/layout": "workspace:*",
         "@vulcania/paint": "workspace:*",
@@ -124,6 +125,19 @@
       "version": "0.2.1",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/node": "^26.6.6",
+        "@vulcania/build": "workspace:*",
+      },
+    },
+    "packages/image": {
+      "name": "@vulcania/image",
+      "version": "0.1.0",
+      "dependencies": {
+        "@vulcania/bindings": "workspace:*",
+        "@vulcania/gpu": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -598,6 +612,8 @@
     "@vulcania/fonts": ["@vulcania/fonts@workspace:packages/fonts"],
 
     "@vulcania/gpu": ["@vulcania/gpu@workspace:packages/gpu"],
+
+    "@vulcania/image": ["@vulcania/image@workspace:packages/image"],
 
     "@vulcania/interactions": ["@vulcania/interactions@workspace:packages/interactions"],
 
@@ -1213,6 +1229,8 @@
 
     "@vulcania/devtools/@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
+    "@vulcania/image/@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
+
     "@vulcania/tessellation/@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "cliui/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
@@ -1246,6 +1264,8 @@
     "@vulcania/cli/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "@vulcania/devtools/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
+
+    "@vulcania/image/@types/bun/bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "@vulcania/tessellation/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
