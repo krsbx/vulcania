@@ -141,9 +141,11 @@ describe("pack/packer/windows/index", () => {
 
     // Override runtime and sea modules for a fresh import of index.ts
     const { mock } = await import("bun:test");
-    const realRuntime = { ...(await import("../../runtime.ts")) };
+    const realRuntime = {
+      ...(await import("../../../../../shared/runtime.ts")),
+    };
     const realSea = { ...(await import("../../sea/index.ts")) };
-    mock.module("../../runtime.ts", () => ({
+    mock.module("../../../../../shared/runtime.ts", () => ({
       ...realRuntime,
       runtime: "node",
     }));
@@ -167,7 +169,7 @@ describe("pack/packer/windows/index", () => {
       await nodeWindows.pack(makeOptions({ console: true }));
       expect(fakeExe.newHeader.optionalHeader.subsystem).toBe(3);
     } finally {
-      mock.module("../../runtime.ts", () => realRuntime);
+      mock.module("../../../../../shared/runtime.ts", () => realRuntime);
       mock.module("../../sea/index.ts", () => realSea);
       readSpy.mockRestore();
       logSpy.mockRestore();

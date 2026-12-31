@@ -1,0 +1,332 @@
+# Build libvulcania_video (static libwebm + dav1d + opus) for all 6 targets:
+#   vulcania_video_linux.tar.gz         (ubuntu-24.04 x64)
+#   vulcania_video_linux-arm64.tar.gz   (ubuntu-24.04-arm arm64)
+#   vulcania_video_macos-arm64.tar.gz   (macos-14 arm64)
+#   vulcania_video_macos-x64.tar.gz     (macos-15-intel x64)
+#   vulcania_video_windows.zip          (windows-2022 x64)
+#   vulcania_video_windows-arm64.zip    (windows-11-arm arm64)
+#
+# Trigger: Actions → "Build video" → Run workflow
+# Any blank tag reads the pin from version.lock at the repo root.
+
+name: Build video
+
+on:
+  workflow_dispatch:
+    inputs:
+      dav1d_tag:
+        description: dav1d tag (blank = version.lock)
+        required: false
+        default: ""
+        type: string
+      opus_tag:
+        description: opus tag (blank = version.lock)
+        required: false
+        default: ""
+        type: string
+      libwebm_tag:
+        description: libwebm tag (blank = version.lock)
+        required: false
+        default: ""
+        type: string
+      linux:
+        description: Build for Linux
+        required: false
+        default: true
+        type: boolean
+      macos:
+        description: Build for macOS
+        required: false
+        default: true
+        type: boolean
+      windows:
+        description: Build for Windows
+        required: false
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      dav1d_tag:
+        required: false
+        default: ""
+        type: string
+      opus_tag:
+        required: false
+        default: ""
+        type: string
+      libwebm_tag:
+        required: false
+        default: ""
+        type: string
+      linux:
+        required: false
+        default: true
+        type: boolean
+      macos:
+        required: false
+        default: true
+        type: boolean
+      windows:
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      dav1d_tag: ${{ steps.resolve.outputs.dav1d_tag }}
+      opus_tag: ${{ steps.resolve.outputs.opus_tag }}
+      libwebm_tag: ${{ steps.resolve.outputs.libwebm_tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: resolve
+        shell: bash
+        env:
+          INPUT_DAV1D: ${{ inputs.dav1d_tag }}
+          INPUT_OPUS: ${{ inputs.opus_tag }}
+          INPUT_LIBWEBM: ${{ inputs.libwebm_tag }}
+        run: |
+          read_pin() { grep -E "^$1=" version.lock | cut -d= -f2-; }
+          DAV1D_TAG="${INPUT_DAV1D:-$(read_pin dav1d)}"
+          OPUS_TAG="${INPUT_OPUS:-$(read_pin opus)}"
+          LIBWEBM_TAG="${INPUT_LIBWEBM:-$(read_pin libwebm)}"
+          VERSION="$(node -p "require('./packages/video/package.json').version")"
+          RELEASE_TAG="vulcania_video-${VERSION}"
+          echo "dav1d_tag=$DAV1D_TAG" >> "$GITHUB_OUTPUT"
+          echo "opus_tag=$OPUS_TAG" >> "$GITHUB_OUTPUT"
+          echo "libwebm_tag=$LIBWEBM_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved pins: dav1d=$DAV1D_TAG opus=$OPUS_TAG libwebm=$LIBWEBM_TAG release=$RELEASE_TAG"
+
+  build-linux:
+    needs: prepare
+    if: ${{ inputs.linux }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            asset: vulcania_video_linux.tar.gz
+            artifact: vulcania-video-linux-x64
+          - runner: ubuntu-24.04-arm
+            asset: vulcania_video_linux-arm64.tar.gz
+            artifact: vulcania-video-linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build cmake nasm
+      - name: Fetch full video submodules
+        run: |
+          git submodule update --init --depth 1 -- vendor/video/dav1d vendor/video/opus vendor/video/libwebm
+          git -C vendor/video/dav1d fetch --depth 1 origin tag "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/dav1d checkout --detach "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/opus fetch --depth 1 origin tag "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
+          git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
+      - name: Build libvulcania_video.so
+        run: bash vendor/video/shim/build.sh
+      - name: Package archive
+        run: |
+          mkdir -p pkg/licenses
+          cp vendor/video/build/shim-build/libvulcania_video.so pkg/
+          strip --strip-unneeded pkg/libvulcania_video.so
+          cp vendor/video/dav1d/COPYING pkg/licenses/dav1d-COPYING
+          cp vendor/video/opus/COPYING pkg/licenses/opus-COPYING
+          cp vendor/video/libwebm/LICENSE.TXT pkg/licenses/libwebm-LICENSE.TXT
+          cp vendor/video/libwebm/PATENTS.TXT pkg/licenses/libwebm-PATENTS.TXT
+          tar -czf "${{ matrix.asset }}" -C pkg .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.asset }}
+
+  build-macos:
+    needs: prepare
+    if: ${{ inputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            asset: vulcania_video_macos-arm64.tar.gz
+            artifact: vulcania-video-macos-arm64
+          - runner: macos-15-intel
+            asset: vulcania_video_macos-x64.tar.gz
+            artifact: vulcania-video-macos-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: brew install meson ninja cmake nasm
+      - name: Fetch full video submodules
+        run: |
+          git submodule update --init --depth 1 -- vendor/video/dav1d vendor/video/opus vendor/video/libwebm
+          git -C vendor/video/dav1d fetch --depth 1 origin tag "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/dav1d checkout --detach "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/opus fetch --depth 1 origin tag "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
+          git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
+      - name: Build libvulcania_video.dylib
+        run: bash vendor/video/shim/build.sh
+      - name: Package archive
+        run: |
+          mkdir -p pkg/licenses
+          cp vendor/video/build/shim-build/libvulcania_video.dylib pkg/
+          strip -x pkg/libvulcania_video.dylib
+          cp vendor/video/dav1d/COPYING pkg/licenses/dav1d-COPYING
+          cp vendor/video/opus/COPYING pkg/licenses/opus-COPYING
+          cp vendor/video/libwebm/LICENSE.TXT pkg/licenses/libwebm-LICENSE.TXT
+          cp vendor/video/libwebm/PATENTS.TXT pkg/licenses/libwebm-PATENTS.TXT
+          tar -czf "${{ matrix.asset }}" -C pkg .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.asset }}
+
+  build-windows:
+    needs: prepare
+    if: ${{ inputs.windows }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            arch: x64
+            asset: vulcania_video_windows.zip
+            artifact: vulcania-video-windows-x64
+          - runner: windows-11-arm
+            arch: arm64
+            asset: vulcania_video_windows-arm64.zip
+            artifact: vulcania-video-windows-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade meson ninja
+          choco install -y nasm
+      - name: Fetch full video submodules
+        shell: bash
+        run: |
+          git submodule update --init --depth 1 -- vendor/video/dav1d vendor/video/opus vendor/video/libwebm
+          git -C vendor/video/dav1d fetch --depth 1 origin tag "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/dav1d checkout --detach "${{ needs.prepare.outputs.dav1d_tag }}"
+          git -C vendor/video/opus fetch --depth 1 origin tag "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
+          git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
+          git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
+      - name: Build static dav1d + vulcania_video.dll
+        shell: pwsh
+        run: |
+          $root = (Get-Location).Path
+          $dav1dBuild = "$root\vendor\video\build\dav1d-build"
+          $dav1dPrefix = "$root\vendor\video\build\dav1d-prefix"
+          $shimBuild = "$root\vendor\video\build\shim-build"
+          meson setup "$dav1dBuild" "$root\vendor\video\dav1d" --default-library=static --buildtype=release -Denable_tools=false -Denable_tests=false --prefix="$dav1dPrefix"
+          ninja -C "$dav1dBuild" install
+          cmake -S "$root\vendor\video\shim" -B "$shimBuild" -DDAV1D_PREFIX="$dav1dPrefix"
+          cmake --build "$shimBuild" --config Release
+      - name: Package archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pkg\licenses | Out-Null
+          Copy-Item vendor\video\build\shim-build\Release\vulcania_video.dll pkg\
+          Copy-Item vendor\video\dav1d\COPYING pkg\licenses\dav1d-COPYING
+          Copy-Item vendor\video\opus\COPYING pkg\licenses\opus-COPYING
+          Copy-Item vendor\video\libwebm\LICENSE.TXT pkg\licenses\libwebm-LICENSE.TXT
+          Copy-Item vendor\video\libwebm\PATENTS.TXT pkg\licenses\libwebm-PATENTS.TXT
+          Compress-Archive -Path pkg\* -DestinationPath "${{ matrix.asset }}" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.asset }}
+
+  publish:
+    needs: [prepare, build-linux, build-macos, build-windows]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vulcania-video-*
+          path: dist
+          merge-multiple: true
+
+      - name: Check built platforms
+        env:
+          LINUX_RESULT: ${{ needs.build-linux.result }}
+          MACOS_RESULT: ${{ needs.build-macos.result }}
+          WINDOWS_RESULT: ${{ needs.build-windows.result }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(dist/*)
+          if (( ${#assets[@]} == 0 )); then
+            echo "::error::no platform built — nothing to publish"
+            exit 1
+          fi
+          built=$(printf '%s\n' "${assets[@]##*/}" | paste -sd ' ' -)
+          if [[ "$LINUX_RESULT" == failure || "$MACOS_RESULT" == failure || "$WINDOWS_RESULT" == failure ]]; then
+            echo "::warning::some platforms failed; publishing only: $built"
+          else
+            echo "Publishing: $built"
+          fi
+
+      - name: Publish release ${{ needs.prepare.outputs.release_tag }}
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+          DAV1D_TAG: ${{ needs.prepare.outputs.dav1d_tag }}
+          OPUS_TAG: ${{ needs.prepare.outputs.opus_tag }}
+          LIBWEBM_TAG: ${{ needs.prepare.outputs.libwebm_tag }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -la
+
+          notes=$(cat <<EOF
+          Prebuilt **libvulcania_video $VERSION** shared library (WebM + AV1 + Opus), built by vulcania CI from:
+          - dav1d @ \`$DAV1D_TAG\` (BSD-2-Clause)
+          - opus @ \`$OPUS_TAG\` (BSD-3-Clause)
+          - libwebm @ \`$LIBWEBM_TAG\` (BSD-3-Clause)
+
+          | Asset | Contents |
+          | ----- | -------- |
+          | vulcania_video_linux.tar.gz | stripped x86_64 \`libvulcania_video.so\` + licenses |
+          | vulcania_video_linux-arm64.tar.gz | stripped ARM64 \`libvulcania_video.so\` + licenses |
+          | vulcania_video_macos-arm64.tar.gz | arm64 \`libvulcania_video.dylib\` + licenses |
+          | vulcania_video_macos-x64.tar.gz | x86_64 \`libvulcania_video.dylib\` + licenses |
+          | vulcania_video_windows.zip | x64 \`vulcania_video.dll\` + licenses |
+          | vulcania_video_windows-arm64.zip | ARM64 \`vulcania_video.dll\` + licenses |
+
+          Every archive includes \`licenses/\` containing the BSD licence notices for dav1d, opus, and libwebm.
+          EOF
+          )
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG exists — replacing assets"
+            gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*
+          else
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "libvulcania_video $VERSION" --notes "$notes" ./*
+          fi

@@ -1,4 +1,4 @@
-import { runtime } from "../runtime.ts";
+import { runtime } from "../../../../shared/runtime.ts";
 import type { SeaOptions } from "../types.ts";
 
 export async function sea(options: SeaOptions): Promise<void> {

@@ -29,8 +29,10 @@ describe("pack/sea/index", () => {
 
   it("dispatches to node backend when runtime is node", async () => {
     const nodeSpy = spyOn(nodeSea, "sea").mockResolvedValue(undefined);
-    const realRuntime = { ...(await import("../runtime.ts")) };
-    mock.module("../runtime.ts", () => ({
+    const realRuntime = {
+      ...(await import("../../../../shared/runtime.ts")),
+    };
+    mock.module("../../../../shared/runtime.ts", () => ({
       ...realRuntime,
       runtime: "node",
     }));
@@ -49,7 +51,7 @@ describe("pack/sea/index", () => {
       await fresh.sea(options);
       expect(nodeSpy).toHaveBeenCalledWith(options);
     } finally {
-      mock.module("../runtime.ts", () => realRuntime);
+      mock.module("../../../../shared/runtime.ts", () => realRuntime);
       nodeSpy.mockRestore();
     }
   });

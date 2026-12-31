@@ -3,7 +3,7 @@ import { basename, resolve } from "node:path";
 import { NtExecutable, NtExecutableResource } from "resedit";
 import { Platform } from "../../enums.ts";
 import { resolveSeaOutputPath } from "../../resolver.ts";
-import { runtime } from "../../runtime.ts";
+import { runtime } from "../../../../../shared/runtime.ts";
 import {
   copyLibraries,
   copyWorkers,

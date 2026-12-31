@@ -1,6 +1,6 @@
 import * as nodeModule from "node:module";
 import { pathToFileURL } from "node:url";
-import { runtime } from "../runtime/constants.ts";
+import { runtime } from "../../../../shared/runtime.ts";
 import { RUNTIME_URL } from "../runtime/index.ts";
 
 /** The `?v=` load generation of a `file:` URL, if it has one */

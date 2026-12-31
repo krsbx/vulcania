@@ -3,3 +3,6 @@ SDL_image=release-3.4.8
 SDL_ttf=release-3.2.2
 SDL_mixer=release-3.2.4
 SDL_shadercross=1ff05bec573988a98ef9e0260b4da44f512b8367
+dav1d=1.6.0
+opus=v1.6.1
+libwebm=libwebm-1.0.0.32

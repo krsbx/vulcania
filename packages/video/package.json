@@ -1,0 +1,49 @@
+{
+  "name": "@vulcania/video",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Opt-in WebM/AV1/Opus video playback over libvulcania_video (dav1d + opus + libwebm), rendered via Custom",
+  "author": "Muhammad Firdaus Sati",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krsbx/vulcania.git",
+    "directory": "packages/video"
+  },
+  "engines": {
+    "node": ">=26.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "build:native": "bash ../../vendor/video/shim/build.sh",
+    "codegen": "bun run scripts/codegen.ts",
+    "codegen:check": "bun run scripts/codegen.ts --check",
+    "prepack": "bun run ../../bin/pack-license.ts copy",
+    "postpack": "bun run ../../bin/pack-license.ts clean"
+  },
+  "dependencies": {
+    "@vulcania/audio": "workspace:*",
+    "@vulcania/bindings": "workspace:*",
+    "@vulcania/core": "workspace:*",
+    "@vulcania/gpu": "workspace:*",
+    "@vulcania/layout": "workspace:*",
+    "@vulcania/widgets": "workspace:*"
+  },
+  "devDependencies": {
+    "@vulcania/build": "workspace:*",
+    "@types/bun": "latest",
+    "@types/node": "^26.6.6"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

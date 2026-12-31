@@ -8,8 +8,7 @@
  * string-returns.ts uses for wrapped returns).
  */
 import { createRequire } from "node:module";
-import { lazyload } from "../ffi.ts";
-import { runtime } from "../runtime.ts";
+import { lazyload, runtime } from "../../../../tools/shared/runtime.ts";
 
 type Backend = Awaited<typeof import("./node.ts")>;
 

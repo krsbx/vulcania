@@ -30,6 +30,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./bun-dialect": {
+      "types": "./dist/bun-dialect.d.ts",
+      "import": "./dist/bun-dialect.js"
+    },
+    "./string-returns": {
+      "types": "./dist/string-returns.d.ts",
+      "import": "./dist/string-returns.js"
     }
   },
   "files": [

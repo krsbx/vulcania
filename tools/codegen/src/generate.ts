@@ -28,15 +28,25 @@ const bindingsSrcDir = join(
 );
 const coreSrcDir = join(import.meta.dir, "../../..", "packages/core/src");
 
+export interface GenerateTargetOptions {
+  /** Override the header file path (defaults to `targetIncludeDir(spec)/spec.headerRel`). */
+  headerPath?: string;
+  /** Override `-I` directories passed to clang (defaults to all SDL `TARGETS`). */
+  includeDirs?: string[];
+  /** Override output directory (defaults to `packages/bindings/src/libraries/<name>/generated`). */
+  outDir?: string;
+}
+
 export async function generateTarget(
   spec: TargetSpec,
-  check: boolean
+  check: boolean,
+  options?: GenerateTargetOptions
 ): Promise<void> {
   const base = targetIncludeDir(spec);
-  const headerPath = join(base, spec.headerRel);
+  const headerPath = options?.headerPath ?? join(base, spec.headerRel);
   console.log(`codegen[${spec.name}]: dumping ${headerPath} …`);
 
-  const ast = dumpAst(headerPath, includeDirs());
+  const ast = dumpAst(headerPath, options?.includeDirs ?? includeDirs());
   // No parser-level name filter: non-prefixed typedefs (Sint32, Uint16, …)
   // must reach the alias resolver; the model filters by prefix instead.
   const header = await new ClangNodeParser(ast).parse();
@@ -46,7 +56,8 @@ export async function generateTarget(
     ? scanNumericDefines(base, spec.definesSubdir, spec.prefixes)
     : { defines: [], skipped: 0 };
 
-  const outDir = join(bindingsSrcDir, "libraries", spec.name, "generated");
+  const outDir =
+    options?.outDir ?? join(bindingsSrcDir, "libraries", spec.name, "generated");
   const constants = generateFfiConstants(
     tables,
     spec.origin,
