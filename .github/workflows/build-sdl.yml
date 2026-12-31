@@ -224,18 +224,28 @@ jobs:
           path: lib-src
 
       - name: Configure SDL3
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
+          linker_flags=""
+          if [[ "$PLATFORM" == macos ]]; then
+            linker_flags="-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip"
+          fi
           cmake -S lib-src -B build \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_TYPE=MinSizeRel \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
-            $OSX_FLAGS $GENERATOR_PLATFORM
+            -DCMAKE_C_VISIBILITY_PRESET=hidden \
+            -DCMAKE_CXX_VISIBILITY_PRESET=hidden \
+            -DCMAKE_VISIBILITY_INLINES_HIDDEN=ON \
+            -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+            $OSX_FLAGS $linker_flags $GENERATOR_PLATFORM
 
       - name: Build + install SDL3
         run: |
           set -euo pipefail
-          cmake --build build --config Release --parallel
-          cmake --install build --config Release --prefix "$PWD/sdl3-prefix"
+          cmake --build build --config MinSizeRel --parallel
+          cmake --install build --config MinSizeRel --prefix "$PWD/sdl3-prefix"
 
       # Satellite builds (image/ttf/mixer) restore this prefix to link against
       # instead of compiling SDL3 again. Key must match their
@@ -281,6 +291,19 @@ jobs:
               # Real dylibs only — the plain libSDL3.dylib symlink is the
               # dev-link name; the versioned file matches the install name.
               find sdl3-prefix -name "*.dylib" -type f -exec cp {} staging/ \;
+              # Drop local/debug symbols only; exported FFI symbols stay.
+              # Re-sign after stripping so arm64 slices remain loadable.
+              for f in staging/*.dylib; do
+                before=$(nm -gU "$f" | wc -l)
+                strip -x "$f"
+                after=$(nm -gU "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+                codesign --force --sign - "$f"
+              done
               lipo -info staging/*.dylib
               ;;
             windows|windows-arm64)

@@ -17,3 +17,16 @@ export type {
 } from "./types.ts";
 export { streamWav } from "./wav-stream.ts";
 export { parseWav, WavChunkReader, type WavEvents } from "./wav/index.ts";
+export {
+  AudioWorkerOp,
+  generateToneAsync,
+  loadMixAudioAsync,
+  parseWavAsync,
+  terminateAudioWorker,
+} from "./workers/index.ts";
+export type {
+  MixAudioHandle,
+  MixerHandle,
+  WorkerRequest as AudioWorkerRequest,
+  WorkerResponse as AudioWorkerResponse,
+} from "./workers/index.ts";

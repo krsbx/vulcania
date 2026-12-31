@@ -294,23 +294,29 @@ jobs:
           # Resolve @rpath/libSDL3 from the directory the library sits in —
           # without an RPATH, dlopen fails with "no LC_RPATH's found".
           rpath_flags=""
+          linker_flags=""
           case "$PLATFORM" in
-            macos) rpath_flags=-DCMAKE_INSTALL_RPATH=@loader_path ;;
+            macos)
+              rpath_flags=-DCMAKE_INSTALL_RPATH=@loader_path
+              linker_flags=-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip
+              ;;
             linux|linux-arm64) rpath_flags='-DCMAKE_INSTALL_RPATH=$ORIGIN' ;;
           esac
           for arch in $archs; do
             arch_flags=""
             [[ "$arch" != native ]] && arch_flags="-DCMAKE_OSX_ARCHITECTURES=$arch"
             cmake -S lib-src -B "build-$arch" \
-              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_BUILD_TYPE=MinSizeRel \
               -DBUILD_SHARED_LIBS=ON \
               -DSDLMIXER_VENDORED=ON \
               -DSDLMIXER_DEPS_SHARED=OFF \
               -DSDLMIXER_MIDI_FLUIDSYNTH=OFF \
               -DSDLMIXER_MP3_MPG123=OFF \
               -DSDLMIXER_GME=OFF \
+              -DCMAKE_C_VISIBILITY_PRESET=hidden \
+              -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
-              $arch_flags $rpath_flags $GENERATOR_PLATFORM
+              $arch_flags $rpath_flags $linker_flags $GENERATOR_PLATFORM
           done
 
       - name: Build + install SDL3_mixer
@@ -321,8 +327,8 @@ jobs:
           archs=native
           [[ "$PLATFORM" == macos ]] && archs="arm64 x86_64"
           for arch in $archs; do
-            cmake --build "build-$arch" --config Release --parallel
-            cmake --install "build-$arch" --config Release --prefix "$PWD/dist-$arch"
+            cmake --build "build-$arch" --config MinSizeRel --parallel
+            cmake --install "build-$arch" --config MinSizeRel --prefix "$PWD/dist-$arch"
           done
 
           if [[ "$PLATFORM" == macos ]]; then
@@ -371,6 +377,19 @@ jobs:
               # Real dylibs only — the plain .dylib symlink is the dev-link
               # name; the versioned file matches the install name.
               find dist -name "*.dylib" -type f -exec cp {} staging/ \;
+              # Drop local/debug symbols only; exported FFI symbols stay.
+              # Re-sign after stripping so arm64 slices remain loadable.
+              for f in staging/*.dylib; do
+                before=$(nm -gU "$f" | wc -l)
+                strip -x "$f"
+                after=$(nm -gU "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+                codesign --force --sign - "$f"
+              done
               lipo -info staging/*.dylib
               ;;
             windows|windows-arm64)
