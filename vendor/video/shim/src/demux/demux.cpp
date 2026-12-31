@@ -101,6 +101,12 @@ int demux_next_packet(VulcaniaVideo &v) {
         set_error("mkvparser: cluster GetFirst failed");
         return VVID_ERROR;
       }
+      if (!c.entry || c.entry->EOS()) {
+        c.cluster = v.segment->GetNext(c.cluster);
+        c.entry = nullptr;
+        c.frame_idx = 0;
+        continue;
+      }
       c.frame_idx = 0;
     }
 
@@ -144,7 +150,12 @@ int demux_next_packet(VulcaniaVideo &v) {
       set_error("mkvparser: cluster GetNext failed");
       return VVID_ERROR;
     }
-    c.entry = next_entry;
+    if (!next_entry || next_entry->EOS()) {
+      c.cluster = v.segment->GetNext(c.cluster);
+      c.entry = nullptr;
+    } else {
+      c.entry = next_entry;
+    }
     c.frame_idx = 0;
   }
 
