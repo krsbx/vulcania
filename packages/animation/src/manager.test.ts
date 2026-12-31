@@ -137,4 +137,26 @@ describe("AnimationManager edge cases", () => {
     const resolved = { opacity: 1 };
     expect(m.applyOverlay(1, resolved, { duration: 100 })).toBe(resolved);
   });
+
+  test("sameValue skips unchanged values, normalizes colors, and handles type mismatch", () => {
+    const m = new AnimationManager();
+    m.tick(0);
+    const config = { duration: 100, easing: EasingName.Linear };
+
+    // First sighting snaps
+    m.applyOverlay(1, { opacity: 0.5, backgroundColor: "#ffffff" }, config);
+    // Exact same numeric value + normalized hex color match both hit sameValue true
+    const sameResolved = { opacity: 0.5, backgroundColor: "#ffffffff" };
+    expect(m.applyOverlay(1, sameResolved, config)).toBe(sameResolved);
+
+    // Completing a transition at exactly raw === 1 deletes the active entry in applyOverlay
+    m.applyOverlay(1, { opacity: 1 }, config);
+    m.tick(100);
+    const settled = m.applyOverlay(1, { opacity: 1 }, config);
+    expect(settled.opacity).toBe(1);
+
+    // Comparing string vs number hits sameValue's false branch
+    const mismatchTarget = { backgroundColor: 123 as unknown as string };
+    m.applyOverlay(1, mismatchTarget, config);
+  });
 });
