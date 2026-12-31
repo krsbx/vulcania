@@ -61,6 +61,15 @@ const JS_RESERVED = new Set([
   "yield",
 ]);
 
+/**
+ * Host-only SDL_system.h functions guarded by OS preprocessor defines.
+ * Skipping them keeps generated bindings identical on Linux and macOS CI.
+ */
+const PLATFORM_ONLY_FUNCTIONS = new Set([
+  "SDL_SetLinuxThreadPriority",
+  "SDL_SetLinuxThreadPriorityAndPolicy",
+]);
+
 function jsSafeName(name: string): string {
   return JS_RESERVED.has(name) ? `_${name}` : name;
 }
@@ -128,6 +137,7 @@ export function buildFfiTables(
     if (decl.kind !== DeclarationKind.FUNCTION) continue;
     const fn = decl as CFunctionDecl;
     if (!opts.namePrefixes.some((p) => fn.name.startsWith(p))) continue;
+    if (PLATFORM_ONLY_FUNCTIONS.has(fn.name)) continue;
 
     if (fn.variadic) {
       unsafe.push({ name: fn.name, reason: "variadic" });

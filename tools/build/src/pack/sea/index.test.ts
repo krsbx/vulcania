@@ -29,7 +29,7 @@ describe("pack/sea/index", () => {
 
   it("dispatches to node backend when runtime is node", async () => {
     const nodeSpy = spyOn(nodeSea, "sea").mockResolvedValue(undefined);
-    const realRuntime = await import("../runtime.ts");
+    const realRuntime = { ...(await import("../runtime.ts")) };
     mock.module("../runtime.ts", () => ({
       ...realRuntime,
       runtime: "node",

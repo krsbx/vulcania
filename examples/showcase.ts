@@ -8,6 +8,7 @@
  *   bun run examples/showcase.ts --selftest   # exit after 240 frames
  *   node examples/showcase.ts --selftest
  */
+import { existsSync } from "node:fs";
 import {
   EventType,
   image,
@@ -35,14 +36,17 @@ if (!window) throw new Error(`SDL_CreateWindow: ${sdl.SDL_GetError()}`);
 const gpu = new GpuRenderer(window);
 gpu.clearColor = { r: 24, g: 26, b: 34, a: 255 };
 
-const FONT_PATHS = [
+const FONT_PATH = [
   process.env.VULCANIA_FONT_PATH,
   "/System/Library/Fonts/Supplemental/Arial.ttf",
   "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-].filter((p): p is string => !!p);
+].find((p): p is string => !!p && existsSync(p));
+if (!FONT_PATH) {
+  throw new Error("showcase: no usable font found (set VULCANIA_FONT_PATH)");
+}
 
-const font = new TtfFont(gpu.renderer, FONT_PATHS[0]!, 24);
-const fontSmall = new TtfFont(gpu.renderer, FONT_PATHS[0]!, 16);
+const font = new TtfFont(gpu.renderer, FONT_PATH, 24);
+const fontSmall = new TtfFont(gpu.renderer, FONT_PATH, 16);
 
 // --- a real PNG, generated at runtime through SDL surfaces ---------------
 const PNG_PATH = "/tmp/vulcania-showcase.png";

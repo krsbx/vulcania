@@ -141,8 +141,8 @@ describe("pack/packer/windows/index", () => {
 
     // Override runtime and sea modules for a fresh import of index.ts
     const { mock } = await import("bun:test");
-    const realRuntime = await import("../../runtime.ts");
-    const realSea = await import("../../sea/index.ts");
+    const realRuntime = { ...(await import("../../runtime.ts")) };
+    const realSea = { ...(await import("../../sea/index.ts")) };
     mock.module("../../runtime.ts", () => ({
       ...realRuntime,
       runtime: "node",

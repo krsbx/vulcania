@@ -6,7 +6,7 @@ on:
 
 jobs:
   checks:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -17,6 +17,8 @@ jobs:
       # trimmed to include/ — see README "Pinned SDL headers").
       - name: Fetch pinned SDL headers
         run: node scripts/vendor-headers.ts
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang
       - name: Install dependencies
         run: bun install
       - name: Build packages
@@ -29,7 +31,7 @@ jobs:
         run: bun run codegen:all -- --check
 
   tests:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -45,10 +47,10 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          sdl=("$PWD"/examples/ffi/libSDL3.[0-9]*.dylib)
-          img=("$PWD"/examples/ffi/libSDL3_image.[0-9]*.dylib)
-          ttf=("$PWD"/examples/ffi/libSDL3_ttf.[0-9]*.dylib)
-          mix=("$PWD"/examples/ffi/libSDL3_mixer.[0-9]*.dylib)
+          sdl=("$PWD"/examples/ffi/libSDL3.so.[0-9]*)
+          img=("$PWD"/examples/ffi/libSDL3_image.so.[0-9]*)
+          ttf=("$PWD"/examples/ffi/libSDL3_ttf.so.[0-9]*)
+          mix=("$PWD"/examples/ffi/libSDL3_mixer.so.[0-9]*)
           {
             echo "VULCANIA_SDL3_PATH=${sdl[0]}"
             echo "VULCANIA_SDL3_IMAGE_PATH=${img[0]}"
@@ -60,7 +62,10 @@ jobs:
 
   selftest:
     name: selftest (${{ matrix.name }})
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
     strategy:
       fail-fast: false
       matrix:
@@ -102,10 +107,10 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          sdl=("$PWD"/examples/ffi/libSDL3.[0-9]*.dylib)
-          img=("$PWD"/examples/ffi/libSDL3_image.[0-9]*.dylib)
-          ttf=("$PWD"/examples/ffi/libSDL3_ttf.[0-9]*.dylib)
-          mix=("$PWD"/examples/ffi/libSDL3_mixer.[0-9]*.dylib)
+          sdl=("$PWD"/examples/ffi/libSDL3.so.[0-9]*)
+          img=("$PWD"/examples/ffi/libSDL3_image.so.[0-9]*)
+          ttf=("$PWD"/examples/ffi/libSDL3_ttf.so.[0-9]*)
+          mix=("$PWD"/examples/ffi/libSDL3_mixer.so.[0-9]*)
           {
             echo "VULCANIA_SDL3_PATH=${sdl[0]}"
             echo "VULCANIA_SDL3_IMAGE_PATH=${img[0]}"
