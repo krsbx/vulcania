@@ -299,12 +299,13 @@ jobs:
             arch_flags=""
             [[ "$arch" != native ]] && arch_flags="-DCMAKE_OSX_ARCHITECTURES=$arch"
             cmake -S lib-src -B "build-$arch" \
-              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_BUILD_TYPE=MinSizeRel \
               -DBUILD_SHARED_LIBS=ON \
               -DSDLTTF_VENDORED=ON \
               -DCMAKE_C_VISIBILITY_PRESET=hidden \
               -DCMAKE_CXX_VISIBILITY_PRESET=hidden \
               -DCMAKE_VISIBILITY_INLINES_HIDDEN=ON \
+              -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
               $arch_flags $rpath_flags $linker_flags $GENERATOR_PLATFORM
           done
@@ -317,8 +318,8 @@ jobs:
           archs=native
           [[ "$PLATFORM" == macos ]] && archs="arm64 x86_64"
           for arch in $archs; do
-            cmake --build "build-$arch" --config Release --parallel
-            cmake --install "build-$arch" --config Release --prefix "$PWD/dist-$arch"
+            cmake --build "build-$arch" --config MinSizeRel --parallel
+            cmake --install "build-$arch" --config MinSizeRel --prefix "$PWD/dist-$arch"
           done
 
           if [[ "$PLATFORM" == macos ]]; then
