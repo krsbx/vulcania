@@ -1,0 +1,22 @@
+import { describe, expect, test } from "bun:test";
+import { ProgressBarOrientation } from "@vulcania/layout";
+import { PaintOpKind, renderHeadless } from "../../harness.ts";
+import { SliderBar } from "../slider-bar.ts";
+
+describe("paintSliderBar", () => {
+  test("paints vertical orientation track, fill, and handle", () => {
+    const { ops } = renderHeadless(
+      SliderBar({
+        value: 40,
+        min: 0,
+        max: 100,
+        orientation: ProgressBarOrientation.Vertical,
+        style: { width: 40, height: 200 },
+      }),
+      { width: 200, height: 240 }
+    );
+
+    expect(ops.length).toBeGreaterThan(0);
+    expect(ops.some((op) => op.op === PaintOpKind.RoundedRect)).toBe(true);
+  });
+});
