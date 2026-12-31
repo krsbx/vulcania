@@ -55,10 +55,7 @@ describe("convertToPlist", () => {
     );
   });
 
-  it("handles fallback branch for unknown primitive values inside serialized tree", () => {
-    // Pass a primitive directly via a getter? No, skippable filters null/undefined/fn/symbol.
-    // Every other JS typeof is string/bigint/number/boolean/object.
-    // Just verify empty root dict works cleanly too.
+  it("serializes empty root dict", () => {
     expect(convertToPlist({})).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +

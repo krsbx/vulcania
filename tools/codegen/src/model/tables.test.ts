@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
+import * as realPointers from "./pointers.ts";
 import {
   type CEnumDecl,
   type CFunctionDecl,
@@ -164,5 +165,38 @@ describe("buildFfiTables", () => {
         reason: "enum constant references an unknown symbol",
       },
     ]);
+  });
+
+  it("marks functions unsafe when classifyPointerTs returns null", async () => {
+    const origClassifyPointerTs = realPointers.classifyPointerTs;
+    await mock.module("./pointers.ts", () => ({
+      ...realPointers,
+      classifyPointerTs: () => null,
+    }));
+    try {
+      const modPath = "./tables.ts?mock-ptr=1";
+      const mod = (await import(modPath)) as typeof import("./tables.ts");
+      const header: CHeaderDecl = {
+        kind: DeclarationKind.HEADER,
+        filename: "test.h",
+        declarations: [
+          fn("SDL_RetNullPtr", ctype({ name: "void", pointerDepth: 1 })),
+          fn("SDL_ParamNullPtr", ctype({ name: "void" }), [
+            { name: "p", type: ctype({ name: "void", pointerDepth: 1 }) },
+          ]),
+        ],
+      };
+      const tables = mod.buildFfiTables(header, { namePrefixes: ["SDL_"] });
+      expect(tables.functions).toEqual([]);
+      expect(tables.unsafe).toEqual([
+        { name: "SDL_RetNullPtr", reason: "returns a function pointer" },
+        { name: "SDL_ParamNullPtr", reason: 'param "p" is a function pointer' },
+      ]);
+    } finally {
+      await mock.module("./pointers.ts", () => ({
+        ...realPointers,
+        classifyPointerTs: origClassifyPointerTs,
+      }));
+    }
   });
 });
