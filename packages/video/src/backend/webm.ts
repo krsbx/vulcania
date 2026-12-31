@@ -110,6 +110,7 @@ export class WebMVideoBackend implements VideoBackend {
     if (!this._handle) return;
 
     const status = video.vvid_seek({ v: this._handle, pts_ms: ptsMs });
+
     if (status !== VideoReadStatus.Ok) {
       throw new VideoError(
         VideoErrorCode.DecodeError,
