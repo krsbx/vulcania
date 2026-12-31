@@ -65,22 +65,20 @@ function toPlist(value: unknown, indent: number): string {
     return xml;
   }
 
-  if (typeof value === "object" && value !== null) {
-    const entries = Object.entries(value).filter(([, v]) => !skippable(v));
+  const entries = Object.entries(value as Record<string, unknown>).filter(
+    ([, v]) => !skippable(v)
+  );
 
-    if (!entries.length) return `${pad(indent)}<dict/>\n`;
+  if (!entries.length) return `${pad(indent)}<dict/>\n`;
 
-    let xml = `${pad(indent)}<dict>\n`;
-    for (const [key, v] of entries) {
-      xml += `${pad(indent + increment)}<key>${escapeXml(key)}</key>\n`;
-      xml += toPlist(v, indent + increment);
-    }
-    xml += `${pad(indent)}</dict>\n`;
-
-    return xml;
+  let xml = `${pad(indent)}<dict>\n`;
+  for (const [key, v] of entries) {
+    xml += `${pad(indent + increment)}<key>${escapeXml(key)}</key>\n`;
+    xml += toPlist(v, indent + increment);
   }
+  xml += `${pad(indent)}</dict>\n`;
 
-  return `${pad(indent)}<string>${escapeXml(String(value))}</string>\n`;
+  return xml;
 }
 
 export function convertToPlist<T extends Record<string, unknown>>(
