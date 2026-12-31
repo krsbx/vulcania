@@ -130,6 +130,15 @@ describe("effectiveStatesFor edge cases", () => {
         })
       ).checked
     ).toBe(false);
+    expect(
+      effectiveStatesFor(
+        { stateStore: store },
+        makeNode({
+          type: WidgetType.Radio,
+          props: { name: "g3", value: "a", groupDefaultValue: "a" },
+        })
+      ).checked
+    ).toBe(true);
   });
 });
 
