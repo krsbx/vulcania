@@ -331,6 +331,10 @@ jobs:
               -DBUILD_SHARED_LIBS=ON \
               -DSDLIMAGE_VENDORED=ON \
               -DSDLIMAGE_DEPS_SHARED=OFF \
+              -DCMAKE_C_VISIBILITY_PRESET=hidden \
+              -DCMAKE_CXX_VISIBILITY_PRESET=hidden \
+              -DCMAKE_VISIBILITY_INLINES_HIDDEN=ON \
+              -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
               $arch_flags $rpath_flags $linker_flags $GENERATOR_PLATFORM
           done

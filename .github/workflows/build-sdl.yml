@@ -235,6 +235,10 @@ jobs:
           cmake -S lib-src -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
+            -DCMAKE_C_VISIBILITY_PRESET=hidden \
+            -DCMAKE_CXX_VISIBILITY_PRESET=hidden \
+            -DCMAKE_VISIBILITY_INLINES_HIDDEN=ON \
+            -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
             $OSX_FLAGS $linker_flags $GENERATOR_PLATFORM
 
       - name: Build + install SDL3
