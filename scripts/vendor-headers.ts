@@ -15,6 +15,21 @@ import { join } from "node:path";
 /** What each submodule keeps: the headers codegen parses + the license. */
 const KEEP = ["/include/", "/LICENSE*"];
 
+const KEEP_BY_PATH: Record<string, string[]> = {
+  "vendor/video/dav1d": ["/include/", "/COPYING"],
+  "vendor/video/opus": ["/include/", "/COPYING", "/LICENSE*"],
+  "vendor/video/libwebm": [
+    "/mkvparser/",
+    "/mkvmuxer/",
+    "/common/",
+    "/webm_parser/",
+    "/*.hpp",
+    "/*.h",
+    "/LICENSE*",
+    "/PATENTS*",
+  ],
+};
+
 const root = join(import.meta.dirname, "..");
 
 function git(...args: string[]): string {
@@ -63,7 +78,10 @@ for (const path of paths) {
   // Shallow, top level only — their nested submodules (codecs, DXC, …)
   // are build inputs, not headers.
   git("submodule", "update", "--init", "--depth", "1", "--", path);
-  git("-C", path, "sparse-checkout", "set", "--no-cone", ...KEEP);
+
+  const keep = KEEP_BY_PATH[path] ?? KEEP;
+
+  git("-C", path, "sparse-checkout", "set", "--no-cone", ...keep);
 
   const pin = exactTag(path) ?? git("-C", path, "rev-parse", "--short", "HEAD");
   console.log(`${path}: ${pin} (headers only)`);

@@ -18,3 +18,15 @@
 	path = vendor/SDL_shadercross
 	url = https://github.com/libsdl-org/SDL_shadercross.git
 	shallow = true
+[submodule "vendor/video/dav1d"]
+	path = vendor/video/dav1d
+	url = https://github.com/videolan/dav1d.git
+	shallow = true
+[submodule "vendor/video/opus"]
+	path = vendor/video/opus
+	url = https://github.com/xiph/opus.git
+	shallow = true
+[submodule "vendor/video/libwebm"]
+	path = vendor/video/libwebm
+	url = https://github.com/webmproject/libwebm.git
+	shallow = true
