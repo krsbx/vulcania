@@ -1,19 +1,8 @@
-/**
- * Inspector server over STRUCTURAL fakes — no SDL, no App: inspect()
- * only reads the InspectableApp/InspectableWindow shapes, so the whole
- * HTTP surface (SSE events, selection overlay arming, node detail) is
- * testable in-process.
- */
 import { type InteractionStates, StateStore } from "@vulcania/core";
 import type { LayoutNode } from "@vulcania/layout";
 import { afterAll, describe, expect, test } from "bun:test";
-import {
-  inspect,
-  type InspectableApp,
-  type InspectableWindow,
-  type InspectHandle,
-  snapshotWindow,
-} from "../src/index.ts";
+import { inspect, type InspectHandle } from "./server.ts";
+import type { InspectableApp, InspectableWindow } from "./types.ts";
 
 const IDLE_STATES: InteractionStates = {
   hovered: false,
@@ -59,7 +48,7 @@ function fakeWindow(
   overrides: Partial<InspectableWindow> = {}
 ): InspectableWindow {
   const layoutIndex = new Map<number, LayoutNode>();
-  const win: InspectableWindow = {
+  return {
     id: 1,
     title: "Test window",
     root: null,
@@ -72,14 +61,12 @@ function fakeWindow(
     stateStore: new StateStore(),
     ...overrides,
   };
-  return win;
 }
 
 function fakeApp(windows: InspectableWindow[]): InspectableApp {
   return { frames: 42, all: windows };
 }
 
-/** Read SSE chunks until `count` events arrived (or fail after 2s). */
 async function readEvents(
   body: ReadableStream<Uint8Array>,
   count: number
@@ -101,7 +88,6 @@ async function readEvents(
       const chunk = buffer.slice(0, boundary);
       buffer = buffer.slice(boundary + 2);
       const data = /^data: (.+)$/m.exec(chunk)?.[1];
-      // Chunks without a data line (the retry hint) are not events.
       if (data !== undefined) {
         const event = /^event: (.+)$/m.exec(chunk)?.[1] ?? "message";
         events.push({ event, data: JSON.parse(data) });
@@ -112,7 +98,7 @@ async function readEvents(
   return events;
 }
 
-describe("devtools inspector", () => {
+describe("inspect", () => {
   const handles: InspectHandle[] = [];
   afterAll(async () => {
     for (const handle of handles) await handle.close();
@@ -121,6 +107,7 @@ describe("devtools inspector", () => {
   function start(app: InspectableApp): InspectHandle {
     const handle = inspect(app, {
       port: 0,
+      host: "127.0.0.1",
       frameIntervalMs: 20,
       treeIntervalMs: 30,
     });
@@ -183,7 +170,6 @@ describe("devtools inspector", () => {
     expect(selected.ok).toBe(true);
     expect(win.paintOverlay).toBeFunction();
 
-    // The overlay draws a 4-bar outline for the node.
     const ops: Array<{ x: number; y: number; w: number; h: number }> = [];
     win.paintOverlay!(
       {
@@ -200,6 +186,36 @@ describe("devtools inspector", () => {
     });
     expect(cleared.ok).toBe(true);
     expect(win.paintOverlay).toBeNull();
+  });
+
+  test("POST /select returns 400 when windowId or stableId is missing", async () => {
+    const handle = start(fakeApp([fakeWindow()]));
+    const port = await handle.ready;
+    const res = await fetch(`http://127.0.0.1:${port}/select`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ windowId: "bad" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      ok: false,
+      error: "windowId and stableId are required numbers",
+    });
+  });
+
+  test("POST /select returns 404 when window does not exist", async () => {
+    const handle = start(fakeApp([fakeWindow()]));
+    const port = await handle.ready;
+    const res = await fetch(`http://127.0.0.1:${port}/select`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ windowId: 999, stableId: 1 }),
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      ok: false,
+      error: "no such window",
+    });
   });
 
   test("GET /api/node folds states the same way paint does", async () => {
@@ -236,21 +252,5 @@ describe("devtools inspector", () => {
       `http://127.0.0.1:${handle.port}/api/node?windowId=1&stableId=999`
     );
     expect(missing.status).toBe(404);
-  });
-
-  test("snapshot reflects the laid-out tree shape", () => {
-    const win = fakeWindow({
-      root: node(1, {
-        screenX: 4,
-        screenY: 8,
-        children: [label("row text", 2)],
-      }),
-    });
-
-    const snapshot = snapshotWindow(win);
-    expect(snapshot.windowId).toBe(1);
-    expect(snapshot.root!.rect).toEqual({ x: 4, y: 8, w: 100, h: 20 });
-    expect(snapshot.root!.children[0]!.text).toBe("row text");
-    expect(snapshot.root!.children[0]!.font).toBe("default");
   });
 });
