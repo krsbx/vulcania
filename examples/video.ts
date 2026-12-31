@@ -8,15 +8,10 @@
 import { App } from "@vulcania/app";
 import type { ReconcilableWidget } from "@vulcania/core";
 import { FlexAlign, FlexDirection, FlexJustify } from "@vulcania/layout";
+import { AsyncVideoPlayer, Video, VideoFit, VideoState } from "@vulcania/video";
 import { Button, Label, Palette, View } from "@vulcania/widgets";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  Video,
-  VideoFit,
-  VideoPlayer,
-  VideoState,
-} from "../packages/video/src/index.ts";
 
 const selftest = process.argv.includes("--selftest");
 const here = dirname(fileURLToPath(import.meta.url));
@@ -29,12 +24,12 @@ const app = new App({
   backgroundColor: { r: 17, g: 24, b: 39, a: 255 },
 });
 
-const player = new VideoPlayer({ loop: true, fit: VideoFit.Contain });
+const player = new AsyncVideoPlayer({ loop: true, fit: VideoFit.Contain });
 let fit: VideoFit = VideoFit.Contain;
 let errorText: string | null = null;
 
 try {
-  const info = player.open(demoVideoPath);
+  const info = await player.open(demoVideoPath);
   console.log(
     `video: opened ${demoVideoPath} (${info.width}x${info.height}, ` +
       `${info.durationMs ? `${(info.durationMs / 1000).toFixed(2)}s` : "live"}, ` +

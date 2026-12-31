@@ -84,6 +84,7 @@ await buildAll(
   [
     "packages/widgets",
     "packages/app",
+    "packages/video",
     "tools/devtools",
     "tools/cli",
     "packages/vulcania",

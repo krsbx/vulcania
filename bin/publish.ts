@@ -40,6 +40,7 @@ const packages: string[] = [
   "tools/devtools",
   "tools/cli",
   "packages/vulcania",
+  "packages/video",
 ];
 
 const argv = process.argv.slice(2);
