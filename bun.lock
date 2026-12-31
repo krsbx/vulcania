@@ -45,7 +45,7 @@
     },
     "packages/animation": {
       "name": "@vulcania/animation",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
       },
@@ -57,7 +57,7 @@
     },
     "packages/app": {
       "name": "@vulcania/app",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/bindings": "workspace:*",
@@ -77,7 +77,7 @@
     },
     "packages/audio": {
       "name": "@vulcania/audio",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
       },
@@ -89,7 +89,7 @@
     },
     "packages/bindings": {
       "name": "@vulcania/bindings",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
@@ -98,7 +98,7 @@
     },
     "packages/core": {
       "name": "@vulcania/core",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
       },
@@ -110,7 +110,7 @@
     },
     "packages/fonts": {
       "name": "@vulcania/fonts",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/gpu": "workspace:*",
       },
@@ -122,7 +122,7 @@
     },
     "packages/gpu": {
       "name": "@vulcania/gpu",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
       },
@@ -134,7 +134,7 @@
     },
     "packages/image": {
       "name": "@vulcania/image",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
         "@vulcania/gpu": "workspace:*",
@@ -147,7 +147,7 @@
     },
     "packages/interactions": {
       "name": "@vulcania/interactions",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/core": "workspace:*",
         "@vulcania/layout": "workspace:*",
@@ -160,7 +160,7 @@
     },
     "packages/layout": {
       "name": "@vulcania/layout",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
@@ -169,7 +169,7 @@
     },
     "packages/paint": {
       "name": "@vulcania/paint",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/core": "workspace:*",
@@ -185,7 +185,7 @@
     },
     "packages/tessellation": {
       "name": "@vulcania/tessellation",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
       },
@@ -197,7 +197,7 @@
     },
     "packages/vulcania": {
       "name": "vulcania",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "bin": {
         "vulcania": "./dist/bin.js",
       },
@@ -226,7 +226,7 @@
     },
     "packages/widgets": {
       "name": "@vulcania/widgets",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/animation": "workspace:*",
         "@vulcania/core": "workspace:*",
@@ -244,7 +244,7 @@
     },
     "tools/build": {
       "name": "@vulcania/build",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@tsdown/exe": "0.23.7",
         "resedit": "^3.1.1",
@@ -257,7 +257,7 @@
     },
     "tools/cli": {
       "name": "@vulcania/cli",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "bin": {
         "vulcania": "./dist/bin/index.js",
       },
@@ -289,7 +289,7 @@
     },
     "tools/devtools": {
       "name": "@vulcania/devtools",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@vulcania/app": "workspace:*",
         "@vulcania/core": "workspace:*",

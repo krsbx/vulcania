@@ -1,5 +1,13 @@
 # @vulcania/cli
 
+## 0.3.0
+
+### Patch Changes
+
+- @vulcania/app@0.3.0
+  - @vulcania/build@0.3.0
+  - @vulcania/devtools@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

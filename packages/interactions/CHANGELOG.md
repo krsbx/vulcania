@@ -1,5 +1,12 @@
 # @vulcania/interactions
 
+## 0.3.0
+
+### Patch Changes
+
+- @vulcania/core@0.3.0
+  - @vulcania/layout@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

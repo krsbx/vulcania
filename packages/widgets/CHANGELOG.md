@@ -1,5 +1,17 @@
 # @vulcania/widgets
 
+## 0.3.0
+
+### Patch Changes
+
+- @vulcania/animation@0.3.0
+  - @vulcania/core@0.3.0
+  - @vulcania/gpu@0.3.0
+  - @vulcania/interactions@0.3.0
+  - @vulcania/layout@0.3.0
+  - @vulcania/paint@0.3.0
+  - @vulcania/tessellation@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
