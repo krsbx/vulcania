@@ -233,7 +233,7 @@ jobs:
             linker_flags="-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip"
           fi
           cmake -S lib-src -B build \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_TYPE=MinSizeRel \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
             -DCMAKE_C_VISIBILITY_PRESET=hidden \
             -DCMAKE_CXX_VISIBILITY_PRESET=hidden \
@@ -244,8 +244,8 @@ jobs:
       - name: Build + install SDL3
         run: |
           set -euo pipefail
-          cmake --build build --config Release --parallel
-          cmake --install build --config Release --prefix "$PWD/sdl3-prefix"
+          cmake --build build --config MinSizeRel --parallel
+          cmake --install build --config MinSizeRel --prefix "$PWD/sdl3-prefix"
 
       # Satellite builds (image/ttf/mixer) restore this prefix to link against
       # instead of compiling SDL3 again. Key must match their

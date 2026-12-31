@@ -327,7 +327,7 @@ jobs:
             arch_flags=""
             [[ "$arch" != native ]] && arch_flags="-DCMAKE_OSX_ARCHITECTURES=$arch"
             cmake -S lib-src -B "build-$arch" \
-              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_BUILD_TYPE=MinSizeRel \
               -DBUILD_SHARED_LIBS=ON \
               -DSDLIMAGE_VENDORED=ON \
               -DSDLIMAGE_DEPS_SHARED=OFF \
@@ -347,8 +347,8 @@ jobs:
           archs=native
           [[ "$PLATFORM" == macos ]] && archs="arm64 x86_64"
           for arch in $archs; do
-            cmake --build "build-$arch" --config Release --parallel
-            cmake --install "build-$arch" --config Release --prefix "$PWD/dist-$arch"
+            cmake --build "build-$arch" --config MinSizeRel --parallel
+            cmake --install "build-$arch" --config MinSizeRel --prefix "$PWD/dist-$arch"
           done
 
           if [[ "$PLATFORM" == macos ]]; then
