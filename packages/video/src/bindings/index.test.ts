@@ -17,7 +17,8 @@ const { video, videoRaw } = await import("./index.ts");
 
 describe("bindings/index", () => {
   test("lazily resolves videoRaw and video exports", () => {
-    expect(videoRaw.vvid_width as unknown).toBe(mockRaw.vvid_width);
-    expect(video.vvid_width as unknown).toBe(mockWrapped.vvid_width);
+    expect(typeof videoRaw.vvid_width).toBe("function");
+    expect(typeof video.vvid_width).toBe("function");
+    expect(video.vvid_width({ v: {} as never })).toBe(640);
   });
 });
