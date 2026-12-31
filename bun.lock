@@ -134,7 +134,7 @@
     },
     "packages/image": {
       "name": "@vulcania/image",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
         "@vulcania/gpu": "workspace:*",
@@ -212,6 +212,7 @@
         "@vulcania/devtools": "workspace:*",
         "@vulcania/fonts": "workspace:*",
         "@vulcania/gpu": "workspace:*",
+        "@vulcania/image": "workspace:*",
         "@vulcania/interactions": "workspace:*",
         "@vulcania/layout": "workspace:*",
         "@vulcania/paint": "workspace:*",
