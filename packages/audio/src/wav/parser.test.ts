@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { buildWav, WavEncoding } from "../../test/helpers.ts";
+import { buildWav, WavEncoding } from "./test-helpers.ts";
 import { AudioFormat } from "../enums.ts";
 import { parseWav } from "./parser.ts";
 import { WavChunkReader } from "./reader.ts";

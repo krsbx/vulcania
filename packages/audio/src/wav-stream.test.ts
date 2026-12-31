@@ -10,7 +10,7 @@ import {
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildWav } from "../test/helpers.ts";
+import { buildWav } from "./wav/test-helpers.ts";
 import { AudioFormat } from "./enums.ts";
 import type { AudioPlayer } from "./player.ts";
 import type { AudioStreamHandle } from "./types.ts";

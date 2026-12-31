@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import type { Worker as NodeWorker } from "node:worker_threads";
-import { buildWav } from "../../test/helpers.ts";
+import { buildWav } from "../wav/test-helpers.ts";
 import { AudioFormat } from "../enums.ts";
 import {
   generateToneAsync,

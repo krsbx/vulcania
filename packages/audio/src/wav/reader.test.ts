@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildWav, WavEncoding } from "../../test/helpers.ts";
+import { buildWav, WavEncoding } from "./test-helpers.ts";
 import { AudioFormat } from "../enums.ts";
 import type { AudioSpec } from "../types.ts";
 import { WavChunkReader } from "./reader.ts";
@@ -183,5 +183,51 @@ describe("WavChunkReader", () => {
 
     const truncated = buildWav({ encoding: WavEncoding.S16 }).subarray(0, 10);
     expect(() => runReader(truncated)).toThrow(/Truncated WAV/);
+  });
+
+  test("throws when data chunk arrives before fmt", () => {
+    const wav = makeRiff([makeChunk("data", new Uint8Array(4))]);
+    expect(() => runReader(wav)).toThrow(/data chunk before fmt/);
+  });
+
+  test("parses extensible fmt chunk", () => {
+    const wav = buildWav({
+      encoding: WavEncoding.F32,
+      extensible: true,
+      frames: 4,
+      channels: 2,
+      sampleRate: 48000,
+    });
+    const { spec, data } = runReader(wav);
+    expect(spec).toEqual({
+      format: AudioFormat.F32,
+      channels: 2,
+      freq: 48000,
+    });
+    expect(data.byteLength).toBe(4 * 2 * 4);
+  });
+
+  test("throws for unsupported PCM bit depth and compressed format tag", () => {
+    const pcm24 = new Uint8Array(16);
+    const v1 = new DataView(pcm24.buffer);
+    v1.setUint16(0, 1, true);
+    v1.setUint16(2, 1, true);
+    v1.setUint32(4, 48000, true);
+    v1.setUint16(14, 24, true);
+    expect(() =>
+      runReader(makeRiff([makeChunk("fmt ", pcm24), makeChunk("data", new Uint8Array(3))]))
+    ).toThrow(/PCM 24-bit/);
+
+    const adpcm = buildWav({ encoding: WavEncoding.Adpcm });
+    expect(() => runReader(adpcm)).toThrow(/Unsupported WAV format tag/);
+  });
+
+  test("parses U8 and S32 encodings", () => {
+    expect(runReader(buildWav({ encoding: WavEncoding.U8, frames: 2 })).spec?.format).toBe(
+      AudioFormat.U8
+    );
+    expect(runReader(buildWav({ encoding: WavEncoding.S32, frames: 2 })).spec?.format).toBe(
+      AudioFormat.S32
+    );
   });
 });
