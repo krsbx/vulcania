@@ -1,12 +1,12 @@
-import { describe, expect, mock, test } from "bun:test";
 import type { TextureHandle } from "@vulcania/gpu";
 import {
   type CustomPaintOptions,
   renderHeadless,
   serializeLayoutTree,
 } from "@vulcania/widgets";
+import { describe, expect, mock, test } from "bun:test";
 import { VideoFit, VideoPixelFormat, VideoReadStatus } from "./enums.ts";
-import { VideoPlayer } from "./player/index.ts";
+import { VideoPlayer } from "./player/sync.ts";
 import type { VideoBackend } from "./types.ts";
 import { Video } from "./widget.ts";
 
@@ -31,7 +31,10 @@ function createMockBackend(): VideoBackend {
 
 describe("Video widget", () => {
   test("wraps Custom widget and paints without crashing before texture upload", () => {
-    const player = new VideoPlayer({ backend: createMockBackend(), audio: false });
+    const player = new VideoPlayer({
+      backend: createMockBackend(),
+      audio: false,
+    });
     player.open("demo.webm");
 
     const frame = renderHeadless(
@@ -48,7 +51,10 @@ describe("Video widget", () => {
   });
 
   test("auto-ticks when playing and draws fitted texture clipped to box", () => {
-    const player = new VideoPlayer({ backend: createMockBackend(), audio: false });
+    const player = new VideoPlayer({
+      backend: createMockBackend(),
+      audio: false,
+    });
     player.open("demo.webm");
     player.play(100);
 
