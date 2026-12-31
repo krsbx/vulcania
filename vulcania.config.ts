@@ -24,5 +24,9 @@ export default defineConfig({
   },
   libraries: {
     SDL_shadercross: false,
+    SDL3: true,
+    SDL3_image: true,
+    SDL3_mixer: true,
+    SDL3_ttf: true,
   },
 });
