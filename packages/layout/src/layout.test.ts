@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { Overflow, WidgetType } from "./enums.ts";
+import {
+  FlexDirection,
+  FlexWrap,
+  Overflow,
+  Position,
+  WidgetType,
+} from "./enums.ts";
 import { layoutFlex } from "./layout.ts";
 import type { WidgetDescriptor } from "./style.ts";
 import type { LayoutContext, LayoutNode } from "./types.ts";
@@ -49,5 +55,71 @@ describe("layoutFlex scroll & focusable", () => {
     expect(ctx.layoutIndex.get(root.stableId)).toBe(root);
     expect(root.children[0]!.screenX).toBe(-10);
     expect(root.children[0]!.screenY).toBe(-25);
+  });
+
+  test("auto-sizes row/column containers, wraps flow children, and positions absolute children", () => {
+    const ctx = makeContext();
+    const rowTree: WidgetDescriptor = {
+      type: WidgetType.View,
+      props: {},
+      style: {
+        flexDirection: FlexDirection.Row,
+        flexWrap: FlexWrap.Wrap,
+        gap: 10,
+        padding: 4,
+      },
+      children: [
+        { type: WidgetType.View, props: {}, style: { width: 30, height: 20 } },
+        { type: WidgetType.View, props: {}, style: { width: 40, height: 25 } },
+        {
+          type: WidgetType.View,
+          props: {},
+          style: {
+            position: Position.Absolute,
+            left: 5,
+            top: 6,
+            width: 12,
+            height: 12,
+          },
+        },
+      ],
+    };
+
+    const row = layoutFlex({
+      node: rowTree,
+      x: 0,
+      y: 0,
+      availableWidth: 200,
+      availableHeight: 200,
+      ctx,
+    });
+    expect(row.width).toBe(30 + 40 + 10 + 8);
+    expect(row.height).toBe(25 + 8);
+    expect(row.children).toHaveLength(3);
+
+    const colTree: WidgetDescriptor = {
+      type: WidgetType.View,
+      props: {},
+      style: {
+        flexDirection: FlexDirection.Column,
+        gap: 6,
+        padding: 2,
+      },
+      children: [
+        { type: WidgetType.View, props: {}, style: { width: 50, height: 15 } },
+        { type: WidgetType.View, props: {}, style: { width: 35, height: 20 } },
+      ],
+    };
+
+    const col = layoutFlex({
+      node: colTree,
+      x: 0,
+      y: 0,
+      availableWidth: 200,
+      availableHeight: 200,
+      ctx,
+    });
+    expect(col.width).toBe(50 + 4);
+    expect(col.height).toBe(15 + 20 + 6 + 4);
   });
 });

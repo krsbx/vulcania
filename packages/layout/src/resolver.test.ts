@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { WidgetType } from "./enums.ts";
 import { resolveChildSize } from "./resolver.ts";
-import type { WidgetDescriptor } from "./style.ts";
+import type { TextStyle, ViewStyle, WidgetDescriptor } from "./style.ts";
 import type { LayoutContext, LayoutNode } from "./types.ts";
 
 function makeContext(): LayoutContext {
@@ -131,5 +131,42 @@ describe("resolveChildSize", () => {
       })
     ).toEqual({ width: 20, height: 20 });
     expect(seenFont).toBe("mono");
+  });
+
+  test("Label wraps overlong text and records textLayout", () => {
+    const ctx = makeContext();
+    const label: WidgetDescriptor = {
+      type: WidgetType.Label,
+      props: { text: "hello world again" },
+      style: {},
+    };
+
+    const wrapped = resolveChildSize({
+      widget: label,
+      ctx,
+      parentWidth: 80,
+      parentHeight: 200,
+    });
+    expect(wrapped.width).toBe(80);
+    expect(wrapped.height).toBeGreaterThan(20);
+
+    const explicit: WidgetDescriptor = {
+      type: WidgetType.Label,
+      props: { text: "hello world again" },
+      style: {
+        width: 100,
+        height: 50,
+        lineHeight: 24,
+        maxWidth: 60,
+      } as TextStyle as ViewStyle,
+    };
+    expect(
+      resolveChildSize({
+        widget: explicit,
+        ctx,
+        parentWidth: 80,
+        parentHeight: 200,
+      })
+    ).toEqual({ width: 100, height: 50 });
   });
 });

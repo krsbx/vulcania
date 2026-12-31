@@ -139,4 +139,43 @@ describe("processor/list", () => {
 
     expect(node.children).toBeUndefined();
   });
+
+  test("widgetLevelLayoutFlex dispatches List widgets", () => {
+    const ctx = makeContext({ x: 0, y: 0 });
+    const node: WidgetDescriptor = {
+      type: WidgetType.List,
+      props: {
+        itemCount: 3,
+        itemSize: 20,
+        renderItem: (i: number): WidgetDescriptor => ({
+          type: WidgetType.View,
+          props: { index: i },
+          style: {},
+        }),
+      },
+      style: {},
+    };
+    const layoutNode: LayoutNode = {
+      widget: node,
+      stableId: 3,
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      children: [],
+      screenX: 0,
+      screenY: 0,
+    };
+
+    widgetLevelLayoutFlex({
+      node,
+      ctx,
+      layoutNode,
+      contentWidth: 100,
+      contentHeight: 100,
+      stableId: 3,
+    });
+
+    expect(node.children).toHaveLength(3);
+  });
 });

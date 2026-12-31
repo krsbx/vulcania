@@ -95,4 +95,45 @@ describe("positionAbsolute", () => {
     expect(children[0]!.width).toBe(180);
     expect(children[0]!.height).toBe(90);
   });
+
+  test("positions from left/top when specified", () => {
+    const ctx = makeContext();
+    const children: LayoutNode[] = [];
+
+    positionAbsolute(
+      {
+        m: {
+          widget: {
+            type: WidgetType.View,
+            props: {},
+            style: {
+              position: Position.Absolute,
+              left: 15,
+              top: 25,
+              width: 30,
+              height: 40,
+            },
+          },
+          flex: 0,
+          flexShrink: 0,
+          margin: { top: 0, right: 0, bottom: 0, left: 0 },
+          width: 30,
+          height: 40,
+        },
+        padding: { top: 5, right: 5, bottom: 5, left: 10 },
+        contentWidth: 200,
+        contentHeight: 100,
+        x: 4,
+        y: 6,
+        children,
+        ctx,
+        scrollAccumulated: { x: 0, y: 0 },
+      },
+      layoutFlex
+    );
+
+    expect(children).toHaveLength(1);
+    expect(children[0]!.x).toBe(4 + 10 + 15);
+    expect(children[0]!.y).toBe(6 + 5 + 25);
+  });
 });

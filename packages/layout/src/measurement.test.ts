@@ -84,6 +84,62 @@ describe("measureChildsComponent", () => {
     expect(result.flow[0]!.width).toBe(0);
     expect(result.flow[0]!.height).toBe(0);
   });
+
+  test("computes intrinsic size for nested row/column containers and skips absolute children", () => {
+    const ctx = makeContext();
+    const rowContainer: WidgetDescriptor = {
+      type: WidgetType.View,
+      props: {},
+      style: { flexDirection: FlexDirection.Row, gap: 10, padding: 5 },
+      children: [
+        { type: WidgetType.View, props: {}, style: { width: 20, height: 15 } },
+        { type: WidgetType.View, props: {}, style: { width: 30, height: 25 } },
+        {
+          type: WidgetType.View,
+          props: {},
+          style: { position: Position.Absolute, width: 500, height: 500 },
+        },
+      ],
+    };
+    const colContainer: WidgetDescriptor = {
+      type: WidgetType.View,
+      props: {},
+      style: { flexDirection: FlexDirection.Column, gap: 4, padding: 2 },
+      children: [
+        { type: WidgetType.View, props: {}, style: { width: 40, height: 10 } },
+        { type: WidgetType.View, props: {}, style: { width: 25, height: 20 } },
+      ],
+    };
+    const onlyAbsolute: WidgetDescriptor = {
+      type: WidgetType.View,
+      props: {},
+      style: {},
+      children: [
+        {
+          type: WidgetType.View,
+          props: {},
+          style: { position: Position.Absolute, width: 50, height: 50 },
+        },
+      ],
+    };
+
+    const result = measureChildsComponent({
+      children: [rowContainer, colContainer, onlyAbsolute],
+      parentWidth: 400,
+      parentHeight: 400,
+      ctx,
+    });
+
+    // row: width = 20 + 30 + 10 + 5 + 5 = 70, height = max(15, 25) + 5 + 5 = 35
+    expect(result.flow[0]!.width).toBe(70);
+    expect(result.flow[0]!.height).toBe(35);
+    // col: width = max(40, 25) + 2 + 2 = 44, height = 10 + 20 + 4 + 2 + 2 = 38
+    expect(result.flow[1]!.width).toBe(44);
+    expect(result.flow[1]!.height).toBe(38);
+    // only absolute: excluded from flow count -> stays 0x0
+    expect(result.flow[2]!.width).toBe(0);
+    expect(result.flow[2]!.height).toBe(0);
+  });
 });
 
 describe("wrapMeasurements & calculateMainContentSize", () => {
