@@ -30,7 +30,6 @@
     "@vulcania/core": "workspace:*",
     "@vulcania/gpu": "workspace:*",
     "@vulcania/layout": "workspace:*",
-    "@vulcania/paint": "workspace:*",
     "@vulcania/widgets": "workspace:*"
   },
   "devDependencies": {
