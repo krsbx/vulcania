@@ -18,6 +18,8 @@ interface GpuSdlMocks {
   createRenderer: ReturnType<typeof mock<() => RendererHandle | null>>;
   clearError: ReturnType<typeof mock<() => boolean>>;
   getError: ReturnType<typeof mock<() => string>>;
+  getPixelDensity: ReturnType<typeof mock<() => number>>;
+  setRenderScale: ReturnType<typeof mock<() => boolean>>;
   renderClear: ReturnType<typeof mock<() => boolean>>;
   setClipRect: ReturnType<typeof mock<() => boolean>>;
   renderGeometry: ReturnType<typeof mock<() => boolean>>;
@@ -31,6 +33,8 @@ function createGpuSdlMocks(): GpuSdlMocks {
     createRenderer: mock((): RendererHandle | null => FAKE_RENDERER),
     clearError: mock(() => true),
     getError: mock(() => "mock gpu error"),
+    getPixelDensity: mock(() => 1),
+    setRenderScale: mock(() => true),
     renderClear: mock(() => true),
     setClipRect: mock(() => true),
     renderGeometry: mock(() => true),
@@ -54,8 +58,8 @@ mock.module("@vulcania/bindings", () => ({
     SDL_GetError: () => mocks.getError(),
     SDL_GetRendererName: () => "mock",
     SDL_SetRenderDrawBlendMode: () => true,
-    SDL_GetWindowPixelDensity: () => 1,
-    SDL_SetRenderScale: () => true,
+    SDL_GetWindowPixelDensity: () => mocks.getPixelDensity(),
+    SDL_SetRenderScale: () => mocks.setRenderScale(),
     SDL_SetRenderDrawColor: () => true,
     SDL_RenderClear: () => mocks.renderClear(),
     SDL_SetRenderClipRect: () => mocks.setClipRect(),
@@ -163,6 +167,78 @@ describe("GpuRenderer unit coverage", () => {
     r.fillTriangles({ positions: hugeTriangles, color: 0xffffffff });
     r.flush();
     expect(r.stats.drawCalls).toBe(1);
+
+    r.destroy();
+  });
+
+  test("applies render scale when window pixelDensity differs from 1", () => {
+    mocks.getPixelDensity.mockImplementationOnce(() => 2);
+    const r = new GpuRenderer(FAKE_WINDOW);
+    expect(r.pixelDensity).toBe(2);
+    expect(mocks.setRenderScale).toHaveBeenCalledTimes(1);
+    r.destroy();
+  });
+
+  test("draws fillRoundedRect, fillArc, and fillRing and flushes open textured batch", () => {
+    const r = new GpuRenderer(FAKE_WINDOW);
+    r.beginFrame();
+
+    // Open textured batch -> fillRoundedRect flushes it
+    r.drawTexture({ texture: FAKE_TEXTURE, x: 0, y: 0, w: 4, h: 4 });
+    r.fillRoundedRect({
+      x: 10,
+      y: 20,
+      w: 100,
+      h: 50,
+      radius: 12,
+      color: 0xff112233,
+    });
+
+    // Open textured batch -> fillArc zero sweep returns early after flushing
+    r.drawTexture({ texture: FAKE_TEXTURE, x: 0, y: 0, w: 4, h: 4 });
+    r.fillArc({
+      cx: 50,
+      cy: 50,
+      radius: 20,
+      startAngle: 0,
+      endAngle: 0,
+      color: 0xffffffff,
+    });
+    r.fillArc({
+      cx: 50,
+      cy: 50,
+      radius: 20,
+      startAngle: 0,
+      endAngle: Math.PI / 2,
+      color: 0xff00ff00,
+      segments: 16,
+    });
+
+    // Open textured batch -> fillRing zero sweep returns early after flushing
+    r.drawTexture({ texture: FAKE_TEXTURE, x: 0, y: 0, w: 4, h: 4 });
+    r.fillRing({
+      cx: 50,
+      cy: 50,
+      innerRadius: 10,
+      radius: 20,
+      startAngle: 1,
+      endAngle: 1,
+      color: 0xffffffff,
+    });
+    r.fillRing({
+      cx: 50,
+      cy: 50,
+      innerRadius: 10,
+      radius: 20,
+      startAngle: 0,
+      endAngle: Math.PI,
+      color: 0xff0000ff,
+      segments: 16,
+    });
+
+    r.flush();
+    expect(r.stats.drawCalls).toBe(6);
+    expect(r.stats.vertices).toBeGreaterThan(0);
 
     r.destroy();
   });
