@@ -29,6 +29,7 @@ const packages: string[] = [
   "packages/bindings",
   "packages/audio",
   "packages/gpu",
+  "packages/image",
   "packages/fonts",
   "packages/core",
   "packages/animation",
