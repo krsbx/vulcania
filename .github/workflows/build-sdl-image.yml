@@ -315,8 +315,12 @@ jobs:
           # Resolve @rpath/libSDL3 from the directory the library sits in —
           # without an RPATH, dlopen fails with "no LC_RPATH's found".
           rpath_flags=""
+          linker_flags=""
           case "$PLATFORM" in
-            macos) rpath_flags=-DCMAKE_INSTALL_RPATH=@loader_path ;;
+            macos)
+              rpath_flags=-DCMAKE_INSTALL_RPATH=@loader_path
+              linker_flags=-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip
+              ;;
             linux|linux-arm64) rpath_flags='-DCMAKE_INSTALL_RPATH=$ORIGIN' ;;
           esac
           for arch in $archs; do
@@ -328,7 +332,7 @@ jobs:
               -DSDLIMAGE_VENDORED=ON \
               -DSDLIMAGE_DEPS_SHARED=OFF \
               -DCMAKE_PREFIX_PATH="$PWD/sdl3-prefix" \
-              $arch_flags $rpath_flags $GENERATOR_PLATFORM
+              $arch_flags $rpath_flags $linker_flags $GENERATOR_PLATFORM
           done
 
       - name: Build + install SDL3_image
@@ -389,6 +393,19 @@ jobs:
               # Real dylibs only — the plain .dylib symlink is the dev-link
               # name; the versioned file matches the install name.
               find dist -name "*.dylib" -type f -exec cp {} staging/ \;
+              # Drop local/debug symbols only; exported FFI symbols stay.
+              # Re-sign after stripping so arm64 slices remain loadable.
+              for f in staging/*.dylib; do
+                before=$(nm -gU "$f" | wc -l)
+                strip -x "$f"
+                after=$(nm -gU "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+                codesign --force --sign - "$f"
+              done
               lipo -info staging/*.dylib
               ;;
             windows|windows-arm64)

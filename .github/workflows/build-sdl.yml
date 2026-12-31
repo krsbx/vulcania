@@ -224,12 +224,18 @@ jobs:
           path: lib-src
 
       - name: Configure SDL3
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
+          linker_flags=""
+          if [[ "$PLATFORM" == macos ]]; then
+            linker_flags="-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip"
+          fi
           cmake -S lib-src -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DSDL_SHARED=ON -DSDL_STATIC=OFF \
-            $OSX_FLAGS $GENERATOR_PLATFORM
+            $OSX_FLAGS $linker_flags $GENERATOR_PLATFORM
 
       - name: Build + install SDL3
         run: |
@@ -281,6 +287,19 @@ jobs:
               # Real dylibs only — the plain libSDL3.dylib symlink is the
               # dev-link name; the versioned file matches the install name.
               find sdl3-prefix -name "*.dylib" -type f -exec cp {} staging/ \;
+              # Drop local/debug symbols only; exported FFI symbols stay.
+              # Re-sign after stripping so arm64 slices remain loadable.
+              for f in staging/*.dylib; do
+                before=$(nm -gU "$f" | wc -l)
+                strip -x "$f"
+                after=$(nm -gU "$f" | wc -l)
+                echo "$(basename "$f"): $before -> $after exported symbols"
+                if [[ "$before" != "$after" ]]; then
+                  echo "::error::strip changed the exported symbols of $(basename "$f")"
+                  exit 1
+                fi
+                codesign --force --sign - "$f"
+              done
               lipo -info staging/*.dylib
               ;;
             windows|windows-arm64)
