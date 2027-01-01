@@ -1,9 +1,9 @@
 # @vulcania/video — opt-in WebM / AV1 / Opus playback
 
-Status: **implemented** (foundation + CI merged on `main`, package on
-`feat/video-package`). `@vulcania/video` is **explicit opt-in** — never
-re-exported from the `vulcania` umbrella package. Core vulcania stays 100%
-MIT, zero-LGPL, and video-agnostic.
+Status: **shipped** (`vulcania/video` subpath, not in main `vulcania` barrel).
+Core `vulcania` stays 100% MIT, zero-LGPL, and video-agnostic;
+`Vulcania_video` is auto-detected by `detectLibraries()` so non-video apps pay
+zero bundle size.
 
 ## Architecture
 
@@ -21,13 +21,13 @@ MIT, zero-LGPL, and video-agnostic.
   `@vulcania/layout`, `@vulcania/paint`, or `@vulcania/gpu`.
 - **Main-thread texture upload:** SDL3 renderer/texture calls
   (`SDL_CreateTextureWithProperties`, `SDL_UpdateYUVTexture`,
-  `SDL_UpdateTexture`) stay on the main thread. Demux/decode can move to a
-  worker later.
+  `SDL_UpdateTexture`) stay on the main thread. Demux/decode runs off-thread
+  via `packages/video/src/workers/` and `AsyncVideoPlayer`.
 
 ## Package layout
 
 ```
-packages/video/ (@vulcania/video — NOT in vulcania umbrella)
+packages/video/ (@vulcania/video — re-exported as vulcania/video)
   scripts/
     codegen.ts            # reuses tools/codegen generateTarget() on vulcania_video.h
   src/
@@ -54,10 +54,11 @@ packages/video/ (@vulcania/video — NOT in vulcania umbrella)
 
 ## Public API
 
-- Classes: `VideoPlayer`, `WebMVideoBackend`, `VideoError`
+- Classes: `AsyncVideoPlayer`, `BaseVideoPlayer`, `VideoPlayer`, `WebMVideoBackend`, `VideoError`
 - Widget: `Video` (`VideoProps`)
+- Workers: `openVideoAsync`, `readVideoFrameAsync`, `readAudioChunkAsync`, `seekVideoAsync`, `closeVideoAsync`, `terminateVideoWorker`, `VideoWorkerOp`
 - Enums: `VideoErrorCode`, `VideoFit`, `VideoPixelFormat`, `VideoReadStatus`, `VideoState`
-- Types: `CloseVideoOptions`, `VideoBackend`, `VideoInfo`, `VideoPlayerOptions`, `VideoReadResult`
+- Types: `CloseVideoOptions`, `VideoBackend`, `VideoInfo`, `VideoPlayerContract`, `VideoPlayerOptions`, `VideoReadResult`, `VideoFramePayload`, `VideoWorkerRequest`, `VideoWorkerResponse`
 
 Low-level bindings (`video`, `videoRaw`, `videoDefs`, `createVideoFunctions`)
 and internal helpers (`computeFitRect`, `videoFrameByteSize`) are intentionally
@@ -106,9 +107,7 @@ VULCANIA_VIDEO_PATH=/path/to/libVulcania_video.dylib bun run examples/video.ts -
 
 ## Remaining follow-ups
 
-- Opt-in `Vulcania_video` harvesting in `@vulcania/build`.
-- Optional `@vulcania/video-ffmpeg` plugin implementing `VideoBackend`.
-- Optional worker offload for demux/decode (keeping SDL texture uploads on
-  the main thread).
+- Optional `@vulcania/video-ffmpeg` plugin implementing `VideoBackend` against
+  dynamically linked LGPL FFmpeg (single MIT C shim, outside umbrella).
 - Windows ARM64 NEON asm (currently `-Denable_asm=false` to avoid
   `gas-preprocessor.pl` + perl).
