@@ -50,7 +50,7 @@ npx vulcania pack
 
 - `vulcania` — re-exports `@vulcania/app` (`App`, `AppWindow`, `EventDecoder`) and `@vulcania/widgets` (all widgets, `Reconciler`, `createWidget`, and `@vulcania/core` contracts/enums/state)
 - `vulcania/audio` — push-model audio and async worker decode/generation (`@vulcania/audio`)
-- `vulcania/video` — opt-in WebM/AV1/Opus playback with sync/worker-backed players (`@vulcania/video`)
+- `vulcania/video` — WebM/AV1/Opus playback with sync/worker-backed players (`@vulcania/video`)
 - `vulcania/tessellation` — `Path2D`, curve flattening, earclip triangulation, SVG parser (`@vulcania/tessellation`)
 - `vulcania/layout` — CSS-like flexbox engine (`@vulcania/layout`)
 - `vulcania/animation` — style transitions and easings (`@vulcania/animation`)

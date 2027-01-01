@@ -1,5 +1,5 @@
 /**
- * @vulcania/video — opt-in WebM/AV1/Opus video playback over
+ * @vulcania/video — WebM/AV1/Opus video playback over
  * `Vulcania_video` (dav1d + opus + libwebm), rendered via Custom.
  * Re-exported by the `vulcania` umbrella package as `vulcania/video`.
  */

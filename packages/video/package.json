@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "type": "module",
   "license": "MIT",
-  "description": "Opt-in WebM/AV1/Opus video playback over Vulcania_video (dav1d + opus + libwebm), rendered via Custom",
+  "description": "WebM/AV1/Opus video playback over Vulcania_video (dav1d + opus + libwebm), rendered via Custom",
   "author": "Muhammad Firdaus Sati",
   "repository": {
     "type": "git",

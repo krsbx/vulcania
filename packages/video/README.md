@@ -1,6 +1,6 @@
 # @vulcania/video
 
-Opt-in WebM/AV1/Opus video playback for [vulcania](https://github.com/krsbx/vulcania), backed by `Vulcania_video` (`dav1d` + `opus` + `libwebm`) and rendered via `@vulcania/widgets`' `Custom` widget.
+WebM/AV1/Opus video playback for [vulcania](https://github.com/krsbx/vulcania), backed by `Vulcania_video` (`dav1d` + `opus` + `libwebm`) and rendered via `@vulcania/widgets`' `Custom` widget.
 
 Supports both synchronous decoding (`VideoPlayer`) and worker-backed async decoding with bounded prefetch queues (`AsyncVideoPlayer`). GPU texture uploads always happen on the main thread.
 

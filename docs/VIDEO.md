@@ -1,4 +1,4 @@
-# @vulcania/video — opt-in WebM / AV1 / Opus playback
+# @vulcania/video — WebM / AV1 / Opus playback
 
 Status: **shipped** (`vulcania/video` subpath, not in main `vulcania` barrel).
 Core `vulcania` stays 100% MIT, zero-LGPL, and video-agnostic;
