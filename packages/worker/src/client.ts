@@ -99,7 +99,7 @@ export function createWorkerClient<
     if (!existing) return;
 
     state.worker = null;
-    state.pending.clear();
+    rejectAllPending(state, new Error(`${options.name} worker terminated`));
     await existing.terminate();
   }
 

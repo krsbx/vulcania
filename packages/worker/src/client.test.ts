@@ -170,9 +170,10 @@ describe("createWorkerClient", () => {
     await client.terminate();
     expect(fake.terminated).toBe(false);
 
-    void client.run<number>((id) => ({ id, value: 1 }));
+    const pending = client.run<number>((id) => ({ id, value: 1 }));
     await client.terminate();
 
+    await expect(pending).rejects.toThrow("Test worker terminated");
     expect(fake.terminated).toBe(true);
     expect(state.worker).toBeNull();
     expect(state.pending.size).toBe(0);
