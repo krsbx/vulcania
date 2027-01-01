@@ -1,6 +1,6 @@
 {
   "name": "@vulcania/video",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
   "description": "Opt-in WebM/AV1/Opus video playback over Vulcania_video (dav1d + opus + libwebm), rendered via Custom",

@@ -1,5 +1,11 @@
 # @vulcania/core
 
+## 0.4.0
+
+### Patch Changes
+
+- @vulcania/layout@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

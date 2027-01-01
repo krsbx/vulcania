@@ -1,5 +1,11 @@
 # @vulcania/gpu
 
+## 0.4.0
+
+### Patch Changes
+
+- @vulcania/bindings@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @vulcania/cli
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [40f2bc2]
+  - @vulcania/build@0.4.0
+  - @vulcania/app@0.4.0
+  - @vulcania/devtools@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
