@@ -96,7 +96,10 @@ describe("runInWorker error paths", () => {
       }
     );
     try {
-      const promise = runInWorker((id) => ({
+      const mod = (await import(
+        `${import.meta.dir}/spawner.ts?jsbranch=${Date.now()}`
+      )) as typeof import("./spawner.ts");
+      const promise = mod.runInWorker((id) => ({
         id,
         type: TessellationWorkerOp.ParseSvgDocument,
         svg: `<svg />`,
