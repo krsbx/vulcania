@@ -1,4 +1,11 @@
-import type { VideoFit, VideoPixelFormat, VideoReadStatus } from "./enums.ts";
+import type { TextureHandle } from "@vulcania/gpu";
+import type {
+  VideoFit,
+  VideoPixelFormat,
+  VideoReadStatus,
+  VideoState,
+} from "./enums.ts";
+import type { VideoError } from "./error.ts";
 
 export interface VideoInfo {
   width: number;
@@ -57,4 +64,22 @@ export interface VideoPlayerOptions {
 export interface CloseVideoOptions {
   /** Set false after `App.run()` returns (`SDL_Quit()` already ran). */
   destroySdl?: boolean;
+}
+
+export interface VideoPlayerContract {
+  readonly fit: VideoFit;
+  readonly backendName: string;
+  readonly state: VideoState;
+  readonly info: VideoInfo | null;
+  readonly currentPtsMs: number;
+  readonly error: VideoError | null;
+  readonly texture: TextureHandle | null;
+
+  open(path: string): VideoInfo | Promise<VideoInfo>;
+  play(nowMs?: number): void;
+  pause(): void;
+  seek(ptsMs: number, nowMs?: number): void;
+  tick(nowMs?: number): boolean;
+  syncTexture(renderer: unknown): TextureHandle | null;
+  close(options?: CloseVideoOptions): void;
 }

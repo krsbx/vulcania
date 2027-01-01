@@ -29,6 +29,7 @@
         "@vulcania/layout": "workspace:*",
         "@vulcania/paint": "workspace:*",
         "@vulcania/tessellation": "workspace:*",
+        "@vulcania/video": "workspace:*",
         "@vulcania/widgets": "workspace:*",
         "eslint": "^10.9.1",
         "eslint-plugin-react": "^7.37.5",

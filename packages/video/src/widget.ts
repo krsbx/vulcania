@@ -6,10 +6,10 @@ import type { ViewStyle } from "@vulcania/layout";
 import { Custom, type CustomPaintOptions } from "@vulcania/widgets";
 import { VideoFit, VideoState } from "./enums.ts";
 import { computeFitRect } from "./fit.ts";
-import type { VideoPlayer } from "./player/index.ts";
+import type { VideoPlayerContract } from "./types.ts";
 
 export interface VideoProps extends BaseWidgetProps {
-  player: VideoPlayer;
+  player: VideoPlayerContract;
   renderer?: unknown;
   fit?: VideoFit;
   autoTick?: boolean;
