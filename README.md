@@ -90,6 +90,7 @@ gives you types and completion).
 | Drawing                       | batched GPU renderer (Metal / D3D12 / Vulkan via SDL), Canvas 2D context, SVG document subset, tessellation on a worker thread |
 | Debugging                     | inspector devtools: live tree, click-to-select, resolved styles, frame graphs |
 | Audio                         | push-model `AudioPlayer` over `SDL_AudioStream`, WAV parse/stream, tone generation |
+| Video                         | opt-in WebM/AV1/Opus playback (`VideoPlayer`, `AsyncVideoPlayer`, `Video` widget) over `Vulcania_video` |
 | Hardcore tiers                | the raw `sdl` / `image` / `ttf` / `mixer` bindings — 1000+ functions, everything FFI-expressible is reachable |
 
 ## Platforms
@@ -111,6 +112,7 @@ one are out of scope for now.
 - [HOT-RELOAD.md](./docs/HOT-RELOAD.md) — `vulcania dev` design
 - [PACKING.md](./docs/PACKING.md) — the distribution story
 - [AUDIO.md](./docs/AUDIO.md) — the audio stack
+- [VIDEO.md](./docs/VIDEO.md) — opt-in WebM/AV1/Opus video playback
 - [PLATFORM.md](./docs/PLATFORM.md) — the SDL3 decision
 - [FFI.md](./docs/FFI.md) — the codegen and bindings
 - [CONVENTIONS.md](./docs/CONVENTIONS.md) — how we write code here
