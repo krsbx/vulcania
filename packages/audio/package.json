@@ -22,7 +22,8 @@
     "postpack": "bun run ../../bin/pack-license.ts clean"
   },
   "dependencies": {
-    "@vulcania/bindings": "workspace:*"
+    "@vulcania/bindings": "workspace:*",
+    "@vulcania/worker": "workspace:*"
   },
   "devDependencies": {
     "@vulcania/build": "workspace:*",

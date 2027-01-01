@@ -1,8 +1,7 @@
 import type { GenerateToneOptions } from "../tone.ts";
 import type { WavData } from "../types.ts";
-import { WORKER_STATE } from "./constants.ts";
 import { AudioWorkerOp } from "./enums.ts";
-import { runInAudioWorker } from "./spawner.ts";
+import { audioWorkerClient, runInAudioWorker } from "./spawner.ts";
 import type { MixAudioHandle, MixerHandle } from "./types.ts";
 
 /**
@@ -60,17 +59,5 @@ export async function loadMixAudioAsync(
 
 /** Terminate the background audio worker if running. */
 export async function terminateAudioWorker(): Promise<void> {
-  if (!WORKER_STATE.worker) return;
-
-  const current = WORKER_STATE.worker;
-
-  WORKER_STATE.worker = null;
-
-  for (const job of WORKER_STATE.pending.values()) {
-    job.reject(new Error("Audio worker terminated"));
-  }
-
-  WORKER_STATE.pending.clear();
-
-  await current.terminate();
+  await audioWorkerClient.terminate();
 }
