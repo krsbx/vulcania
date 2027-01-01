@@ -23,7 +23,8 @@
   },
   "dependencies": {
     "@vulcania/bindings": "workspace:*",
-    "@vulcania/gpu": "workspace:*"
+    "@vulcania/gpu": "workspace:*",
+    "@vulcania/worker": "workspace:*"
   },
   "devDependencies": {
     "@vulcania/build": "workspace:*",
