@@ -17,6 +17,7 @@ import tseslint from "typescript-eslint";
  * Pure layers stay testable with no window, no GPU, no native code.
  */
 const PURE_LAYERS = [
+  "packages/worker",
   "packages/layout",
   "packages/fonts",
   "packages/animation",

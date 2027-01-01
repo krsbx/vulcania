@@ -1,8 +1,7 @@
 import { sdl } from "@vulcania/bindings";
 import type { RendererHandle, TextureHandle } from "@vulcania/gpu";
-import { WORKER_STATE } from "./constants.ts";
 import { type ImageProbeFormat, ImageWorkerOp } from "./enums.ts";
-import { runInImageWorker } from "./spawner.ts";
+import { imageWorkerClient, runInImageWorker } from "./spawner.ts";
 import type {
   AnimationHandle,
   SaveImageOptions,
@@ -152,15 +151,5 @@ export async function probeImageFormatAsync(
 
 /** Terminate the background image decode worker if running. */
 export async function terminateImageWorker(): Promise<void> {
-  if (!WORKER_STATE.worker) return;
-
-  const current = WORKER_STATE.worker;
-  WORKER_STATE.worker = null;
-
-  for (const job of WORKER_STATE.pending.values()) {
-    job.reject(new Error("Image worker terminated"));
-  }
-  WORKER_STATE.pending.clear();
-
-  await current.terminate();
+  await imageWorkerClient.terminate();
 }

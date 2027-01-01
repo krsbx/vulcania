@@ -1,7 +1,6 @@
 import type { VideoInfo } from "../types.ts";
-import { WORKER_STATE } from "./constants.ts";
 import { VideoWorkerOp } from "./enums.ts";
-import { runInVideoWorker } from "./spawner.ts";
+import { runInVideoWorker, videoWorkerClient } from "./spawner.ts";
 import type { VideoFramePayload } from "./types.ts";
 
 export function openVideoAsync(path: string): Promise<VideoInfo> {
@@ -48,12 +47,5 @@ export function closeVideoAsync(): Promise<void> {
 }
 
 export async function terminateVideoWorker(): Promise<void> {
-  const existing = WORKER_STATE.worker;
-
-  if (!existing) return;
-
-  WORKER_STATE.worker = null;
-  WORKER_STATE.pending.clear();
-
-  await existing.terminate();
+  await videoWorkerClient.terminate();
 }
