@@ -50,6 +50,7 @@
     "@vulcania/layout": "workspace:*",
     "@vulcania/paint": "workspace:*",
     "@vulcania/tessellation": "workspace:*",
+    "@vulcania/video": "workspace:*",
     "@vulcania/widgets": "workspace:*"
   },
   "devDependencies": {
@@ -92,6 +93,10 @@
     "./image": {
       "types": "./dist/image.d.ts",
       "import": "./dist/image.js"
+    },
+    "./video": {
+      "types": "./dist/video.d.ts",
+      "import": "./dist/video.js"
     },
     "./interactions": {
       "types": "./dist/interactions.d.ts",
