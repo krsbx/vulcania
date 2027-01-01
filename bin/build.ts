@@ -58,7 +58,11 @@ async function buildAll(
 }
 
 await buildAll(["tools/build"], "series", "tools");
-await buildAll(["packages/layout", "packages/bindings"], "parallel", "tier 1");
+await buildAll(
+  ["packages/worker", "packages/layout", "packages/bindings"],
+  "parallel",
+  "tier 1"
+);
 await buildAll(
   [
     "packages/tessellation",

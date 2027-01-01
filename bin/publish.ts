@@ -24,6 +24,7 @@ import { join } from "node:path";
  */
 const packages: string[] = [
   "tools/build",
+  "packages/worker",
   "packages/layout",
   "packages/tessellation",
   "packages/bindings",
