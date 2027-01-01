@@ -51,7 +51,7 @@ export interface VideoBackend {
 }
 
 export interface VideoPlayerOptions {
-  /** Override the default libvulcania_video backend (useful for tests or plugins like @vulcania/video-ffmpeg). */
+  /** Override the default Vulcania_video backend (useful for tests or plugins like @vulcania/video-ffmpeg). */
   backend?: VideoBackend;
   /** Enable audio output via @vulcania/audio (default: true). */
   audio?: boolean;

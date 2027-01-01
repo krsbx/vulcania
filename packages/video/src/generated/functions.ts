@@ -8,19 +8,19 @@ import type { VideoSymbols, VulcaniaVideo } from "./types.ts";
  * functions stay no-arg.
  */
 export interface VideoFunctions {
-  vvid_open(opts: { path: string | null }): VulcaniaVideo | null;
-  vvid_last_error(): string;
-  vvid_width(opts: { v: VulcaniaVideo | null }): number;
-  vvid_height(opts: { v: VulcaniaVideo | null }): number;
-  vvid_duration_ms(opts: { v: VulcaniaVideo | null }): number;
-  vvid_pixel_format(opts: { v: VulcaniaVideo | null }): number;
-  vvid_has_audio(opts: { v: VulcaniaVideo | null }): number;
-  vvid_audio_sample_rate(opts: { v: VulcaniaVideo | null }): number;
-  vvid_audio_channels(opts: { v: VulcaniaVideo | null }): number;
-  vvid_read_video(opts: { v: VulcaniaVideo | null; dst: ArrayBufferView | ArrayBuffer | null; dst_capacity: number; out_pts_ms: ArrayBufferView | ArrayBuffer | null; out_bytes: ArrayBufferView | ArrayBuffer | null }): number;
-  vvid_read_audio(opts: { v: VulcaniaVideo | null; dst_pcm: ArrayBufferView | ArrayBuffer | null; dst_capacity: number; out_pts_ms: ArrayBufferView | ArrayBuffer | null; out_bytes: ArrayBufferView | ArrayBuffer | null }): number;
-  vvid_seek(opts: { v: VulcaniaVideo | null; pts_ms: number }): number;
-  vvid_close(opts: { v: VulcaniaVideo | null }): void;
+  VVID_Open(opts: { path: string | null }): VulcaniaVideo | null;
+  VVID_LastError(): string;
+  VVID_Width(opts: { v: VulcaniaVideo | null }): number;
+  VVID_Height(opts: { v: VulcaniaVideo | null }): number;
+  VVID_DurationMs(opts: { v: VulcaniaVideo | null }): number;
+  VVID_PixelFormat(opts: { v: VulcaniaVideo | null }): number;
+  VVID_HasAudio(opts: { v: VulcaniaVideo | null }): number;
+  VVID_AudioSampleRate(opts: { v: VulcaniaVideo | null }): number;
+  VVID_AudioChannels(opts: { v: VulcaniaVideo | null }): number;
+  VVID_ReadVideo(opts: { v: VulcaniaVideo | null; dst: ArrayBufferView | ArrayBuffer | null; dst_capacity: number; out_pts_ms: ArrayBufferView | ArrayBuffer | null; out_bytes: ArrayBufferView | ArrayBuffer | null }): number;
+  VVID_ReadAudio(opts: { v: VulcaniaVideo | null; dst_pcm: ArrayBufferView | ArrayBuffer | null; dst_capacity: number; out_pts_ms: ArrayBufferView | ArrayBuffer | null; out_bytes: ArrayBufferView | ArrayBuffer | null }): number;
+  VVID_Seek(opts: { v: VulcaniaVideo | null; pts_ms: number }): number;
+  VVID_Close(opts: { v: VulcaniaVideo | null }): void;
 }
 
 /**
@@ -50,19 +50,19 @@ export function createVideoFunctions<U extends object>(symbols: VideoSymbolsLike
 export function createVideoFunctions(raw: VideoSymbolsLike, extension?: object | ((symbols: VideoSymbols) => object)): VideoFunctions {
   const symbols = asVideoSymbols(raw);
   const res = {
-    vvid_open: (opts) => symbols.vvid_open(opts.path),
-    vvid_last_error: () => symbols.vvid_last_error(),
-    vvid_width: (opts) => symbols.vvid_width(opts.v),
-    vvid_height: (opts) => symbols.vvid_height(opts.v),
-    vvid_duration_ms: (opts) => symbols.vvid_duration_ms(opts.v),
-    vvid_pixel_format: (opts) => symbols.vvid_pixel_format(opts.v),
-    vvid_has_audio: (opts) => symbols.vvid_has_audio(opts.v),
-    vvid_audio_sample_rate: (opts) => symbols.vvid_audio_sample_rate(opts.v),
-    vvid_audio_channels: (opts) => symbols.vvid_audio_channels(opts.v),
-    vvid_read_video: (opts) => symbols.vvid_read_video(opts.v, opts.dst, opts.dst_capacity, opts.out_pts_ms, opts.out_bytes),
-    vvid_read_audio: (opts) => symbols.vvid_read_audio(opts.v, opts.dst_pcm, opts.dst_capacity, opts.out_pts_ms, opts.out_bytes),
-    vvid_seek: (opts) => symbols.vvid_seek(opts.v, opts.pts_ms),
-    vvid_close: (opts) => symbols.vvid_close(opts.v),
+    VVID_Open: (opts) => symbols.VVID_Open(opts.path),
+    VVID_LastError: () => symbols.VVID_LastError(),
+    VVID_Width: (opts) => symbols.VVID_Width(opts.v),
+    VVID_Height: (opts) => symbols.VVID_Height(opts.v),
+    VVID_DurationMs: (opts) => symbols.VVID_DurationMs(opts.v),
+    VVID_PixelFormat: (opts) => symbols.VVID_PixelFormat(opts.v),
+    VVID_HasAudio: (opts) => symbols.VVID_HasAudio(opts.v),
+    VVID_AudioSampleRate: (opts) => symbols.VVID_AudioSampleRate(opts.v),
+    VVID_AudioChannels: (opts) => symbols.VVID_AudioChannels(opts.v),
+    VVID_ReadVideo: (opts) => symbols.VVID_ReadVideo(opts.v, opts.dst, opts.dst_capacity, opts.out_pts_ms, opts.out_bytes),
+    VVID_ReadAudio: (opts) => symbols.VVID_ReadAudio(opts.v, opts.dst_pcm, opts.dst_capacity, opts.out_pts_ms, opts.out_bytes),
+    VVID_Seek: (opts) => symbols.VVID_Seek(opts.v, opts.pts_ms),
+    VVID_Close: (opts) => symbols.VVID_Close(opts.v),
   } satisfies VideoFunctions;
   return extension ? Object.assign(res, typeof extension === 'function' ? extension(symbols) : extension) : res;
 }

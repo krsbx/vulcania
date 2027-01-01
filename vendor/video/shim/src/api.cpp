@@ -30,11 +30,11 @@ const char *last_error() {
 
 extern "C" {
 
-const char *vvid_last_error(void) {
+const char *VVID_LastError(void) {
   return vvid::last_error();
 }
 
-VulcaniaVideo *vvid_open(const char *path) {
+VulcaniaVideo *VVID_Open(const char *path) {
   vvid::set_error(nullptr);
   if (!path || path[0] == '\0') {
     vvid::set_error("vvid_open: empty path");
@@ -49,22 +49,22 @@ VulcaniaVideo *vvid_open(const char *path) {
   return v.release();
 }
 
-int32_t vvid_width(const VulcaniaVideo *v) { return v ? v->width : 0; }
-int32_t vvid_height(const VulcaniaVideo *v) { return v ? v->height : 0; }
-double vvid_duration_ms(const VulcaniaVideo *v) { return v ? v->duration_ms : -1.0; }
-int32_t vvid_pixel_format(const VulcaniaVideo *v) {
+int32_t VVID_Width(const VulcaniaVideo *v) { return v ? v->width : 0; }
+int32_t VVID_Height(const VulcaniaVideo *v) { return v ? v->height : 0; }
+double VVID_DurationMs(const VulcaniaVideo *v) { return v ? v->duration_ms : -1.0; }
+int32_t VVID_PixelFormat(const VulcaniaVideo *v) {
   (void)v;
   return VVID_PIX_FMT_I420;
 }
-int32_t vvid_has_audio(const VulcaniaVideo *v) { return v ? v->has_audio : 0; }
-int32_t vvid_audio_sample_rate(const VulcaniaVideo *v) {
+int32_t VVID_HasAudio(const VulcaniaVideo *v) { return v ? v->has_audio : 0; }
+int32_t VVID_AudioSampleRate(const VulcaniaVideo *v) {
   return v ? v->audio_sample_rate : 0;
 }
-int32_t vvid_audio_channels(const VulcaniaVideo *v) {
+int32_t VVID_AudioChannels(const VulcaniaVideo *v) {
   return v ? v->audio_channels : 0;
 }
 
-int32_t vvid_read_video(
+int32_t VVID_ReadVideo(
     VulcaniaVideo *v,
     uint8_t *dst,
     int32_t dst_capacity,
@@ -79,7 +79,7 @@ int32_t vvid_read_video(
   return vvid::video_read(*v, dst, dst_capacity, out_pts_ms, out_bytes);
 }
 
-int32_t vvid_read_audio(
+int32_t VVID_ReadAudio(
     VulcaniaVideo *v,
     uint8_t *dst_pcm,
     int32_t dst_capacity,
@@ -94,7 +94,7 @@ int32_t vvid_read_audio(
   return vvid::audio_read(*v, dst_pcm, dst_capacity, out_pts_ms, out_bytes);
 }
 
-int32_t vvid_seek(VulcaniaVideo *v, double pts_ms) {
+int32_t VVID_Seek(VulcaniaVideo *v, double pts_ms) {
   if (!v || !v->segment) {
     vvid::set_error("vvid_seek: null handle");
     return VVID_ERROR;
@@ -105,7 +105,7 @@ int32_t vvid_seek(VulcaniaVideo *v, double pts_ms) {
   return VVID_OK;
 }
 
-void vvid_close(VulcaniaVideo *v) {
+void VVID_Close(VulcaniaVideo *v) {
   if (!v) return;
   vvid::video_close(*v);
   vvid::audio_close(*v);

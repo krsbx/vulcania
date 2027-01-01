@@ -1,6 +1,6 @@
 /**
  * VideoPlayer — synchronous player driving a VideoBackend (default:
- * WebMVideoBackend over libvulcania_video).
+ * WebMVideoBackend over Vulcania_video).
  */
 import { WebMVideoBackend } from "../backend/index.ts";
 import { VideoReadStatus, VideoState } from "../enums.ts";

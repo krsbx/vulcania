@@ -7,7 +7,7 @@ MIT, zero-LGPL, and video-agnostic.
 
 ## Architecture
 
-- **Single companion library (`libvulcania_video.{dylib,so,dll}`)** built
+- **Single companion library (`libVulcania_video.{dylib,so}`, `Vulcania_video.dll`)** built
   from `vendor/video/shim/` statically linking three permissive BSD
   submodules pinned in `version.lock`:
   - `dav1d` `1.6.0` (BSD-2-Clause) — AV1 video decoder
@@ -40,7 +40,7 @@ packages/video/ (@vulcania/video — NOT in vulcania umbrella)
     index.ts              # minimal public barrel (no codegen/raw FFI leaks)
     backend/
       index.ts
-      webm.ts             # WebMVideoBackend over libvulcania_video
+      webm.ts             # WebMVideoBackend over Vulcania_video
     bindings/
       index.ts            # runtime-split lazy loader (bun / node)
       bun.ts              # bun:ffi + @vulcania/bindings/bun-dialect
@@ -69,21 +69,21 @@ Workflow: [`.github/workflows/build-video.yml`](../.github/workflows/build-video
 
 | Target          | Runner              | Asset                              |
 | --------------- | ------------------- | ---------------------------------- |
-| `linux`         | `ubuntu-24.04`      | `vulcania_video_linux.tar.gz`      |
-| `linux-arm64`   | `ubuntu-24.04-arm`  | `vulcania_video_linux-arm64.tar.gz`|
-| `macos-arm64`   | `macos-15`          | `vulcania_video_macos-arm64.tar.gz`|
-| `macos-x64`     | `macos-15` (x86_64) | `vulcania_video_macos-x64.tar.gz`  |
-| `windows`       | `windows-latest`    | `vulcania_video_windows.zip`       |
-| `windows-arm64` | `windows-11-arm`    | `vulcania_video_windows-arm64.zip` |
+| `linux`         | `ubuntu-24.04`      | `Vulcania_video_linux.tar.gz`      |
+| `linux-arm64`   | `ubuntu-24.04-arm`  | `Vulcania_video_linux-arm64.tar.gz`|
+| `macos-arm64`   | `macos-15`          | `Vulcania_video_macos-arm64.tar.gz`|
+| `macos-x64`     | `macos-15` (x86_64) | `Vulcania_video_macos-x64.tar.gz`  |
+| `windows`       | `windows-latest`    | `Vulcania_video_windows.zip`       |
+| `windows-arm64` | `windows-11-arm`    | `Vulcania_video_windows-arm64.zip` |
 
 Every release archive includes the single consolidated notice file
-[licenses/vulcania_video-THIRD-PARTY-LICENSES.md](../licenses/vulcania_video-THIRD-PARTY-LICENSES.md).
+[licenses/Vulcania_video-THIRD-PARTY-LICENSES.md](../licenses/Vulcania_video-THIRD-PARTY-LICENSES.md).
 
 ## Running the example
 
 ```sh
-VULCANIA_VIDEO_PATH=/path/to/libvulcania_video.dylib bun run examples/video.ts
-VULCANIA_VIDEO_PATH=/path/to/libvulcania_video.dylib bun run examples/video.ts --selftest
+VULCANIA_VIDEO_PATH=/path/to/libVulcania_video.dylib bun run examples/video.ts
+VULCANIA_VIDEO_PATH=/path/to/libVulcania_video.dylib bun run examples/video.ts --selftest
 ```
 
 - Reference asset: [examples/assets/demo.webm](../examples/assets/demo.webm)
@@ -106,7 +106,7 @@ VULCANIA_VIDEO_PATH=/path/to/libvulcania_video.dylib bun run examples/video.ts -
 
 ## Remaining follow-ups
 
-- Opt-in `libvulcania_video` harvesting in `@vulcania/build`.
+- Opt-in `Vulcania_video` harvesting in `@vulcania/build`.
 - Optional `@vulcania/video-ffmpeg` plugin implementing `VideoBackend`.
 - Optional worker offload for demux/decode (keeping SDL texture uploads on
   the main thread).

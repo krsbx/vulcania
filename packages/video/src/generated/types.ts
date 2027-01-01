@@ -12,17 +12,17 @@ export type AnyPointer = Pointer | ArrayBufferView | ArrayBuffer;
 
 /** Raw positional surface of the loaded Video library. */
 export interface VideoSymbols {
-  vvid_open(path: string | null): VulcaniaVideo | null;
-  vvid_last_error(): string;
-  vvid_width(v: VulcaniaVideo | null): number;
-  vvid_height(v: VulcaniaVideo | null): number;
-  vvid_duration_ms(v: VulcaniaVideo | null): number;
-  vvid_pixel_format(v: VulcaniaVideo | null): number;
-  vvid_has_audio(v: VulcaniaVideo | null): number;
-  vvid_audio_sample_rate(v: VulcaniaVideo | null): number;
-  vvid_audio_channels(v: VulcaniaVideo | null): number;
-  vvid_read_video(v: VulcaniaVideo | null, dst: ArrayBufferView | ArrayBuffer | null, dst_capacity: number, out_pts_ms: ArrayBufferView | ArrayBuffer | null, out_bytes: ArrayBufferView | ArrayBuffer | null): number;
-  vvid_read_audio(v: VulcaniaVideo | null, dst_pcm: ArrayBufferView | ArrayBuffer | null, dst_capacity: number, out_pts_ms: ArrayBufferView | ArrayBuffer | null, out_bytes: ArrayBufferView | ArrayBuffer | null): number;
-  vvid_seek(v: VulcaniaVideo | null, pts_ms: number): number;
-  vvid_close(v: VulcaniaVideo | null): void;
+  VVID_Open(path: string | null): VulcaniaVideo | null;
+  VVID_LastError(): string;
+  VVID_Width(v: VulcaniaVideo | null): number;
+  VVID_Height(v: VulcaniaVideo | null): number;
+  VVID_DurationMs(v: VulcaniaVideo | null): number;
+  VVID_PixelFormat(v: VulcaniaVideo | null): number;
+  VVID_HasAudio(v: VulcaniaVideo | null): number;
+  VVID_AudioSampleRate(v: VulcaniaVideo | null): number;
+  VVID_AudioChannels(v: VulcaniaVideo | null): number;
+  VVID_ReadVideo(v: VulcaniaVideo | null, dst: ArrayBufferView | ArrayBuffer | null, dst_capacity: number, out_pts_ms: ArrayBufferView | ArrayBuffer | null, out_bytes: ArrayBufferView | ArrayBuffer | null): number;
+  VVID_ReadAudio(v: VulcaniaVideo | null, dst_pcm: ArrayBufferView | ArrayBuffer | null, dst_capacity: number, out_pts_ms: ArrayBufferView | ArrayBuffer | null, out_bytes: ArrayBufferView | ArrayBuffer | null): number;
+  VVID_Seek(v: VulcaniaVideo | null, pts_ms: number): number;
+  VVID_Close(v: VulcaniaVideo | null): void;
 }
