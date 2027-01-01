@@ -8,7 +8,7 @@ const LIBRARY_PREFIX: Partial<Record<Library, string>> = {
   [Library.SDL3Image]: "IMG_",
   [Library.SDL3Ttf]: "TTF_",
   [Library.SDL3Mixer]: "MIX_",
-  [Library.VulcaniaVideo]: "vvid_",
+  [Library.VulcaniaVideo]: "VVID_",
 };
 
 /**
@@ -20,7 +20,7 @@ const LIBRARY_PREFIX: Partial<Record<Library, string>> = {
  * stripping.
  */
 const WRAPPER =
-  /\b([A-Za-z]{3,4}_\w+)(?::(?:\([^()]*\)|[\w$]+)=>|\([^()]*\)\{return\s?)[^,;{}]{0,60}?\.\1\(/g;
+  /\b([A-Z]{3,4}_\w+)(?::(?:\([^()]*\)|[\w$]+)=>|\([^()]*\)\{return\s?)[^,;{}]{0,60}?\.\1\(/g;
 
 /**
  * Libraries a minified bundle actually calls into, found by regex: with the

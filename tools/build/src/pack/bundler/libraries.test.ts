@@ -15,7 +15,7 @@ describe("detectLibraries", () => {
       "  IMG_LoadSized:(e,t)=>n.IMG_LoadSized(e,t),",
       "  TTF_GetText:e=>Rn(n.TTF_GetText(e.font)),",
       "  MIX_Init(t){return e.MIX_Init(t.flags)},",
-      "  vvid_open:e=>n.vvid_open(e.path),",
+      "  VVID_Open:e=>n.VVID_Open(e.path),",
       "};",
     ].join("\n");
 
@@ -45,7 +45,7 @@ describe("detectLibraries", () => {
       Library.SDL3,
       Library.SDL3Mixer,
     ]);
-    expect(detectLibraries("video.vvid_open(path)")).toEqual([
+    expect(detectLibraries("video.VVID_Open(path)")).toEqual([
       Library.SDL3,
       Library.VulcaniaVideo,
     ]);
@@ -64,7 +64,7 @@ describe("detectLibraries", () => {
       Library.SDL3,
       Library.SDL3Mixer,
     ]);
-    expect(detectLibraries("const {vvid_open:open} = video;")).toEqual([
+    expect(detectLibraries("const {VVID_Open:open} = video;")).toEqual([
       Library.SDL3,
       Library.VulcaniaVideo,
     ]);

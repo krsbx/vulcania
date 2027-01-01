@@ -1,10 +1,10 @@
-# Build libvulcania_video (static libwebm + dav1d + opus) for all 6 targets:
-#   vulcania_video_linux.tar.gz         (ubuntu-24.04 x64)
-#   vulcania_video_linux-arm64.tar.gz   (ubuntu-24.04-arm arm64)
-#   vulcania_video_macos-arm64.tar.gz   (macos-15 arm64)
-#   vulcania_video_macos-x64.tar.gz     (macos-15 x86_64 cross-compile)
-#   vulcania_video_windows.zip          (windows-latest x64)
-#   vulcania_video_windows-arm64.zip    (windows-11-arm arm64)
+# Build libVulcania_video (static libwebm + dav1d + opus) for all 6 targets:
+#   Vulcania_video_linux.tar.gz         (ubuntu-24.04 x64)
+#   Vulcania_video_linux-arm64.tar.gz   (ubuntu-24.04-arm arm64)
+#   Vulcania_video_macos-arm64.tar.gz   (macos-15 arm64)
+#   Vulcania_video_macos-x64.tar.gz     (macos-15 x86_64 cross-compile)
+#   Vulcania_video_windows.zip          (windows-latest x64)
+#   Vulcania_video_windows-arm64.zip    (windows-11-arm arm64)
 #
 # Trigger: Actions → "Build video" → Run workflow
 # Any blank tag reads the pin from version.lock at the repo root.
@@ -97,7 +97,7 @@ jobs:
           OPUS_TAG="${INPUT_OPUS:-$(read_pin opus)}"
           LIBWEBM_TAG="${INPUT_LIBWEBM:-$(read_pin libwebm)}"
           VERSION="$(node -p "require('./packages/video/package.json').version")"
-          RELEASE_TAG="vulcania_video-${VERSION}"
+          RELEASE_TAG="Vulcania_video-${VERSION}"
           echo "dav1d_tag=$DAV1D_TAG" >> "$GITHUB_OUTPUT"
           echo "opus_tag=$OPUS_TAG" >> "$GITHUB_OUTPUT"
           echo "libwebm_tag=$LIBWEBM_TAG" >> "$GITHUB_OUTPUT"
@@ -115,11 +115,11 @@ jobs:
         include:
           - platform: linux
             runner: ubuntu-24.04
-            asset: vulcania_video_linux.tar.gz
+            asset: Vulcania_video_linux.tar.gz
             artifact: vulcania-video-linux-x64
           - platform: linux-arm64
             runner: ubuntu-24.04-arm
-            asset: vulcania_video_linux-arm64.tar.gz
+            asset: Vulcania_video_linux-arm64.tar.gz
             artifact: vulcania-video-linux-arm64
     runs-on: ${{ matrix.runner }}
     steps:
@@ -137,14 +137,14 @@ jobs:
           git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
           git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
           git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
-      - name: Build libvulcania_video.so
+      - name: Build libVulcania_video.so
         run: bash vendor/video/shim/build.sh
       - name: Package archive
         run: |
           mkdir -p pkg
-          cp vendor/video/build/shim-build/libvulcania_video.so pkg/
-          strip --strip-unneeded pkg/libvulcania_video.so
-          cp licenses/vulcania_video-THIRD-PARTY-LICENSES.md pkg/
+          cp vendor/video/build/shim-build/libVulcania_video.so pkg/
+          strip --strip-unneeded pkg/libVulcania_video.so
+          cp licenses/Vulcania_video-THIRD-PARTY-LICENSES.md pkg/
           tar -czf "${{ matrix.asset }}" -C pkg .
       - uses: actions/upload-artifact@v4
         with:
@@ -162,12 +162,12 @@ jobs:
           - platform: macos-arm64
             arch: arm64
             runner: macos-15
-            asset: vulcania_video_macos-arm64.tar.gz
+            asset: Vulcania_video_macos-arm64.tar.gz
             artifact: vulcania-video-macos-arm64
           - platform: macos-x64
             arch: x86_64
             runner: macos-15
-            asset: vulcania_video_macos-x64.tar.gz
+            asset: Vulcania_video_macos-x64.tar.gz
             artifact: vulcania-video-macos-x64
     runs-on: ${{ matrix.runner }}
     steps:
@@ -183,7 +183,7 @@ jobs:
           git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
           git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
           git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
-      - name: Build libvulcania_video.dylib
+      - name: Build libVulcania_video.dylib
         run: |
           set -euo pipefail
           if [[ "${{ matrix.arch }}" == "x86_64" ]]; then
@@ -222,14 +222,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p pkg
-          cp vendor/video/build/shim-build/libvulcania_video.dylib pkg/
-          strip -x pkg/libvulcania_video.dylib
-          if [[ "$(lipo -archs pkg/libvulcania_video.dylib)" != "${{ matrix.arch }}" ]]; then
-            echo "::error::libvulcania_video.dylib is not ${{ matrix.arch }}"
+          cp vendor/video/build/shim-build/libVulcania_video.dylib pkg/
+          strip -x pkg/libVulcania_video.dylib
+          if [[ "$(lipo -archs pkg/libVulcania_video.dylib)" != "${{ matrix.arch }}" ]]; then
+            echo "::error::libVulcania_video.dylib is not ${{ matrix.arch }}"
             exit 1
           fi
-          codesign --force --sign - pkg/libvulcania_video.dylib
-          cp licenses/vulcania_video-THIRD-PARTY-LICENSES.md pkg/
+          codesign --force --sign - pkg/libVulcania_video.dylib
+          cp licenses/Vulcania_video-THIRD-PARTY-LICENSES.md pkg/
           tar -czf "${{ matrix.asset }}" -C pkg .
       - uses: actions/upload-artifact@v4
         with:
@@ -247,12 +247,12 @@ jobs:
           - platform: windows
             runner: windows-latest
             arch: x64
-            asset: vulcania_video_windows.zip
+            asset: Vulcania_video_windows.zip
             artifact: vulcania-video-windows-x64
           - platform: windows-arm64
             runner: windows-11-arm
             arch: arm64
-            asset: vulcania_video_windows-arm64.zip
+            asset: Vulcania_video_windows-arm64.zip
             artifact: vulcania-video-windows-arm64
     runs-on: ${{ matrix.runner }}
     steps:
@@ -283,7 +283,7 @@ jobs:
           git -C vendor/video/opus checkout --detach "${{ needs.prepare.outputs.opus_tag }}"
           git -C vendor/video/libwebm fetch --depth 1 origin tag "${{ needs.prepare.outputs.libwebm_tag }}"
           git -C vendor/video/libwebm checkout --detach "${{ needs.prepare.outputs.libwebm_tag }}"
-      - name: Build static dav1d + vulcania_video.dll
+      - name: Build static dav1d + Vulcania_video.dll
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -314,8 +314,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path pkg | Out-Null
-          Copy-Item vendor\video\build\shim-build\vulcania_video.dll pkg\
-          Copy-Item licenses\vulcania_video-THIRD-PARTY-LICENSES.md pkg\
+          Copy-Item vendor\video\build\shim-build\Vulcania_video.dll pkg\
+          Copy-Item licenses\Vulcania_video-THIRD-PARTY-LICENSES.md pkg\
           Compress-Archive -Path pkg\* -DestinationPath "${{ matrix.asset }}" -Force
       - uses: actions/upload-artifact@v4
         with:
@@ -371,21 +371,21 @@ jobs:
           ls -la
 
           notes=$(cat <<EOF
-          Prebuilt **libvulcania_video $VERSION** shared library (WebM + AV1 + Opus), built by vulcania CI from:
+          Prebuilt **Vulcania_video $VERSION** shared library (WebM + AV1 + Opus), built by vulcania CI from:
           - dav1d @ \`$DAV1D_TAG\` (BSD-2-Clause)
           - opus @ \`$OPUS_TAG\` (BSD-3-Clause)
           - libwebm @ \`$LIBWEBM_TAG\` (BSD-3-Clause)
 
           | Asset | Contents |
           | ----- | -------- |
-          | vulcania_video_linux.tar.gz | stripped x86_64 \`libvulcania_video.so\` + licenses |
-          | vulcania_video_linux-arm64.tar.gz | stripped ARM64 \`libvulcania_video.so\` + licenses |
-          | vulcania_video_macos-arm64.tar.gz | arm64 \`libvulcania_video.dylib\` + licenses |
-          | vulcania_video_macos-x64.tar.gz | x86_64 \`libvulcania_video.dylib\` + licenses |
-          | vulcania_video_windows.zip | x64 \`vulcania_video.dll\` + licenses |
-          | vulcania_video_windows-arm64.zip | ARM64 \`vulcania_video.dll\` + licenses |
+          | Vulcania_video_linux.tar.gz | stripped x86_64 \`libVulcania_video.so\` + licenses |
+          | Vulcania_video_linux-arm64.tar.gz | stripped ARM64 \`libVulcania_video.so\` + licenses |
+          | Vulcania_video_macos-arm64.tar.gz | arm64 \`libVulcania_video.dylib\` + licenses |
+          | Vulcania_video_macos-x64.tar.gz | x86_64 \`libVulcania_video.dylib\` + licenses |
+          | Vulcania_video_windows.zip | x64 \`Vulcania_video.dll\` + licenses |
+          | Vulcania_video_windows-arm64.zip | ARM64 \`Vulcania_video.dll\` + licenses |
 
-          Every archive includes \`vulcania_video-THIRD-PARTY-LICENSES.md\`: the licences of dav1d, opus, and libwebm compiled into the library. Ship it with the library.
+          Every archive includes \`Vulcania_video-THIRD-PARTY-LICENSES.md\`: the licences of dav1d, opus, and libwebm compiled into the library. Ship it with the library.
           EOF
           )
 
@@ -394,5 +394,5 @@ jobs:
             gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber ./*
           else
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "libvulcania_video $VERSION" --notes "$notes" ./*
+              --title "Vulcania_video $VERSION" --notes "$notes" ./*
           fi

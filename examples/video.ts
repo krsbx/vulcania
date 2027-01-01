@@ -1,5 +1,5 @@
 /**
- * Video player demo — opt-in @vulcania/video over libvulcania_video
+ * Video player demo — opt-in @vulcania/video over Vulcania_video
  * (WebM + AV1/dav1d + Opus/libopus), rendered through the Custom widget.
  *
  *   bun run examples/video.ts              # run until window closes
@@ -8,7 +8,13 @@
 import { App } from "@vulcania/app";
 import type { ReconcilableWidget } from "@vulcania/core";
 import { FlexAlign, FlexDirection, FlexJustify } from "@vulcania/layout";
-import { AsyncVideoPlayer, Video, VideoFit, VideoState } from "@vulcania/video";
+import {
+  AsyncVideoPlayer,
+  terminateVideoWorker,
+  Video,
+  VideoFit,
+  VideoState,
+} from "@vulcania/video";
 import { Button, Label, Palette, View } from "@vulcania/widgets";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -161,4 +167,5 @@ await app.run((a) => {
 
 // App.teardown() already called SDL_Quit(), which destroys audio + textures.
 player.close({ destroySdl: false });
+await terminateVideoWorker();
 console.log(`video: ${app.frames} frames, ok`);

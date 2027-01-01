@@ -10,31 +10,31 @@ import type { VulcaniaVideo } from "../generated/types.ts";
 const FAKE_HANDLE = {} as VulcaniaVideo;
 
 const mockVideo = {
-  vvid_open: mock(() => FAKE_HANDLE as VulcaniaVideo | null),
-  vvid_last_error: mock(() => ""),
-  vvid_width: mock(() => 640),
-  vvid_height: mock(() => 360),
-  vvid_duration_ms: mock(() => 5000),
-  vvid_pixel_format: mock(() => VideoPixelFormat.I420 as number),
-  vvid_has_audio: mock(() => 1),
-  vvid_audio_sample_rate: mock(() => 48000),
-  vvid_audio_channels: mock(() => 2),
-  vvid_read_video: mock(
+  VVID_Open: mock(() => FAKE_HANDLE as VulcaniaVideo | null),
+  VVID_LastError: mock(() => ""),
+  VVID_Width: mock(() => 640),
+  VVID_Height: mock(() => 360),
+  VVID_DurationMs: mock(() => 5000),
+  VVID_PixelFormat: mock(() => VideoPixelFormat.I420 as number),
+  VVID_HasAudio: mock(() => 1),
+  VVID_AudioSampleRate: mock(() => 48000),
+  VVID_AudioChannels: mock(() => 2),
+  VVID_ReadVideo: mock(
     (opts: { out_pts_ms: Float64Array; out_bytes: Int32Array }) => {
       opts.out_pts_ms[0] = 33.3;
       opts.out_bytes[0] = 345600;
       return VideoReadStatus.Ok as number;
     }
   ),
-  vvid_read_audio: mock(
+  VVID_ReadAudio: mock(
     (opts: { out_pts_ms: Float64Array; out_bytes: Int32Array }) => {
       opts.out_pts_ms[0] = 20;
       opts.out_bytes[0] = 3840;
       return VideoReadStatus.Ok as number;
     }
   ),
-  vvid_seek: mock(() => VideoReadStatus.Ok as number),
-  vvid_close: mock(() => {}),
+  VVID_Seek: mock(() => VideoReadStatus.Ok as number),
+  VVID_Close: mock(() => {}),
 };
 
 mock.module("../bindings/bun.ts", () => ({
@@ -53,25 +53,25 @@ function resetMocks(): void {
   for (const fn of Object.values(mockVideo)) {
     fn.mockClear();
   }
-  mockVideo.vvid_open.mockImplementation(() => FAKE_HANDLE);
-  mockVideo.vvid_last_error.mockImplementation(() => "");
-  mockVideo.vvid_duration_ms.mockImplementation(() => 5000);
-  mockVideo.vvid_has_audio.mockImplementation(() => 1);
-  mockVideo.vvid_read_video.mockImplementation(
+  mockVideo.VVID_Open.mockImplementation(() => FAKE_HANDLE);
+  mockVideo.VVID_LastError.mockImplementation(() => "");
+  mockVideo.VVID_DurationMs.mockImplementation(() => 5000);
+  mockVideo.VVID_HasAudio.mockImplementation(() => 1);
+  mockVideo.VVID_ReadVideo.mockImplementation(
     (opts: { out_pts_ms: Float64Array; out_bytes: Int32Array }) => {
       opts.out_pts_ms[0] = 33.3;
       opts.out_bytes[0] = 345600;
       return VideoReadStatus.Ok;
     }
   );
-  mockVideo.vvid_read_audio.mockImplementation(
+  mockVideo.VVID_ReadAudio.mockImplementation(
     (opts: { out_pts_ms: Float64Array; out_bytes: Int32Array }) => {
       opts.out_pts_ms[0] = 20;
       opts.out_bytes[0] = 3840;
       return VideoReadStatus.Ok;
     }
   );
-  mockVideo.vvid_seek.mockImplementation(() => VideoReadStatus.Ok);
+  mockVideo.VVID_Seek.mockImplementation(() => VideoReadStatus.Ok);
 }
 
 describe("WebMVideoBackend", () => {
@@ -92,17 +92,17 @@ describe("WebMVideoBackend", () => {
       audioChannels: 2,
     });
 
-    mockVideo.vvid_duration_ms.mockImplementation(() => -1);
-    mockVideo.vvid_has_audio.mockImplementation(() => 0);
+    mockVideo.VVID_DurationMs.mockImplementation(() => -1);
+    mockVideo.VVID_HasAudio.mockImplementation(() => 0);
     const live = backend.open("live.webm");
     expect(live.durationMs).toBeNull();
     expect(live.hasAudio).toBe(false);
-    expect(mockVideo.vvid_close).toHaveBeenCalledTimes(1);
+    expect(mockVideo.VVID_Close).toHaveBeenCalledTimes(1);
   });
 
   test("open throws VideoError on null handle", () => {
-    mockVideo.vvid_open.mockImplementation(() => null);
-    mockVideo.vvid_last_error.mockImplementation(() => "invalid header");
+    mockVideo.VVID_Open.mockImplementation(() => null);
+    mockVideo.VVID_LastError.mockImplementation(() => "invalid header");
     const backend = new WebMVideoBackend();
 
     expect(() => backend.open("bad.webm")).toThrow(VideoError);
@@ -134,40 +134,40 @@ describe("WebMVideoBackend", () => {
       bytes: 3840,
     });
 
-    mockVideo.vvid_read_video.mockImplementation(() => VideoReadStatus.Error);
-    mockVideo.vvid_last_error.mockImplementation(() => "dav1d error");
+    mockVideo.VVID_ReadVideo.mockImplementation(() => VideoReadStatus.Error);
+    mockVideo.VVID_LastError.mockImplementation(() => "dav1d error");
     expect(() => backend.readVideo(buf)).toThrow("dav1d error");
 
-    mockVideo.vvid_read_audio.mockImplementation(() => VideoReadStatus.Error);
-    mockVideo.vvid_last_error.mockImplementation(() => "opus error");
+    mockVideo.VVID_ReadAudio.mockImplementation(() => VideoReadStatus.Error);
+    mockVideo.VVID_LastError.mockImplementation(() => "opus error");
     expect(() => backend.readAudio(buf)).toThrow("opus error");
   });
 
   test("seek is noop before open, succeeds after open, and throws on error", () => {
     const backend = new WebMVideoBackend();
     backend.seek(100);
-    expect(mockVideo.vvid_seek).not.toHaveBeenCalled();
+    expect(mockVideo.VVID_Seek).not.toHaveBeenCalled();
 
     backend.open("demo.webm");
     backend.seek(250);
-    expect(mockVideo.vvid_seek).toHaveBeenCalledWith({
+    expect(mockVideo.VVID_Seek).toHaveBeenCalledWith({
       v: FAKE_HANDLE,
       pts_ms: 250,
     });
 
-    mockVideo.vvid_seek.mockImplementation(() => VideoReadStatus.Error);
-    mockVideo.vvid_last_error.mockImplementation(() => "seek failed");
+    mockVideo.VVID_Seek.mockImplementation(() => VideoReadStatus.Error);
+    mockVideo.VVID_LastError.mockImplementation(() => "seek failed");
     expect(() => backend.seek(500)).toThrow("seek failed");
   });
 
   test("close is idempotent", () => {
     const backend = new WebMVideoBackend();
     backend.close();
-    expect(mockVideo.vvid_close).not.toHaveBeenCalled();
+    expect(mockVideo.VVID_Close).not.toHaveBeenCalled();
 
     backend.open("demo.webm");
     backend.close();
     backend.close();
-    expect(mockVideo.vvid_close).toHaveBeenCalledTimes(1);
+    expect(mockVideo.VVID_Close).toHaveBeenCalledTimes(1);
   });
 });

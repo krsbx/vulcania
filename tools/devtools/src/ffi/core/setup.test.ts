@@ -43,7 +43,7 @@ describe("setupFfiCopy", () => {
     writeFileSync(join(dest, "libSDL3_ttf.0.2.2.dylib"), "");
     writeFileSync(join(dest, "libSDL3_mixer.0.2.4.dylib"), "");
     writeFileSync(join(dest, "libSDL3_shadercross.dylib"), "");
-    writeFileSync(join(dest, "libvulcania_video.dylib"), "");
+    writeFileSync(join(dest, "libVulcania_video.dylib"), "");
 
     const logSpy = spyOn(console, "log").mockImplementation(() => {});
     const fetchSpy = spyOn(globalThis, "fetch").mockRejectedValue(
@@ -64,7 +64,7 @@ describe("setupFfiCopy", () => {
     writeFileSync(join(dest, "libSDL3_image.0.4.8.dylib"), "");
     writeFileSync(join(dest, "libSDL3_mixer.0.2.4.dylib"), "");
     writeFileSync(join(dest, "libSDL3_shadercross.dylib"), "");
-    writeFileSync(join(dest, "libvulcania_video.dylib"), "");
+    writeFileSync(join(dest, "libVulcania_video.dylib"), "");
 
     const sdlArchive = makeTarGz("libSDL3.0.dylib");
     const releases = [
@@ -122,7 +122,7 @@ describe("setupFfiCopy", () => {
     writeFileSync(join(dest, "libSDL3_ttf.0.2.2.dylib"), "");
     writeFileSync(join(dest, "libSDL3_mixer.0.2.4.dylib"), "");
     writeFileSync(join(dest, "libSDL3_shadercross.dylib"), "");
-    writeFileSync(join(dest, "libvulcania_video.dylib"), "");
+    writeFileSync(join(dest, "libVulcania_video.dylib"), "");
 
     const releases = [
       {
@@ -161,7 +161,7 @@ describe("setupFfiCopy", () => {
     writeFileSync(join(dest, "libSDL3_ttf.0.2.2.dylib"), "");
     writeFileSync(join(dest, "libSDL3_mixer.0.2.4.dylib"), "");
     writeFileSync(join(dest, "libSDL3_shadercross.dylib"), "");
-    writeFileSync(join(dest, "libvulcania_video.dylib"), "");
+    writeFileSync(join(dest, "libVulcania_video.dylib"), "");
 
     const wrongArchive = makeTarGz("unrelated.txt");
     const releases = [

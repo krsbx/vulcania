@@ -1,6 +1,6 @@
 /**
  * @vulcania/video — opt-in WebM/AV1/Opus video playback over
- * `libvulcania_video` (dav1d + opus + libwebm), rendered via Custom.
+ * `Vulcania_video` (dav1d + opus + libwebm), rendered via Custom.
  * Intentionally not re-exported by the `vulcania` umbrella package.
  */
 export { WebMVideoBackend } from "./backend/index.ts";

@@ -1,6 +1,6 @@
-# Third-party licenses: vulcania_video
+# Third-party licenses: Vulcania_video
 
-The prebuilt `libvulcania_video` library (vulcania releases, all platforms) is
+The prebuilt `Vulcania_video` library (vulcania releases, all platforms) is
 built with the components below statically linked into that single library file.
 Redistributing the library, including inside an app packed with vulcania, means
 redistributing these notices with it.

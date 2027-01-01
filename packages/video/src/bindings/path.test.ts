@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe("resolveLibrary", () => {
   test("returns VULCANIA_VIDEO_PATH override when set", () => {
-    const customPath = "/custom/path/libvulcania_video.dylib";
+    const customPath = "/custom/path/libVulcania_video.dylib";
     process.env[ENV_KEY] = customPath;
 
     expect(resolveLibrary()).toBe(customPath);
@@ -37,7 +37,7 @@ describe("resolveLibrary", () => {
   test("falls back to default candidate when env override is unset", () => {
     delete process.env[ENV_KEY];
 
-    expect(resolveLibrary()).toContain("libvulcania_video");
+    expect(resolveLibrary()).toContain("libVulcania_video");
   });
 
   test("wraps resolveDylib Error in VideoError with MissingDecoder", () => {
