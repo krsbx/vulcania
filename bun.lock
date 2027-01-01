@@ -81,6 +81,7 @@
       "version": "0.4.0",
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
+        "@vulcania/worker": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -139,6 +140,7 @@
       "dependencies": {
         "@vulcania/bindings": "workspace:*",
         "@vulcania/gpu": "workspace:*",
+        "@vulcania/worker": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -189,6 +191,7 @@
       "version": "0.4.0",
       "dependencies": {
         "@vulcania/layout": "workspace:*",
+        "@vulcania/worker": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -206,6 +209,7 @@
         "@vulcania/gpu": "workspace:*",
         "@vulcania/layout": "workspace:*",
         "@vulcania/widgets": "workspace:*",
+        "@vulcania/worker": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -255,6 +259,15 @@
         "@vulcania/paint": "workspace:*",
         "@vulcania/tessellation": "workspace:*",
       },
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/node": "^26.6.6",
+        "@vulcania/build": "workspace:*",
+      },
+    },
+    "packages/worker": {
+      "name": "@vulcania/worker",
+      "version": "0.4.0",
       "devDependencies": {
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
@@ -646,6 +659,8 @@
     "@vulcania/video": ["@vulcania/video@workspace:packages/video"],
 
     "@vulcania/widgets": ["@vulcania/widgets@workspace:packages/widgets"],
+
+    "@vulcania/worker": ["@vulcania/worker@workspace:packages/worker"],
 
     "@yuku-toolchain/darwin-arm64": ["@yuku-toolchain/darwin-arm64@0.27.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-A3v83rNyHWlnJeeMBsWggZ+RZDP2BEMHIiMk+j23LqtVch24MXwg8veflkQgZ2GtCtZOxcG+NkztnsSUS4rWEQ=="],
 
@@ -1257,6 +1272,8 @@
 
     "@vulcania/video/@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
+    "@vulcania/worker/@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
+
     "cliui/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
     "eslint/espree": ["espree@11.2.0", "", { "dependencies": { "acorn": "^8.16.0", "acorn-jsx": "^5.3.2", "eslint-visitor-keys": "^5.0.1" } }, "sha512-7p3DrVEIopW1B1avAGLuCSh1jubc01H2JHc8B4qqGblmg5gI9yumBgACjWo4JlIc04ufug4xJ3SQI8HkS/Rgzw=="],
@@ -1294,6 +1311,8 @@
     "@vulcania/tessellation/@types/bun/bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "@vulcania/video/@types/bun/bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
+
+    "@vulcania/worker/@types/bun/bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "eslint/minimatch/brace-expansion": ["brace-expansion@5.0.12", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ=="],
 
