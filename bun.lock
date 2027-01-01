@@ -235,6 +235,7 @@
         "@vulcania/layout": "workspace:*",
         "@vulcania/paint": "workspace:*",
         "@vulcania/tessellation": "workspace:*",
+        "@vulcania/video": "workspace:*",
         "@vulcania/widgets": "workspace:*",
       },
       "devDependencies": {
