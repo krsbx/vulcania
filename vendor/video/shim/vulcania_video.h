@@ -33,28 +33,28 @@ typedef enum VvidPixelFormat {
  * Open a WebM file for decoding.
  * Returns NULL on failure (inspect vvid_last_error()).
  */
-VVID_API VulcaniaVideo *vvid_open(const char *path);
+VVID_API VulcaniaVideo *VVID_Open(const char *path);
 
 /** Thread-local UTF-8 error message for the most recent failure. */
-VVID_API const char *vvid_last_error(void);
+VVID_API const char *VVID_LastError(void);
 
-VVID_API int32_t vvid_width(const VulcaniaVideo *v);
-VVID_API int32_t vvid_height(const VulcaniaVideo *v);
+VVID_API int32_t VVID_Width(const VulcaniaVideo *v);
+VVID_API int32_t VVID_Height(const VulcaniaVideo *v);
 /** Duration in milliseconds, or -1 if unknown/live. */
-VVID_API double vvid_duration_ms(const VulcaniaVideo *v);
+VVID_API double VVID_DurationMs(const VulcaniaVideo *v);
 /** Returns VvidPixelFormat of decoded frames. */
-VVID_API int32_t vvid_pixel_format(const VulcaniaVideo *v);
+VVID_API int32_t VVID_PixelFormat(const VulcaniaVideo *v);
 
-VVID_API int32_t vvid_has_audio(const VulcaniaVideo *v);
-VVID_API int32_t vvid_audio_sample_rate(const VulcaniaVideo *v);
-VVID_API int32_t vvid_audio_channels(const VulcaniaVideo *v);
+VVID_API int32_t VVID_HasAudio(const VulcaniaVideo *v);
+VVID_API int32_t VVID_AudioSampleRate(const VulcaniaVideo *v);
+VVID_API int32_t VVID_AudioChannels(const VulcaniaVideo *v);
 
 /**
  * Decode the next video frame into `dst`.
  * - For VVID_PIX_FMT_I420: tightly packed Y (w*h) + U (w/2*h/2) + V (w/2*h/2).
  * - For VVID_PIX_FMT_RGBA32: tightly packed RGBA8888 (w*h*4).
  */
-VVID_API int32_t vvid_read_video(
+VVID_API int32_t VVID_ReadVideo(
     VulcaniaVideo *v,
     uint8_t *dst,
     int32_t dst_capacity,
@@ -64,7 +64,7 @@ VVID_API int32_t vvid_read_video(
 /**
  * Decode the next audio chunk into interleaved signed 16-bit PCM (`S16LE`).
  */
-VVID_API int32_t vvid_read_audio(
+VVID_API int32_t VVID_ReadAudio(
     VulcaniaVideo *v,
     uint8_t *dst_pcm,
     int32_t dst_capacity,
@@ -72,10 +72,10 @@ VVID_API int32_t vvid_read_audio(
     int32_t *out_bytes);
 
 /** Seek to timestamp in milliseconds (returns VVID_OK or VVID_ERROR). */
-VVID_API int32_t vvid_seek(VulcaniaVideo *v, double pts_ms);
+VVID_API int32_t VVID_Seek(VulcaniaVideo *v, double pts_ms);
 
 /** Close the stream and release all decoder resources. */
-VVID_API void vvid_close(VulcaniaVideo *v);
+VVID_API void VVID_Close(VulcaniaVideo *v);
 
 #ifdef __cplusplus
 }

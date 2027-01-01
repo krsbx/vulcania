@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build libvulcania_video.{dylib,so} from full checkouts of
+# Build libVulcania_video.{dylib,so} from full checkouts of
 # vendor/video/{dav1d,opus,libwebm}.
 #
 # Requires: meson, ninja, cmake, C/C++ compiler.
@@ -37,7 +37,7 @@ meson setup "$DAV1D_BUILD" "$DAV1D_SRC" \
   --prefix="$DAV1D_PREFIX"
 ninja -C "$DAV1D_BUILD" install
 
-echo "==> Building libvulcania_video..."
+echo "==> Building libVulcania_video..."
 cmake -S "$SCRIPT_DIR" -B "$SHIM_BUILD" \
   -DCMAKE_BUILD_TYPE=Release \
   -DDAV1D_PREFIX="$DAV1D_PREFIX"

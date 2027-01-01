@@ -60,7 +60,7 @@ target_link_libraries(vulcania_video PRIVATE
 )
 
 set_target_properties(vulcania_video PROPERTIES
-  OUTPUT_NAME "vulcania_video"
+  OUTPUT_NAME "Vulcania_video"
   C_VISIBILITY_PRESET hidden
   CXX_VISIBILITY_PRESET hidden
 )
