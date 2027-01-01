@@ -1,5 +1,19 @@
 # @vulcania/app
 
+## 0.4.0
+
+### Patch Changes
+
+- @vulcania/animation@0.4.0
+  - @vulcania/bindings@0.4.0
+  - @vulcania/core@0.4.0
+  - @vulcania/fonts@0.4.0
+  - @vulcania/gpu@0.4.0
+  - @vulcania/interactions@0.4.0
+  - @vulcania/layout@0.4.0
+  - @vulcania/paint@0.4.0
+  - @vulcania/widgets@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
